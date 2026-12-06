@@ -753,3 +753,23 @@
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
+
+/* Orizon: le connessioni della chiamata, per la pagina "Impatto ambientale" (i dati li misura la finestra principale
+   con getStats; qui si tiene solo la lista, dal primo momento, prima che la chiamata parta) */
+(function () {
+  'use strict';
+  if (window.__orizonPC) return;
+  window.__orizonPC = [];
+  var O = window.RTCPeerConnection;
+  if (!O) return;
+  var P = function (a, b) {
+    var pc = new O(a, b);
+    window.__orizonPC.push(pc);
+    if (window.__orizonPC.length > 24) window.__orizonPC.shift();
+    return pc;
+  };
+  P.prototype = O.prototype;
+  try { Object.setPrototypeOf(P, O); } catch (e) { /* niente */ }
+  P.__ozi = true;
+  window.RTCPeerConnection = P;
+})();
