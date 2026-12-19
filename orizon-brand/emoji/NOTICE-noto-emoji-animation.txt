@@ -1,0 +1,12 @@
+Animated emoji: Google Noto, CC BY 4.0
+
+The files in assets/orizon_emoji/ are Google's Noto Emoji Animation
+(https://googlefonts.github.io/noto-emoji-animation/), made by Google.
+"Animated Noto Emoji is licensed under CC BY 4.0": the license is in
+noto-emoji-animation-CC-BY-4.0.txt, and at https://creativecommons.org/licenses/by/4.0/
+
+They are unmodified: each one is lottie.json as Google serves it at
+https://fonts.gstatic.com/s/e/notoemoji/latest/<code points>/lottie.json
+(version of 2026-09-16), stored as <code points>.json.
+
+Orizon draws them next to the names of the people who chose them.

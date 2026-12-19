@@ -76,6 +76,7 @@
     profilo: { it: 'Profilo e impostazioni', en: 'Profile and settings', de: 'Profil und Einstellungen', fr: 'Profil et paramètres', es: 'Perfil y ajustes', pt: 'Perfil e definições', nl: 'Profiel en instellingen', pl: 'Profil i ustawienia', sv: 'Profil och inställningar', da: 'Profil og indstillinger', fi: 'Profiili ja asetukset', cs: 'Profil a nastavení', sk: 'Profil a nastavenia', hu: 'Profil és beállítások', ro: 'Profil și setări', bg: 'Профил и настройки', el: 'Προφίλ και ρυθμίσεις', hr: 'Profil i postavke', sl: 'Profil in nastavitve', et: 'Profiil ja seaded', lv: 'Profils un iestatījumi', lt: 'Profilis ir nustatymai', uk: 'Профіль і налаштування' },
     storie: { bg: "Истории", cs: "Příběhy", da: "Historier", de: "Storys", el: "Ιστορίες", en: "Stories", es: "Historias", et: "Lood", fi: "Tarinat", fr: "Stories", hr: "Priče", hu: "Történetek", it: "Storie", lt: "Istorijos", lv: "Stāsti", nl: "Verhalen", pl: "Relacje", pt: "Histórias", ro: "Povești", sk: "Príbehy", sl: "Zgodbe", sv: "Berättelser", uk: "Історії" },
     folgore: { bg: "Folgore", cs: "Folgore", da: "Folgore", de: "Folgore", el: "Folgore", en: "Folgore", es: "Folgore", et: "Folgore", fi: "Folgore", fr: "Folgore", hr: "Folgore", hu: "Folgore", it: "Folgore", lt: "Folgore", lv: "Folgore", nl: "Folgore", pl: "Folgore", pt: "Folgore", ro: "Folgore", sk: "Folgore", sl: "Folgore", sv: "Folgore", uk: "Folgore" },
+    profiloTab: {"en": "Profile", "it": "Profilo", "es": "Perfil", "fr": "Profil", "de": "Profil", "pt": "Perfil", "nl": "Profiel", "pl": "Profil", "uk": "Профіль", "bg": "Профил", "cs": "Profil", "sk": "Profil", "da": "Profil", "sv": "Profil", "fi": "Profiili", "et": "Profiil", "el": "Προφίλ", "hr": "Profil", "hu": "Profil", "lt": "Profilis", "ro": "Profil", "lv": "Profils", "sl": "Profil"},
     nuovaStoria: { bg: "Нова история", cs: "Nový příběh", da: "Ny historie", de: "Neue Story", el: "Νέα ιστορία", en: "New story", es: "Nueva historia", et: "Uus lugu", fi: "Uusi tarina", fr: "Nouvelle story", hr: "Nova priča", hu: "Új történet", it: "Nuova storia", lt: "Nauja istorija", lv: "Jauns stāsts", nl: "Nieuw verhaal", pl: "Nowa relacja", pt: "Nova história", ro: "Poveste nouă", sk: "Nový príbeh", sl: "Nova zgodba", sv: "Ny berättelse", uk: "Нова історія" },
     nuovaFolgore: { bg: "Нова публикация", cs: "Nový příspěvek", da: "Nyt opslag", de: "Neuer Beitrag", el: "Νέα ανάρτηση", en: "New post", es: "Nueva publicación", et: "Uus postitus", fi: "Uusi julkaisu", fr: "Nouvelle publication", hr: "Nova objava", hu: "Új bejegyzés", it: "Nuova folgore", lt: "Naujas įrašas", lv: "Jauns ieraksts", nl: "Nieuw bericht", pl: "Nowy post", pt: "Nova publicação", ro: "Postare nouă", sk: "Nový príspevok", sl: "Nova objava", sv: "Nytt inlägg", uk: "Новий допис" }
   };
@@ -1013,7 +1014,10 @@
 
   /* ---------- pillola in basso: Chat / Spazi e il + dentro la stessa pillola (OrizonBottomPill) ---------- */
   /* le schede: 0 Chat, 1 Storie, 2 Folgore, 3 Spazi; Storie e Folgore le disegna la parte 11 */
-  var basso = null, pillola = null, scheda = 0, SPAZI = 3, SCHEDE = ['chat', 'storie', 'folgore', 'spazi'];
+  var basso = null, pillola = null, scheda = 0, PROFILO = 3, SPAZI = 4, SCHEDE = ['chat', 'storie', 'folgore', 'profilo', 'spazi'];
+  /* gli spazi si aprono dal + (Avvia conversazione), come ha voluto Orizon: nella pillola c'è il Profilo */
+  window.__orizonSpazi = function () { apriScheda(SPAZI); };
+  window.__orizonSpaziNome = function () { return t('spazi'); };
   function apriSpazi(on) { apriScheda(on ? SPAZI : 0); }
   window.__orizonApriChat = function () { apriScheda(0); };
   function apriScheda(i) {
@@ -1026,8 +1030,9 @@
       if (sp && sp.classList.contains('collapsed')) { var tg = $('.mx_SpacePanel_toggleCollapse', sp); if (tg) tg.click(); }
       posizionaSpazi();
     }
-    if (pillola) pillola.select(scheda);
-    if (basso) $$('.orizon-tab', basso).forEach(function (b, i) { b.classList.toggle('on', i === scheda); b.setAttribute('aria-selected', i === scheda ? 'true' : 'false'); });
+    var vista = scheda === SPAZI ? 0 : scheda;
+    if (pillola) pillola.select(vista);
+    if (basso) $$('.orizon-tab', basso).forEach(function (b, i) { b.classList.toggle('on', i === vista); b.setAttribute('aria-selected', i === vista ? 'true' : 'false'); });
     schedule();
   }
   function posizionaSpazi() {
@@ -1050,7 +1055,7 @@
         '<button type="button" class="orizon-tab on" role="tab" aria-selected="true"><span>' + ICON.chat + '<b data-t="chat"></b></span></button>' +
         '<button type="button" class="orizon-tab" role="tab" aria-selected="false"><span>' + ICON.storie + '<b data-t="storie"></b></span></button>' +
         '<button type="button" class="orizon-tab" role="tab" aria-selected="false"><span>' + ICON.folgore + '<b data-t="folgore"></b></span></button>' +
-        '<button type="button" class="orizon-tab" role="tab" aria-selected="false"><span>' + ICON.spazi + '<b data-t="spazi"></b></span></button>' +
+        '<button type="button" class="orizon-tab" role="tab" aria-selected="false"><span><span class="oz-tab-foto"></span><b data-t="profiloTab"></b></span></button>' +
         '</div><span class="oz-piu-spazio" aria-hidden="true"></span>' +
         '<button type="button" class="orizon-piu oz-annidato">' + ICON.piu + '</button></div>';
       var tabs = $$('.orizon-tab', basso);
@@ -1061,10 +1066,10 @@
       };
       tabs[1].onclick = function () { apriScheda(1); };
       tabs[2].onclick = function () { apriScheda(2); };
-      tabs[3].onclick = function () { apriSpazi(scheda !== SPAZI); };
+      tabs[3].onclick = function () { apriScheda(PROFILO); };
       $('.orizon-piu', basso).onclick = function () {
         if (scheda === SPAZI) { var n = $('.mx_SpacePanel .mx_SpaceButton_new'); if (n) n.click(); }
-        else if (scheda === 1 || scheda === 2) { if (window.__orizonPiu) window.__orizonPiu(SCHEDE[scheda]); }
+        else if (scheda === 1 || scheda === 2 || scheda === PROFILO) { if (window.__orizonPiu) window.__orizonPiu(SCHEDE[scheda]); }
         else if (!(window.__orizonAvvia && window.__orizonAvvia())) dispatch('view_create_chat');
       };
     }
@@ -1074,7 +1079,14 @@
     }
     var cambiate = false;
     $$('[data-t]', basso).forEach(function (b) { var v = t(b.getAttribute('data-t')); if (b.textContent !== v) { b.textContent = v; cambiate = true; } });
-    $('.orizon-piu', basso).setAttribute('aria-label', scheda === SPAZI ? t('spazi') : scheda === 1 ? t('nuovaStoria') : scheda === 2 ? t('nuovaFolgore') : t('nuova'));
+    $('.orizon-piu', basso).setAttribute('aria-label', scheda === SPAZI ? t('spazi') : (scheda === 1 || scheda === PROFILO) ? t('nuovaStoria') : scheda === 2 ? t('nuovaFolgore') : t('nuova'));
+    /* la scheda Profilo ha la propria foto, come sul telefono */
+    var tf = $('.oz-tab-foto', basso), K = window.__orizonKit, cl = null;
+    try { cl = window.mxMatrixClientPeg && window.mxMatrixClientPeg.get(); } catch (e) { /* niente */ }
+    if (tf && K && K.avatar && cl && cl.getUserId()) {
+      var me = cl.getUserId(), us = cl.getUser(me), chiave = me + '|' + ((us && us.avatarUrl) || '') + '|' + ((us && us.displayName) || '');
+      if (tf.getAttribute('data-k') !== chiave) { tf.setAttribute('data-k', chiave); tf.textContent = ''; tf.appendChild(K.avatar(me, (us && us.displayName) || me, (us && us.avatarUrl) || null, 22)); }
+    }
     if (!pillola) {
       pillola = new Pillola(basso);
       pillola.select(scheda, true);
@@ -1773,6 +1785,7 @@
     list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".9" fill="currentColor"/><circle cx="4.5" cy="12" r=".9" fill="currentColor"/><circle cx="4.5" cy="18" r=".9" fill="currentColor"/>',
     share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
     hash: '<path d="M9.5 3.5l-2 17M16.5 3.5l-2 17M4 9h16.5M3.5 15H20"/>',
+    spazi: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
     copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
     camera: '<path d="M4 8h3l2-3h6l2 3h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13.5" r="3.5"/>',
     bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
@@ -2046,7 +2059,9 @@
       riga('plus', tr('k1f'), function () { mostra('nuova', {}); }),
       riga('list', tr('k2e'), function () { mostra('elenco', {}); }),
       riga('share', tr('k6', APP), function () { mostra('invita', {}); }),
-      riga('hash', tr('k32'), function () { mostra('accedi', {}); })
+      riga('hash', tr('k32'), function () { mostra('accedi', {}); }),
+      /* gli spazi ora stanno qui, nel + */
+      riga('spazi', window.__orizonSpaziNome ? window.__orizonSpaziNome() : 'Spazi', function () { chiudi(); if (window.__orizonSpazi) window.__orizonSpazi(); })
     ]);
     base();
     var corpo = h('div', { class: 'ozf-corpo' }, [azioni, etich, lista]);
@@ -2532,6 +2547,11 @@
 
   /* metti (o togli, o aggiorna) la spunta dentro a "dove", dopo "dopo" (o in fondo, o in cima) */
   function metti(dove, uid, posto, dopo) {
+    mettiSpunta(dove, uid, posto, dopo);
+    /* Orizon: l'emoji che la persona ha scelto, dopo la spunta (parte 16) */
+    if (window.__ozEmojiMetti) { try { window.__ozEmojiMetti(dove, uid, posto, dopo); } catch (e) { /* niente */ } }
+  }
+  function mettiSpunta(dove, uid, posto, dopo) {
     if (!dove) return;
     var tipo = uid && lista[uid], vecchia = null;
     for (var i = 0; i < dove.children.length; i++) if (dove.children[i].classList.contains('oz-sp')) { vecchia = dove.children[i]; break; }
@@ -2824,6 +2844,10 @@
     folgore: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
     cuore: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
     chatPiu: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h8M12 8v8"/>',
+    sondaggio: '<path d="M4 6h11M4 12h16M4 18h7" stroke-width="3"/>',
+    stella: '<path d="M11.5 2.3a.53.53 0 0 1 .95 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.9l5.16-.76a2.12 2.12 0 0 0 1.6-1.16z"/>',
+    gruppo: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    spuntaTonda: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
     chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
     orologio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     foto: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
@@ -3124,6 +3148,8 @@
   function impostazioni() {
     var c = cli(), e = c && c.getAccountData(ST.dati), d = (e && e.getContent()) || {};
     return { room_id: typeof d.room_id === 'string' ? d.room_id : null, hidden_from: Array.isArray(d.hidden_from) ? d.hidden_from.slice() : [],
+      close_friends_room_id: typeof d.close_friends_room_id === 'string' ? d.close_friends_room_id : null,
+      close_friends: Array.isArray(d.close_friends) ? d.close_friends.filter(function (u) { return typeof u === 'string'; }) : [],
       muted: Array.isArray(d.muted) ? d.muted.slice() : [], tutto: d };
   }
   function salvaImpostazioni(nuove) {
@@ -3144,22 +3170,33 @@
   function storiePersone() {
     var c = cli(), out = { mie: null, altre: [] };
     if (!c) return out;
-    var me = c.getUserId(), imp = impostazioni(), cont = {};
+    var me = c.getUserId(), imp = impostazioni(), cont = {}, per = {};
     contatti().forEach(function (p) { cont[p.id] = p; });
     c.getRooms().forEach(function (r) {
       if (r.getMyMembership() !== 'join' || !eStorie(r)) return;
       var autore = creatore(r);
       if (!autore) return;
       var s = storieDi(r, autore);
+      /* le mie: nella stanza per tutti e in quella degli amici stretti */
       if (autore === me) {
-        if (r.roomId === imp.room_id) out.mie = { room: r, ultima: s.length ? s[s.length - 1].getTs() : 0, n: s.length };
+        if (r.roomId !== imp.room_id && r.roomId !== imp.close_friends_room_id) return;
+        var m = out.mie || (out.mie = { room: r, ultima: 0, n: 0, amici: false });
+        if (r.roomId === imp.room_id) m.room = r;
+        m.n += s.length;
+        if (s.length && s[s.length - 1].getTs() > m.ultima) { m.ultima = s[s.length - 1].getTs(); m.amici = eAmici(r); }
         return;
       }
       if (!cont[autore] || !s.length) return;
-      var ultima = s[s.length - 1];
+      /* una persona sola anche con due stanze (per tutti e per gli amici stretti): conta la sua ultima storia */
+      var ultima = s[s.length - 1], nuova = !r.hasUserReadEvent(me, ultima.getId()), gia = per[autore];
+      if (gia) {
+        gia.nuove = gia.nuove || nuova;
+        if (ultima.getTs() > gia.ultima) { gia.room = r; gia.ultima = ultima.getTs(); gia.amici = eAmici(r); }
+        return;
+      }
       var pa = persona(autore, r);
-      out.altre.push({ room: r, autore: pa.mxc ? pa : cont[autore], ultima: ultima.getTs(),
-        nuove: !r.hasUserReadEvent(me, ultima.getId()), muta: imp.muted.indexOf(autore) >= 0 });
+      out.altre.push(per[autore] = { room: r, autore: pa.mxc ? pa : cont[autore], ultima: ultima.getTs(),
+        nuove: nuova, muta: imp.muted.indexOf(autore) >= 0, amici: eAmici(r) });
     });
     out.altre.sort(function (a, b) { return b.ultima - a.ultima; });
     return out;
@@ -3355,6 +3392,7 @@
   var tPubblico = 0;
   function pubblicoPresto(ms) { clearTimeout(tPubblico); tPubblico = setTimeout(sincronizzaPubblico, ms == null ? 20000 : ms); }
   function sincronizzaPubblico() {
+    sincronizzaAmici();
     var c = cli(), imp = impostazioni(), r = imp.room_id && c && c.getRoom(imp.room_id);
     if (!r || r.getMyMembership() !== 'join') return Promise.resolve();
     return Promise.resolve(r.loadMembersIfNeeded ? r.loadMembersIfNeeded() : null).then(function () {
@@ -3403,8 +3441,11 @@
   /* via dal server le mie storie più vecchie di 12 ore (ExpiredStoriesRemover): prima l'elenco dei loro file,
      perché una storia tolta non dice più quali erano */
   function togliVecchie() {
-    var c = cli(), imp = impostazioni(), r = imp.room_id && c && c.getRoom(imp.room_id);
-    if (!r || r.getMyMembership() !== 'join') return;
+    var c = cli(), imp = impostazioni();
+    [imp.room_id, imp.close_friends_room_id].forEach(function (rid) { var r = rid && c && c.getRoom(rid); if (r && r.getMyMembership() === 'join') togliVecchieDa(r); });
+  }
+  function togliVecchieDa(r) {
+    var c = cli();
     var lim = Date.now() - VITA, me = c.getUserId(), files = {}, vecchie = [];
     r.getLiveTimeline().getEvents().forEach(function (ev) {
       var id = ev.getId();
@@ -3492,8 +3533,12 @@
     var me = c.getUserId(), lim = Date.now() - VITA, ign = {};
     (c.getIgnoredUsers() || []).forEach(function (u) { ign[u] = 1; });
     var out = [];
+    var VS = null;
     r.getLiveTimeline().getEvents().forEach(function (ev) {
-      if (ev.getType() !== 'm.room.message' || ev.isRedacted() || ev.getTs() < lim || ign[ev.getSender()]) return;
+      if (ev.isRedacted() || ev.getTs() < lim || ign[ev.getSender()]) return;
+      /* un sondaggio (MSC3381, come lo manda l'app Android) */
+      if (SO.inizio.indexOf(ev.getType()) >= 0) { VS = VS || votiSondaggi(r); var sp = postSondaggio(ev, r, me, VS); if (sp) out.push(sp); return; }
+      if (ev.getType() !== 'm.room.message') return;
       try { if (ev.isRelation && ev.isRelation('m.replace')) return; } catch (e) { /* niente */ }
       var ct = ev.getContent() || {}, mt = ct.msgtype, testo = '', foto = null;
       if (mt === 'm.text') testo = ct.body || '';
@@ -3536,6 +3581,7 @@
     var c = cli(), uid = p.autore.id, gia = trovaChat(uid);
     if (gia) { apriChat(gia); return; }
     if (FS.apre) return;
+    if (invitiRestanti() <= 0) { avviso(t('in_finished')); return; }
     FS.apre = true; cambia();
     c.createRoom({
       preset: 'trusted_private_chat', visibility: 'private', is_direct: true, invite: [uid], topic: argomentoInvito(p.testo || (p.foto && p.foto.video ? '🎬' : '📷')),
@@ -3546,10 +3592,11 @@
     }).then(function (res) {
       return segnaDiretta(uid, res.room_id).catch(function () {}).then(function () { return res.room_id; });
     }).then(function (rid) {
-      FS.apre = false; avviso(t('fo_invite_sent')); apriChat(rid);
+      FS.apre = false; if (window.__ozInviti) window.__ozInviti.conta(); avviso(t('fo_invite_sent')); apriChat(rid);
     }, function () { FS.apre = false; cambia(); avviso(t('fo_error')); });
   }
   function folgora(testo) {
+    if (FS.sondaggio) { pubblicaSondaggio(testo); return; }
     var c = cli(), r = FS.stanza, foto = FS.foto;
     testo = String(testo || '').trim().slice(0, FO.max);
     if (!r || FS.pubblica || (!testo && !foto)) return;
@@ -3593,6 +3640,7 @@
   }
   function mettiFotoFolgore(file) {
     if (!file || !/^(image|video)\//.test(file.type)) return;
+    FS.sondaggio = false;
     if (/^video\//.test(file.type)) {
       /* un video: al massimo 30 secondi; la sua immagine e quanto dura si leggono qui */
       infoVideo(file).then(function (inf) {
@@ -3636,24 +3684,33 @@
     if (centro.style.left !== x) centro.style.left = x;
   }
 
+  /* gli aiuti per le parti 15 e seguenti (profilo, emoji, sondaggi): stessi file, stesse stanze, stessa grafica */
+  window.__ozSocial = { S: S, h: h, svg: svg, ic: ic, avatar: avatar, anello: anello, nome: nome, fermaTasti: fermaTasti, t: t, fa: fa, restano: restano,
+    avviso: avviso, cli: cli, io: io, dispatch: dispatch, cifra: cifra, decifra: decifra, media: media, sfondo: sfondo, preparaFoto: preparaFoto,
+    carica: carica, iMiei: iMiei, contatti: contatti, persona: persona, trovaChat: trovaChat, apriChat: apriChat, storiePersone: storiePersone,
+    storieDi: storieDi, sorgenteDi: sorgenteDi, notePersone: notePersone, stanzaMieStorie: stanzaMieStorie, eStorie: eStorie, eFolgore: eFolgore,
+    creatore: creatore, argomento: argomento, postFolgore: postFolgore, vai: vai, cambia: cambia, apriStorie: apriStorie, scegliFile: scegliFile,
+    apriMenu: apriMenu, chiudiMenu: chiudiMenu, impostazioni: impostazioni, salvaImpostazioni: salvaImpostazioni };
   window.__orizonScheda = function (n) {
     var prima = S.scheda;
-    S.scheda = (n === 'storie' || n === 'folgore') ? n : null;
+    S.scheda = (n === 'storie' || n === 'folgore' || n === 'profilo') ? n : null;
     var b = document.body.classList;
     b.toggle('ozs-attivo', !!S.scheda);
     b.toggle('ozs-in-storie', S.scheda === 'storie');
     b.toggle('ozs-in-folgore', S.scheda === 'folgore');
+    b.toggle('ozs-in-profilo', S.scheda === 'profilo');
     if (S.scheda === prima) return;
     chiudiVisore(); fermaCamera(); chiudiMenu();
     if (S.scheda === 'folgore') { S.centro = 'fo-scrivi'; apriFolgore(); }
     else if (S.scheda === 'storie') { S.centro = 'st-vuoto'; pubblicoPresto(4000); }
+    else if (S.scheda === 'profilo') { S.centro = 'pr-mio'; S.dati = { uid: io(), chiave: 'pr-mio' }; }
     else S.centro = null;
     S.chiave = '';
     cambia();
   };
   window.__orizonPiu = function (n) {
     if (n === 'folgore') { vai('fo-scrivi'); setTimeout(fuocoScrivi, 60); return true; }
-    if (n === 'storie') { vai('st-nuova'); return true; }
+    if (n === 'storie' || n === 'profilo') { vai('st-nuova'); return true; }
     return false;
   };
   function vai(v, dati) {
@@ -3677,7 +3734,7 @@
     } catch (e) { if (window.console) console.warn('orizon storie/folgore', e); }
   }
   function disegnaColonna() {
-    var y = colonna.scrollTop, kids = S.scheda === 'folgore' ? colonnaFolgore() : colonnaStorie();
+    var y = colonna.scrollTop, kids = S.scheda === 'folgore' ? colonnaFolgore() : S.scheda === 'profilo' ? (window.__ozProfilo ? window.__ozProfilo.colonna() : []) : colonnaStorie();
     colonna.textContent = '';
     kids.forEach(function (k) { if (k) colonna.appendChild(k); });
     colonna.scrollTop = y;
@@ -3685,13 +3742,13 @@
   function disegnaCentro() {
     var v = S.centro;
     if (v === 'st-visore') { if (SV && SV.el && SV.el.parentNode === centro) aggiornaVisore(); return; }
-    var chiave = [v, lingua(), S.post, FS.stato, !!FS.foto, FS.pubblica, FS.apre, S.dati && S.dati.chiave].join('|');
+    var chiave = [v, lingua(), S.post, FS.stato, !!FS.foto, FS.pubblica, FS.apre, S.dati && S.dati.chiave, FS.sondaggio, FS.risposte.length].join('|');
     var dentro = centro.firstChild;
     if (chiave === S.chiave && dentro) { aggiornaCentro(); return; }
     S.chiave = chiave;
     var vecchiaArea = $('.ozs-area', centro), selezione = vecchiaArea ? [vecchiaArea.selectionStart, vecchiaArea.selectionEnd, document.activeElement === vecchiaArea] : null;
     centro.textContent = '';
-    centro.className = 'ozs' + (v === 'st-vuoto' || v === 'st-nuova' || v === 'st-nascosti' || (v || '').indexOf('fo-') === 0 || (v || '').indexOf('st-nota') === 0 ? '' : ' ozs-scuro');
+    centro.className = 'ozs' + (v === 'st-vuoto' || v === 'st-nuova' || v === 'st-nascosti' || (v || '').indexOf('fo-') === 0 || (v || '').indexOf('st-nota') === 0 || (v || '').indexOf('pr-') === 0 ? '' : ' ozs-scuro');
     var el = null;
     if (v === 'fo-scrivi') el = centroScrivi();
     else if (v === 'fo-post') el = centroPost();
@@ -3704,6 +3761,7 @@
     else if (v === 'st-nota-scrivi') el = centroScriviNota();
     else if (v === 'st-nota-mia') el = centroMiaNota();
     else if (v === 'st-nota') el = centroNota();
+    else if ((v || '').indexOf('pr-') === 0 && window.__ozProfilo) el = window.__ozProfilo.centro(v, S.dati);
     if (el) centro.appendChild(el);
     var area = $('.ozs-area', centro);
     if (area && selezione && selezione[2]) { try { area.focus({ preventScroll: true }); area.setSelectionRange(selezione[0], selezione[1]); } catch (e) { /* niente */ } }
@@ -3716,7 +3774,305 @@
       var cu = $('.ozs-dettaglio .ozs-cuore', centro);
       if (cu) { cu.classList.toggle('on', !!p.mioCuore); cu.setAttribute('aria-pressed', p.mioCuore ? 'true' : 'false'); cu.innerHTML = svg('cuore', 18, !!p.mioCuore) + '<span>' + p.cuori + '</span>'; cu.__p = p; }
       var tm = $('.ozs-dettaglio .ozs-quando', centro); if (tm) tm.textContent = fa(p.ts);
+      var vs = $('.ozs-dettaglio .ozs-sondaggio', centro);
+      if (vs && p.sondaggio) { var nv = vistaSondaggio(p); if (nv.getAttribute('data-firma') !== vs.getAttribute('data-firma')) vs.replaceWith(nv); }
     }
+  }
+
+  /* ================================================================
+     ALLA PARI CON ANDROID (dicembre 2026): i sondaggi della Folgore, gli Amici stretti nelle storie,
+     gli inviti dalla Folgore contati (al massimo 10 al giorno). Stessi eventi e stessi dati dell'app Android.
+     ================================================================ */
+  (function () {
+    var DP = {"en":{"so_poll":"Poll","so_create":"Create a poll","so_new":"New poll","so_question_hint":"Ask a question…","so_answer":"Answer %1$d","so_add_answer":"Add an answer","so_remove_answer":"Remove the answer","so_hint":"From 2 to 4 answers, everyone votes once.\nIt closes with the post, after 12 hours.","so_vote_to_see":"vote to see the results","so_can_change":"you can change your vote","so_closed":"closed","so_votes":{"one":"%1$d vote","other":"%1$d votes"},"ca_title":"Close friends","ca_contacts":"All contacts","ca_nobody_excluded":"nobody left out","ca_choose":"choose who","ca_publish":"Publish for close friends","ca_description":"Only these people see the stories for close friends. Nobody is told when you add or remove them.","ca_except":{"one":"except %1$d","other":"except %1$d"},"ca_count":{"one":"%1$d person · edit","other":"%1$d people · edit"},"in_finished":"You've used up today's invites. Try again tomorrow.","in_left":{"one":"You have %1$d invite left today","other":"You have %1$d invites left today"}},"it":{"so_poll":"Sondaggio","so_create":"Crea un sondaggio","so_new":"Nuovo sondaggio","so_question_hint":"Fai una domanda…","so_answer":"Risposta %1$d","so_add_answer":"Aggiungi una risposta","so_remove_answer":"Togli la risposta","so_hint":"Da 2 a 4 risposte, ognuno vota una volta.\nSi chiude con la folgore, dopo 12 ore.","so_vote_to_see":"vota per vedere i risultati","so_can_change":"puoi cambiare il voto","so_closed":"chiuso","so_votes":{"one":"%1$d voto","many":"%1$d voti","other":"%1$d voti"},"ca_title":"Amici stretti","ca_contacts":"Tutti i contatti","ca_nobody_excluded":"nessuno escluso","ca_choose":"scegli chi","ca_publish":"Pubblica per gli amici stretti","ca_description":"Le storie per gli amici stretti le vedono solo queste persone. Nessuno viene avvisato quando lo aggiungi o lo togli.","ca_except":{"one":"tranne %1$d","many":"tranne %1$d","other":"tranne %1$d"},"ca_count":{"one":"%1$d persona · modifica","many":"%1$d persone · modifica","other":"%1$d persone · modifica"},"in_finished":"Hai finito gli inviti di oggi. Riprova domani.","in_left":{"one":"Ti resta %1$d invito oggi","many":"Ti restano %1$d inviti oggi","other":"Ti restano %1$d inviti oggi"}},"es":{"so_poll":"Encuesta","so_create":"Crear una encuesta","so_new":"Nueva encuesta","so_question_hint":"Haz una pregunta…","so_answer":"Respuesta %1$d","so_add_answer":"Añadir una respuesta","so_remove_answer":"Quitar la respuesta","so_hint":"De 2 a 4 respuestas, cada persona vota una vez.\nSe cierra con la publicación, tras 12 horas.","so_vote_to_see":"vota para ver los resultados","so_can_change":"puedes cambiar tu voto","so_closed":"cerrada","so_votes":{"one":"%1$d voto","many":"%1$d votos","other":"%1$d votos"},"ca_title":"Mejores amigos","ca_contacts":"Todos los contactos","ca_nobody_excluded":"nadie excluido","ca_choose":"elige quién","ca_publish":"Publicar para mejores amigos","ca_description":"Solo estas personas ven las historias para mejores amigos. Nadie recibe un aviso cuando lo añades o lo quitas.","ca_except":{"one":"menos %1$d","many":"menos %1$d","other":"menos %1$d"},"ca_count":{"one":"%1$d persona · editar","many":"%1$d personas · editar","other":"%1$d personas · editar"},"in_finished":"Has usado las invitaciones de hoy. Vuelve a intentarlo mañana.","in_left":{"one":"Te queda %1$d invitación hoy","many":"Te quedan %1$d invitaciones hoy","other":"Te quedan %1$d invitaciones hoy"}},"fr":{"so_poll":"Sondage","so_create":"Créer un sondage","so_new":"Nouveau sondage","so_question_hint":"Pose une question…","so_answer":"Réponse %1$d","so_add_answer":"Ajouter une réponse","so_remove_answer":"Retirer la réponse","so_hint":"De 2 à 4 réponses, chacun vote une fois.\nIl se ferme avec la publication, après 12 heures.","so_vote_to_see":"vote pour voir les résultats","so_can_change":"tu peux changer ton vote","so_closed":"fermé","so_votes":{"one":"%1$d vote","many":"%1$d votes","other":"%1$d votes"},"ca_title":"Amis proches","ca_contacts":"Tous les contacts","ca_nobody_excluded":"personne d'exclu","ca_choose":"choisis qui","ca_publish":"Publier pour les amis proches","ca_description":"Seules ces personnes voient les stories pour les amis proches. Personne n'est prévenu quand tu l'ajoutes ou le retires.","ca_except":{"one":"sauf %1$d","many":"sauf %1$d","other":"sauf %1$d"},"ca_count":{"one":"%1$d personne · modifier","many":"%1$d personnes · modifier","other":"%1$d personnes · modifier"},"in_finished":"Tu as utilisé les invitations d'aujourd'hui. Réessaie demain.","in_left":{"one":"Il te reste %1$d invitation aujourd'hui","many":"Il te reste %1$d invitations aujourd'hui","other":"Il te reste %1$d invitations aujourd'hui"}},"de":{"so_poll":"Umfrage","so_create":"Umfrage erstellen","so_new":"Neue Umfrage","so_question_hint":"Stell eine Frage…","so_answer":"Antwort %1$d","so_add_answer":"Antwort hinzufügen","so_remove_answer":"Antwort entfernen","so_hint":"2 bis 4 Antworten, jeder stimmt einmal ab.\nSie endet mit dem Beitrag, nach 12 Stunden.","so_vote_to_see":"stimm ab, um die Ergebnisse zu sehen","so_can_change":"du kannst deine Stimme ändern","so_closed":"beendet","so_votes":{"one":"%1$d Stimme","other":"%1$d Stimmen"},"ca_title":"Enge Freunde","ca_contacts":"Alle Kontakte","ca_nobody_excluded":"niemand ausgeschlossen","ca_choose":"wähle aus","ca_publish":"Für enge Freunde veröffentlichen","ca_description":"Nur diese Personen sehen die Storys für enge Freunde. Niemand wird benachrichtigt, wenn du ihn hinzufügst oder entfernst.","ca_except":{"one":"außer %1$d","other":"außer %1$d"},"ca_count":{"one":"%1$d Person · bearbeiten","other":"%1$d Personen · bearbeiten"},"in_finished":"Du hast die Einladungen für heute aufgebraucht. Versuch es morgen wieder.","in_left":{"one":"Du hast heute noch %1$d Einladung","other":"Du hast heute noch %1$d Einladungen"}},"pt":{"so_poll":"Sondagem","so_create":"Criar uma sondagem","so_new":"Nova sondagem","so_question_hint":"Faz uma pergunta…","so_answer":"Resposta %1$d","so_add_answer":"Adicionar uma resposta","so_remove_answer":"Remover a resposta","so_hint":"De 2 a 4 respostas, cada pessoa vota uma vez.\nFecha com a publicação, após 12 horas.","so_vote_to_see":"vota para ver os resultados","so_can_change":"podes mudar o teu voto","so_closed":"fechada","so_votes":{"one":"%1$d voto","many":"%1$d votos","other":"%1$d votos"},"ca_title":"Amigos próximos","ca_contacts":"Todos os contactos","ca_nobody_excluded":"ninguém excluído","ca_choose":"escolhe quem","ca_publish":"Publicar para amigos próximos","ca_description":"Só estas pessoas veem as histórias para amigos próximos. Ninguém é avisado quando o adicionas ou removes.","ca_except":{"one":"exceto %1$d","many":"exceto %1$d","other":"exceto %1$d"},"ca_count":{"one":"%1$d pessoa · editar","many":"%1$d pessoas · editar","other":"%1$d pessoas · editar"},"in_finished":"Já usaste os convites de hoje. Tenta outra vez amanhã.","in_left":{"one":"Resta-te %1$d convite hoje","many":"Restam-te %1$d convites hoje","other":"Restam-te %1$d convites hoje"}},"nl":{"so_poll":"Peiling","so_create":"Peiling maken","so_new":"Nieuwe peiling","so_question_hint":"Stel een vraag…","so_answer":"Antwoord %1$d","so_add_answer":"Antwoord toevoegen","so_remove_answer":"Antwoord verwijderen","so_hint":"2 tot 4 antwoorden, iedereen stemt één keer.\nHij sluit met het bericht, na 12 uur.","so_vote_to_see":"stem om de resultaten te zien","so_can_change":"je kunt je stem wijzigen","so_closed":"gesloten","so_votes":{"one":"%1$d stem","other":"%1$d stemmen"},"ca_title":"Goede vrienden","ca_contacts":"Alle contacten","ca_nobody_excluded":"niemand uitgesloten","ca_choose":"kies wie","ca_publish":"Publiceren voor goede vrienden","ca_description":"Alleen deze mensen zien de verhalen voor goede vrienden. Niemand krijgt een melding als je hem toevoegt of verwijdert.","ca_except":{"one":"behalve %1$d","other":"behalve %1$d"},"ca_count":{"one":"%1$d persoon · bewerken","other":"%1$d personen · bewerken"},"in_finished":"Je hebt de uitnodigingen van vandaag opgebruikt. Probeer het morgen opnieuw.","in_left":{"one":"Je hebt vandaag nog %1$d uitnodiging","other":"Je hebt vandaag nog %1$d uitnodigingen"}},"pl":{"so_poll":"Ankieta","so_create":"Utwórz ankietę","so_new":"Nowa ankieta","so_question_hint":"Zadaj pytanie…","so_answer":"Odpowiedź %1$d","so_add_answer":"Dodaj odpowiedź","so_remove_answer":"Usuń odpowiedź","so_hint":"Od 2 do 4 odpowiedzi, każdy głosuje raz.\nZamyka się razem z postem po 12 godzinach.","so_vote_to_see":"zagłosuj, aby zobaczyć wyniki","so_can_change":"możesz zmienić głos","so_closed":"zamknięta","so_votes":{"one":"%1$d głos","few":"%1$d głosy","many":"%1$d głosów","other":"%1$d głosu"},"ca_title":"Bliscy znajomi","ca_contacts":"Wszystkie kontakty","ca_nobody_excluded":"nikt nie jest wykluczony","ca_choose":"wybierz kogo","ca_publish":"Opublikuj dla bliskich znajomych","ca_description":"Relacje dla bliskich znajomych widzą tylko te osoby. Nikt nie dostaje powiadomienia, gdy go dodasz lub usuniesz.","ca_except":{"one":"oprócz %1$d","few":"oprócz %1$d","many":"oprócz %1$d","other":"oprócz %1$d"},"ca_count":{"one":"%1$d osoba · edytuj","few":"%1$d osoby · edytuj","many":"%1$d osób · edytuj","other":"%1$d osoby · edytuj"},"in_finished":"Wykorzystałeś dzisiejsze zaproszenia. Spróbuj jutro.","in_left":{"one":"Zostało Ci dziś %1$d zaproszenie","few":"Zostały Ci dziś %1$d zaproszenia","many":"Zostało Ci dziś %1$d zaproszeń","other":"Zostało Ci dziś %1$d zaproszenia"}},"uk":{"so_poll":"Опитування","so_create":"Створити опитування","so_new":"Нове опитування","so_question_hint":"Постав запитання…","so_answer":"Відповідь %1$d","so_add_answer":"Додати відповідь","so_remove_answer":"Прибрати відповідь","so_hint":"Від 2 до 4 відповідей, кожен голосує один раз.\nЗакривається разом із дописом через 12 годин.","so_vote_to_see":"проголосуй, щоб побачити результати","so_can_change":"можна змінити голос","so_closed":"закрито","so_votes":{"one":"%1$d голос","few":"%1$d голоси","many":"%1$d голосів","other":"%1$d голосу"},"ca_title":"Близькі друзі","ca_contacts":"Усі контакти","ca_nobody_excluded":"нікого не виключено","ca_choose":"обери кого","ca_publish":"Опублікувати для близьких друзів","ca_description":"Історії для близьких друзів бачать лише ці люди. Ніхто не отримує сповіщення, коли ти його додаєш або прибираєш.","ca_except":{"one":"крім %1$d","few":"крім %1$d","many":"крім %1$d","other":"крім %1$d"},"ca_count":{"one":"%1$d людина · змінити","few":"%1$d людини · змінити","many":"%1$d людей · змінити","other":"%1$d людини · змінити"},"in_finished":"Ти використав сьогоднішні запрошення. Спробуй завтра.","in_left":{"one":"Сьогодні в тебе лишилося %1$d запрошення","few":"Сьогодні в тебе лишилося %1$d запрошення","many":"Сьогодні в тебе лишилося %1$d запрошень","other":"Сьогодні в тебе лишилося %1$d запрошення"}},"bg":{"so_poll":"Анкета","so_create":"Създай анкета","so_new":"Нова анкета","so_question_hint":"Задай въпрос…","so_answer":"Отговор %1$d","so_add_answer":"Добави отговор","so_remove_answer":"Премахни отговора","so_hint":"От 2 до 4 отговора, всеки гласува веднъж.\nЗатваря се заедно с публикацията след 12 часа.","so_vote_to_see":"гласувай, за да видиш резултатите","so_can_change":"можеш да промениш гласа си","so_closed":"затворена","so_votes":{"one":"%1$d глас","other":"%1$d гласа"},"ca_title":"Близки приятели","ca_contacts":"Всички контакти","ca_nobody_excluded":"никой не е изключен","ca_choose":"избери кого","ca_publish":"Публикувай за близки приятели","ca_description":"Само тези хора виждат историите за близки приятели. Никой не получава известие, когато го добавиш или премахнеш.","ca_except":{"one":"без %1$d","other":"без %1$d"},"ca_count":{"one":"%1$d човек · промени","other":"%1$d души · промени"},"in_finished":"Използва поканите за днес. Опитай отново утре.","in_left":{"one":"Днес ти остава %1$d покана","other":"Днес ти остават %1$d покани"}},"cs":{"so_poll":"Anketa","so_create":"Vytvořit anketu","so_new":"Nová anketa","so_question_hint":"Polož otázku…","so_answer":"Odpověď %1$d","so_add_answer":"Přidat odpověď","so_remove_answer":"Odebrat odpověď","so_hint":"2 až 4 odpovědi, každý hlasuje jednou.\nZavře se spolu s příspěvkem po 12 hodinách.","so_vote_to_see":"hlasuj a uvidíš výsledky","so_can_change":"hlas můžeš změnit","so_closed":"uzavřená","so_votes":{"one":"%1$d hlas","few":"%1$d hlasy","many":"%1$d hlasu","other":"%1$d hlasů"},"ca_title":"Blízcí přátelé","ca_contacts":"Všechny kontakty","ca_nobody_excluded":"nikdo vynechán","ca_choose":"vyber koho","ca_publish":"Zveřejnit pro blízké přátele","ca_description":"Příběhy pro blízké přátele vidí jen tito lidé. Nikdo nedostane upozornění, když ho přidáš nebo odebereš.","ca_except":{"one":"kromě %1$d","few":"kromě %1$d","many":"kromě %1$d","other":"kromě %1$d"},"ca_count":{"one":"%1$d osoba · upravit","few":"%1$d osoby · upravit","many":"%1$d osoby · upravit","other":"%1$d osob · upravit"},"in_finished":"Dnešní pozvánky jsi vyčerpal. Zkus to zítra.","in_left":{"one":"Dnes ti zbývá %1$d pozvánka","few":"Dnes ti zbývají %1$d pozvánky","many":"Dnes ti zbývá %1$d pozvánky","other":"Dnes ti zbývá %1$d pozvánek"}},"sk":{"so_poll":"Anketa","so_create":"Vytvoriť anketu","so_new":"Nová anketa","so_question_hint":"Polož otázku…","so_answer":"Odpoveď %1$d","so_add_answer":"Pridať odpoveď","so_remove_answer":"Odstrániť odpoveď","so_hint":"2 až 4 odpovede, každý hlasuje raz.\nZatvorí sa spolu s príspevkom po 12 hodinách.","so_vote_to_see":"hlasuj a uvidíš výsledky","so_can_change":"hlas môžeš zmeniť","so_closed":"uzavretá","so_votes":{"one":"%1$d hlas","few":"%1$d hlasy","many":"%1$d hlasu","other":"%1$d hlasov"},"ca_title":"Blízki priatelia","ca_contacts":"Všetky kontakty","ca_nobody_excluded":"nikto vynechaný","ca_choose":"vyber koho","ca_publish":"Zverejniť pre blízkych priateľov","ca_description":"Príbehy pre blízkych priateľov vidia len títo ľudia. Nikto nedostane upozornenie, keď ho pridáš alebo odoberieš.","ca_except":{"one":"okrem %1$d","few":"okrem %1$d","many":"okrem %1$d","other":"okrem %1$d"},"ca_count":{"one":"%1$d osoba · upraviť","few":"%1$d osoby · upraviť","many":"%1$d osoby · upraviť","other":"%1$d osôb · upraviť"},"in_finished":"Dnešné pozvánky si minul. Skús to zajtra.","in_left":{"one":"Dnes ti zostáva %1$d pozvánka","few":"Dnes ti zostávajú %1$d pozvánky","many":"Dnes ti zostáva %1$d pozvánky","other":"Dnes ti zostáva %1$d pozvánok"}},"da":{"so_poll":"Afstemning","so_create":"Opret en afstemning","so_new":"Ny afstemning","so_question_hint":"Stil et spørgsmål…","so_answer":"Svar %1$d","so_add_answer":"Tilføj et svar","so_remove_answer":"Fjern svaret","so_hint":"2 til 4 svar, alle stemmer én gang.\nDen lukker med opslaget efter 12 timer.","so_vote_to_see":"stem for at se resultaterne","so_can_change":"du kan ændre din stemme","so_closed":"lukket","so_votes":{"one":"%1$d stemme","other":"%1$d stemmer"},"ca_title":"Nære venner","ca_contacts":"Alle kontakter","ca_nobody_excluded":"ingen udeladt","ca_choose":"vælg hvem","ca_publish":"Udgiv for nære venner","ca_description":"Kun disse personer ser historierne for nære venner. Ingen får besked, når du tilføjer eller fjerner dem.","ca_except":{"one":"undtagen %1$d","other":"undtagen %1$d"},"ca_count":{"one":"%1$d person · rediger","other":"%1$d personer · rediger"},"in_finished":"Du har brugt dagens invitationer. Prøv igen i morgen.","in_left":{"one":"Du har %1$d invitation tilbage i dag","other":"Du har %1$d invitationer tilbage i dag"}},"sv":{"so_poll":"Omröstning","so_create":"Skapa en omröstning","so_new":"Ny omröstning","so_question_hint":"Ställ en fråga…","so_answer":"Svar %1$d","so_add_answer":"Lägg till ett svar","so_remove_answer":"Ta bort svaret","so_hint":"2 till 4 svar, alla röstar en gång.\nDen stängs med inlägget efter 12 timmar.","so_vote_to_see":"rösta för att se resultatet","so_can_change":"du kan ändra din röst","so_closed":"stängd","so_votes":{"one":"%1$d röst","other":"%1$d röster"},"ca_title":"Nära vänner","ca_contacts":"Alla kontakter","ca_nobody_excluded":"ingen utesluten","ca_choose":"välj vilka","ca_publish":"Publicera för nära vänner","ca_description":"Bara de här personerna ser berättelserna för nära vänner. Ingen meddelas när du lägger till eller tar bort dem.","ca_except":{"one":"utom %1$d","other":"utom %1$d"},"ca_count":{"one":"%1$d person · ändra","other":"%1$d personer · ändra"},"in_finished":"Du har använt dagens inbjudningar. Försök igen i morgon.","in_left":{"one":"Du har %1$d inbjudan kvar i dag","other":"Du har %1$d inbjudningar kvar i dag"}},"fi":{"so_poll":"Kysely","so_create":"Luo kysely","so_new":"Uusi kysely","so_question_hint":"Kysy jotain…","so_answer":"Vastaus %1$d","so_add_answer":"Lisää vastaus","so_remove_answer":"Poista vastaus","so_hint":"2–4 vastausta, jokainen äänestää kerran.\nSe sulkeutuu julkaisun mukana 12 tunnin jälkeen.","so_vote_to_see":"äänestä nähdäksesi tulokset","so_can_change":"voit vaihtaa ääntäsi","so_closed":"suljettu","so_votes":{"one":"%1$d ääni","other":"%1$d ääntä"},"ca_title":"Läheiset ystävät","ca_contacts":"Kaikki yhteystiedot","ca_nobody_excluded":"ketään ei jätetty pois","ca_choose":"valitse ketkä","ca_publish":"Julkaise läheisille ystäville","ca_description":"Vain nämä ihmiset näkevät tarinat läheisille ystäville. Kukaan ei saa ilmoitusta, kun lisäät tai poistat hänet.","ca_except":{"one":"paitsi %1$d","other":"paitsi %1$d"},"ca_count":{"one":"%1$d henkilö · muokkaa","other":"%1$d henkilöä · muokkaa"},"in_finished":"Olet käyttänyt tämän päivän kutsut. Yritä uudelleen huomenna.","in_left":{"one":"Sinulla on tänään %1$d kutsu jäljellä","other":"Sinulla on tänään %1$d kutsua jäljellä"}},"et":{"so_poll":"Küsitlus","so_create":"Loo küsitlus","so_new":"Uus küsitlus","so_question_hint":"Esita küsimus…","so_answer":"Vastus %1$d","so_add_answer":"Lisa vastus","so_remove_answer":"Eemalda vastus","so_hint":"2 kuni 4 vastust, igaüks hääletab korra.\nSee sulgub koos postitusega 12 tunni pärast.","so_vote_to_see":"hääleta, et tulemusi näha","so_can_change":"saad oma häält muuta","so_closed":"suletud","so_votes":{"one":"%1$d hääl","other":"%1$d häält"},"ca_title":"Lähedased sõbrad","ca_contacts":"Kõik kontaktid","ca_nobody_excluded":"kedagi ei jäetud välja","ca_choose":"vali kes","ca_publish":"Avalda lähedastele sõpradele","ca_description":"Lugusid lähedastele sõpradele näevad ainult need inimesed. Keegi ei saa teadet, kui ta lisad või eemaldad.","ca_except":{"one":"välja arvatud %1$d","other":"välja arvatud %1$d"},"ca_count":{"one":"%1$d inimene · muuda","other":"%1$d inimest · muuda"},"in_finished":"Oled tänased kutsed ära kasutanud. Proovi homme uuesti.","in_left":{"one":"Sul on täna jäänud %1$d kutse","other":"Sul on täna jäänud %1$d kutset"}},"el":{"so_poll":"Δημοσκόπηση","so_create":"Δημιουργία δημοσκόπησης","so_new":"Νέα δημοσκόπηση","so_question_hint":"Κάνε μια ερώτηση…","so_answer":"Απάντηση %1$d","so_add_answer":"Προσθήκη απάντησης","so_remove_answer":"Αφαίρεση απάντησης","so_hint":"Από 2 έως 4 απαντήσεις, ο καθένας ψηφίζει μία φορά.\nΚλείνει μαζί με την ανάρτηση μετά από 12 ώρες.","so_vote_to_see":"ψήφισε για να δεις τα αποτελέσματα","so_can_change":"μπορείς να αλλάξεις την ψήφο σου","so_closed":"έκλεισε","so_votes":{"one":"%1$d ψήφος","other":"%1$d ψήφοι"},"ca_title":"Κολλητοί φίλοι","ca_contacts":"Όλες οι επαφές","ca_nobody_excluded":"κανείς δεν εξαιρείται","ca_choose":"διάλεξε ποιους","ca_publish":"Δημοσίευση για κολλητούς φίλους","ca_description":"Μόνο αυτά τα άτομα βλέπουν τις ιστορίες για κολλητούς φίλους. Κανείς δεν ειδοποιείται όταν τον προσθέτεις ή τον αφαιρείς.","ca_except":{"one":"εκτός από %1$d","other":"εκτός από %1$d"},"ca_count":{"one":"%1$d άτομο · αλλαγή","other":"%1$d άτομα · αλλαγή"},"in_finished":"Χρησιμοποίησες τις σημερινές προσκλήσεις. Δοκίμασε ξανά αύριο.","in_left":{"one":"Σου μένει %1$d πρόσκληση σήμερα","other":"Σου μένουν %1$d προσκλήσεις σήμερα"}},"hr":{"so_poll":"Anketa","so_create":"Izradi anketu","so_new":"Nova anketa","so_question_hint":"Postavi pitanje…","so_answer":"Odgovor %1$d","so_add_answer":"Dodaj odgovor","so_remove_answer":"Ukloni odgovor","so_hint":"Od 2 do 4 odgovora, svatko glasa jednom.\nZatvara se s objavom nakon 12 sati.","so_vote_to_see":"glasaj da vidiš rezultate","so_can_change":"možeš promijeniti glas","so_closed":"zatvorena","so_votes":{"one":"%1$d glas","few":"%1$d glasa","other":"%1$d glasova"},"ca_title":"Bliski prijatelji","ca_contacts":"Svi kontakti","ca_nobody_excluded":"nitko nije izostavljen","ca_choose":"odaberi koga","ca_publish":"Objavi za bliske prijatelje","ca_description":"Priče za bliske prijatelje vide samo ove osobe. Nitko ne dobiva obavijest kad ga dodaš ili ukloniš.","ca_except":{"one":"osim %1$d","few":"osim %1$d","other":"osim %1$d"},"ca_count":{"one":"%1$d osoba · uredi","few":"%1$d osobe · uredi","other":"%1$d osoba · uredi"},"in_finished":"Potrošio si današnje pozivnice. Pokušaj ponovno sutra.","in_left":{"one":"Danas ti je ostala %1$d pozivnica","few":"Danas su ti ostale %1$d pozivnice","other":"Danas ti je ostalo %1$d pozivnica"}},"hu":{"so_poll":"Szavazás","so_create":"Szavazás létrehozása","so_new":"Új szavazás","so_question_hint":"Tegyél fel egy kérdést…","so_answer":"%1$d. válasz","so_add_answer":"Válasz hozzáadása","so_remove_answer":"Válasz eltávolítása","so_hint":"2–4 válasz, mindenki egyszer szavaz.\nA bejegyzéssel együtt zárul, 12 óra után.","so_vote_to_see":"szavazz, hogy lásd az eredményt","so_can_change":"megváltoztathatod a szavazatod","so_closed":"lezárva","so_votes":{"one":"%1$d szavazat","other":"%1$d szavazat"},"ca_title":"Közeli barátok","ca_contacts":"Minden partner","ca_nobody_excluded":"senki sincs kihagyva","ca_choose":"válaszd ki","ca_publish":"Közzététel közeli barátoknak","ca_description":"A közeli barátoknak szóló történeteket csak ezek az emberek látják. Senki nem kap értesítést, ha hozzáadod vagy eltávolítod.","ca_except":{"one":"kivéve %1$d","other":"kivéve %1$d"},"ca_count":{"one":"%1$d személy · szerkesztés","other":"%1$d személy · szerkesztés"},"in_finished":"Elhasználtad a mai meghívókat. Próbáld újra holnap.","in_left":{"one":"Ma még %1$d meghívód maradt","other":"Ma még %1$d meghívód maradt"}},"lt":{"so_poll":"Apklausa","so_create":"Sukurti apklausą","so_new":"Nauja apklausa","so_question_hint":"Užduok klausimą…","so_answer":"Atsakymas %1$d","so_add_answer":"Pridėti atsakymą","so_remove_answer":"Pašalinti atsakymą","so_hint":"Nuo 2 iki 4 atsakymų, kiekvienas balsuoja vieną kartą.\nUžsidaro kartu su įrašu po 12 valandų.","so_vote_to_see":"balsuok, kad pamatytum rezultatus","so_can_change":"gali pakeisti savo balsą","so_closed":"uždaryta","so_votes":{"one":"%1$d balsas","few":"%1$d balsai","many":"%1$d balso","other":"%1$d balsų"},"ca_title":"Artimi draugai","ca_contacts":"Visi kontaktai","ca_nobody_excluded":"niekas nepraleistas","ca_choose":"pasirink kas","ca_publish":"Skelbti artimiems draugams","ca_description":"Istorijas artimiems draugams mato tik šie žmonės. Niekam nepranešama, kai jį pridedi ar pašalini.","ca_except":{"one":"išskyrus %1$d","few":"išskyrus %1$d","many":"išskyrus %1$d","other":"išskyrus %1$d"},"ca_count":{"one":"%1$d žmogus · keisti","few":"%1$d žmonės · keisti","many":"%1$d žmogaus · keisti","other":"%1$d žmonių · keisti"},"in_finished":"Išnaudojai šiandienos kvietimus. Bandyk rytoj.","in_left":{"one":"Šiandien liko %1$d kvietimas","few":"Šiandien liko %1$d kvietimai","many":"Šiandien liko %1$d kvietimo","other":"Šiandien liko %1$d kvietimų"}},"ro":{"so_poll":"Sondaj","so_create":"Creează un sondaj","so_new":"Sondaj nou","so_question_hint":"Pune o întrebare…","so_answer":"Răspunsul %1$d","so_add_answer":"Adaugă un răspuns","so_remove_answer":"Elimină răspunsul","so_hint":"Între 2 și 4 răspunsuri, fiecare votează o dată.\nSe închide odată cu postarea, după 12 ore.","so_vote_to_see":"votează ca să vezi rezultatele","so_can_change":"poți schimba votul","so_closed":"închis","so_votes":{"one":"%1$d vot","few":"%1$d voturi","other":"%1$d de voturi"},"ca_title":"Prieteni apropiați","ca_contacts":"Toate contactele","ca_nobody_excluded":"nimeni exclus","ca_choose":"alege cine","ca_publish":"Publică pentru prietenii apropiați","ca_description":"Doar aceste persoane văd poveștile pentru prietenii apropiați. Nimeni nu este anunțat când îl adaugi sau îl elimini.","ca_except":{"one":"în afară de %1$d","few":"în afară de %1$d","other":"în afară de %1$d"},"ca_count":{"one":"%1$d persoană · modifică","few":"%1$d persoane · modifică","other":"%1$d de persoane · modifică"},"in_finished":"Ai folosit invitațiile de azi. Încearcă din nou mâine.","in_left":{"one":"Îți mai rămâne %1$d invitație azi","few":"Îți mai rămân %1$d invitații azi","other":"Îți mai rămân %1$d de invitații azi"}}};
+    Object.keys(DP).forEach(function (l) { var d = DIZS[l] = DIZS[l] || {}; Object.keys(DP[l]).forEach(function (k) { d[k] = DP[l][k]; }); });
+  })();
+  /* "Risposta 2" */
+  function tNum(k, n) { return t(k).replace('%1$d', String(n)); }
+
+  /* ---------- i sondaggi (FolgorePolls, FolgorePollView): una domanda con 2-4 risposte, si vota una volta
+     e si può cambiare il voto; chiude con il post, dopo 12 ore. Gli eventi sono quelli dei sondaggi di Matrix
+     (MSC3381) che manda anche l'app Android, quindi si leggono anche quelli scritti da altre app ---------- */
+  var SO = { inizio: ['org.matrix.msc3381.poll.start', 'm.poll.start'], risposta: ['org.matrix.msc3381.poll.response', 'm.poll.response'],
+    fine: ['org.matrix.msc3381.poll.end', 'm.poll.end'], min: 2, max: 4, lungo: 50, mostrate: 10 };
+  FS.sondaggio = false; FS.risposte = ['', '']; FS.voti = {};
+  function testoMsc(x) {
+    if (!x) return '';
+    if (typeof x === 'string') return x;
+    var u = x['org.matrix.msc1767.text'];
+    if (typeof u === 'string') return u;
+    var s = x['m.text'];
+    if (typeof s === 'string') return s;
+    if (Array.isArray(s)) {
+      var p = s.filter(function (b) { return b && (!b.mimetype || b.mimetype === 'text/plain'); })[0] || s[0];
+      return p && typeof p.body === 'string' ? p.body : '';
+    }
+    return typeof x.body === 'string' ? x.body : '';
+  }
+  function datiSondaggio(ev) {
+    var ct = ev.getContent() || {}, p = ct['org.matrix.msc3381.poll.start'] || ct['m.poll'];
+    if (!p || typeof p !== 'object') return null;
+    var visti = {};
+    var risposte = (Array.isArray(p.answers) ? p.answers : []).map(function (a) {
+      return { id: a && (a.id || a['m.id']), testo: String(testoMsc(a) || '').trim() };
+    }).filter(function (a) {
+      if (!a.id || typeof a.id !== 'string' || !a.testo || visti[a.id]) return false;
+      visti[a.id] = 1; return true;
+    }).slice(0, SO.mostrate);
+    var max = parseInt(p.max_selections, 10);
+    return { domanda: String(testoMsc(p.question) || '').trim(), risposte: risposte, nascosto: String(p.kind || '').indexOf('undisclosed') >= 0,
+      max: max > 0 ? max : 1 };
+  }
+  /* le risposte e le chiusure di tutti i sondaggi della stanza, per sondaggio e per persona */
+  function votiSondaggi(r) {
+    var per = {}, fine = {};
+    r.getLiveTimeline().getEvents().forEach(function (ev) {
+      var tp = ev.getType(), ct = ev.getContent() || {}, rel = ct['m.relates_to'];
+      if (!rel || !rel.event_id || ev.isRedacted()) return;
+      if (SO.fine.indexOf(tp) >= 0) { (fine[rel.event_id] = fine[rel.event_id] || []).push({ ts: ev.getTs(), chi: ev.getSender() }); return; }
+      if (SO.risposta.indexOf(tp) < 0) return;
+      var b = ct['org.matrix.msc3381.poll.response'];
+      var scelte = b && Array.isArray(b.answers) ? b.answers : Array.isArray(ct['m.selections']) ? ct['m.selections'] : [];
+      var m = per[rel.event_id] = per[rel.event_id] || {};
+      (m[ev.getSender()] = m[ev.getSender()] || []).push({ ts: ev.getTs(), scelte: scelte });
+    });
+    return { per: per, fine: fine };
+  }
+  function postSondaggio(ev, r, me, VS) {
+    var d = datiSondaggio(ev);
+    if (!d || !d.domanda || d.risposte.length < SO.min) return null;
+    var id = ev.getId(), autore = ev.getSender(), voti = VS.per[id] || {}, fineTs = null;
+    (VS.fine[id] || []).forEach(function (f) { if (f.chi === autore && (fineTs == null || f.ts < fineTs)) fineTs = f.ts; });
+    var conta = {}, valide = {}, mio = null;
+    d.risposte.forEach(function (a) { conta[a.id] = 0; valide[a.id] = 1; });
+    Object.keys(voti).forEach(function (u) {
+      /* conta l'ultima risposta di ognuno, prima della chiusura */
+      var ultima = null;
+      voti[u].forEach(function (v) { if ((fineTs == null || v.ts <= fineTs) && (!ultima || v.ts >= ultima.ts)) ultima = v; });
+      if (!ultima) return;
+      var buone = ultima.scelte.filter(function (a) { return valide[a]; }).slice(0, d.max);
+      if (!buone.length || buone.length !== ultima.scelte.length) return;
+      buone.forEach(function (a) { conta[a]++; });
+      if (u === me) mio = buone[0];
+    });
+    /* il mio voto appena dato, finché il server non lo rimanda */
+    var attesa = FS.voti[id];
+    if (attesa && valide[attesa]) {
+      if (attesa === mio) delete FS.voti[id];
+      else { if (mio) conta[mio] = Math.max(0, conta[mio] - 1); conta[attesa]++; mio = attesa; }
+    }
+    var tot = 0, risposte = d.risposte.map(function (a) { tot += conta[a.id]; return { id: a.id, testo: a.testo, voti: conta[a.id] }; });
+    var cu = cuoriDi(r, ev, me);
+    return { ev: ev, id: id, autore: persona(autore, r), ts: ev.getTs(), testo: d.domanda, foto: null, cuori: cu.n, mioCuore: cu.mio, mio: autore === me,
+      sondaggio: { risposte: risposte, mio: mio, aperto: !d.nascosto, chiuso: fineTs != null, totale: tot, stabile: ev.getType() === 'm.poll.start' } };
+  }
+  function percento(v, tot) { return tot > 0 ? Math.round(v * 100 / tot) : 0; }
+  /* i risultati si vedono dopo aver votato, sempre per chi l'ha scritto, e per tutti quando è chiuso */
+  function siVedonoRisultati(p) { var s = p.sondaggio; return s.chiuso || p.mio || (s.aperto && s.mio != null); }
+  function vota(p, id) {
+    var s = p.sondaggio, r = FS.stanza;
+    if (!s || !r || s.chiuso || id === s.mio || !s.risposte.some(function (a) { return a.id === id; })) return;
+    FS.voti[p.id] = id; cambia();
+    var rel = { rel_type: 'm.reference', event_id: p.id }, ct = { 'm.relates_to': rel };
+    if (s.stabile) ct['m.selections'] = [id]; else ct['org.matrix.msc3381.poll.response'] = { answers: [id] };
+    cli().sendEvent(r.roomId, s.stabile ? 'm.poll.response' : 'org.matrix.msc3381.poll.response', ct).catch(function () {
+      if (FS.voti[p.id] === id) delete FS.voti[p.id];
+      avviso(t('fo_error')); cambia();
+    });
+  }
+  function vistaSondaggio(p) {
+    var s = p.sondaggio, mostra = siVedonoRisultati(p);
+    var lista = h('div', { class: 'ozs-so-risposte', role: 'radiogroup', 'aria-label': p.testo });
+    s.risposte.forEach(function (a) {
+      var scelta = a.id === s.mio, pc = percento(a.voti, s.totale);
+      var b = h('button', { type: 'button', role: 'radio', 'aria-checked': scelta ? 'true' : 'false', disabled: s.chiuso ? true : null,
+        class: 'ozs-so-risposta' + (mostra ? ' risultati' : '') + (scelta ? ' scelta' : ''), onclick: function (e) { e.stopPropagation(); vota(p, a.id); } });
+      if (mostra && pc > 0) b.appendChild(h('span', { class: 'ozs-so-barra', style: { width: pc + '%' } }));
+      if (!mostra) b.appendChild(h('span', { class: 'ozs-so-pallino' }));
+      b.appendChild(h('span', { class: 'ozs-so-tx' }, [h('span', { class: 'ozs-so-t', text: a.testo }), mostra && scelta ? ic('spuntaTonda', 16) : null]));
+      if (mostra) b.appendChild(h('span', { class: 'ozs-so-pc', text: pc + '%' }));
+      lista.appendChild(b);
+    });
+    var nota = s.chiuso ? t('so_closed') : s.mio != null ? t('so_can_change') : p.mio ? null : t('so_vote_to_see');
+    var box = h('div', { class: 'ozs-sondaggio' }, [
+      h('div', { class: 'ozs-sm ozs-so-etichetta' }, [ic('sondaggio', 14), h('span', { text: t('so_poll') })]),
+      h('div', { class: 'ozs-so-domanda', text: p.testo }),
+      lista,
+      h('div', { class: 'ozs-sm ozs-so-piede', text: [tn('so_votes', s.totale)].concat(nota ? [nota] : []).join(' · ') })
+    ]);
+    box.setAttribute('data-firma', JSON.stringify([s.risposte, s.mio, s.chiuso, mostra]));
+    return box;
+  }
+  /* nella colonna: la domanda e quanti hanno votato */
+  function rigaSondaggio(p) {
+    return h('div', { class: 'ozs-post-riga ozs-post-so' }, [h('div', { class: 'ozs-post-testo' }, [
+      h('span', { class: 'ozs-so-mini' }, [ic('sondaggio', 12), h('span', { text: t('so_poll') + ' · ' + tn('so_votes', p.sondaggio.totale) })]),
+      h('span', { class: 'ozs-so-q', text: p.testo })
+    ])]);
+  }
+  /* ---------- scrivere un sondaggio ---------- */
+  function risposteScritte() { return FS.risposte.map(function (x) { return String(x || '').trim().slice(0, SO.lungo); }).filter(Boolean).slice(0, SO.max); }
+  function aggiungiRisposta() {
+    if (FS.risposte.length >= SO.max) return;
+    FS.risposte.push(''); S.chiave = ''; cambia();
+    setTimeout(function () { var cc = document.querySelectorAll('#ozs-centro .ozs-so-campo'); if (cc.length) try { cc[cc.length - 1].focus(); } catch (e) { /* niente */ } }, 60);
+  }
+  function editorRisposte(agg) {
+    var box = h('div', { class: 'ozs-so-editor' });
+    FS.risposte.forEach(function (val, i) {
+      var inp = h('input', { type: 'text', class: 'ozs-so-campo', maxlength: String(SO.lungo), placeholder: tNum('so_answer', i + 1), 'aria-label': tNum('so_answer', i + 1), autocomplete: 'off' });
+      inp.value = val;
+      var togli = h('button', { type: 'button', class: 'ozs-so-togli', 'aria-label': t('so_remove_answer'), title: t('so_remove_answer'), onclick: function () {
+        if (FS.risposte.length > SO.min) FS.risposte.splice(i, 1); else FS.risposte[i] = '';
+        S.chiave = ''; cambia(); agg();
+      } }, [ic('x', 14)]);
+      var vedi = function () { togli.hidden = !(FS.risposte.length > SO.min || inp.value); };
+      inp.addEventListener('input', function () { FS.risposte[i] = inp.value; vedi(); agg(); });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        var dopo = box.querySelectorAll('.ozs-so-campo')[i + 1];
+        if (dopo) dopo.focus(); else aggiungiRisposta();
+      });
+      vedi();
+      box.appendChild(h('div', { class: 'ozs-so-riga' }, [inp, togli]));
+    });
+    if (FS.risposte.length < SO.max) box.appendChild(h('button', { type: 'button', class: 'ozs-so-aggiungi', onclick: aggiungiRisposta }, [ic('piu', 16), h('span', { text: t('so_add_answer') })]));
+    box.appendChild(h('p', { class: 'ozs-sm ozs-so-suggerimento', text: t('so_hint') }));
+    fermaTasti(box);
+    return box;
+  }
+  function tastoSondaggio(cls, size) {
+    return h('button', { type: 'button', class: cls + (FS.sondaggio ? ' on' : ''), 'aria-pressed': FS.sondaggio ? 'true' : 'false', 'aria-label': t('so_create'), title: t('so_create'),
+      onclick: function (e) {
+        e.stopPropagation();
+        var era = FS.sondaggio;
+        FS.sondaggio = S.centro === 'fo-scrivi' ? !era : true;
+        if (FS.sondaggio) togliFotoFolgore();
+        if (S.centro !== 'fo-scrivi') vai('fo-scrivi'); else cambia();
+        setTimeout(fuocoScrivi, 50);
+      } }, [ic('sondaggio', size)]);
+  }
+  function idCasuale() {
+    var a = new Uint8Array(12);
+    try { crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }
+    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+  /* come createPoll dell'app Android: un sondaggio aperto (disclosed), una risposta sola */
+  function pubblicaSondaggio(domanda) {
+    var c = cli(), r = FS.stanza, risp = risposteScritte();
+    domanda = String(domanda || '').trim().slice(0, FO.max);
+    if (!r || FS.pubblica || !domanda || risp.length < SO.min) return;
+    FS.pubblica = true; cambia();
+    var answers = risp.map(function (a) { return { id: idCasuale(), 'org.matrix.msc1767.text': a }; });
+    var ct = {
+      'org.matrix.msc1767.text': domanda + '\n' + risp.map(function (a, i) { return (i + 1) + '. ' + a; }).join('\n'),
+      'org.matrix.msc3381.poll.start': { question: { 'org.matrix.msc1767.text': domanda }, kind: 'org.matrix.msc3381.poll.disclosed', max_selections: 1, answers: answers }
+    };
+    c.sendEvent(r.roomId, 'org.matrix.msc3381.poll.start', ct).then(function () {
+      FS.pubblica = false; FS.sondaggio = false; FS.risposte = ['', '']; FS.scritto = '';
+      var a = $('#ozs-centro .ozs-area'); if (a) a.value = '';
+      avviso(t('fo_published')); S.chiave = ''; cambia();
+    }, function () { FS.pubblica = false; avviso(t('fo_publish_error')); cambia(); });
+  }
+
+  /* ---------- gli inviti dalla Folgore: al massimo 10 al giorno (parte 17, window.__ozInviti) ---------- */
+  function invitiRestanti() { var I = window.__ozInviti; return I ? I.restanti() : 10; }
+  function notaInviti() { var n = invitiRestanti(); return n > 0 ? tn('in_left', n) : t('in_finished'); }
+
+  /* ---------- gli Amici stretti: una seconda stanza delle storie, solo con le persone scelte (come Android) ---------- */
+  var CA = { segno: 'eu.4orizon.close_friends', argomento: 'Orizon · Storie · Amici stretti (eu.4orizon.stories eu.4orizon.close_friends)', coda: ' · Amici stretti · Storie' };
+  function eAmici(room) {
+    if (!room) return false;
+    var a = argomento(room);
+    if (a.indexOf(ST.segno) >= 0 && a.indexOf(CA.segno) >= 0) return true;
+    try { return room.getMyMembership() === 'invite' && (room.name || '').slice(-CA.coda.length) === CA.coda; } catch (e) { return false; }
+  }
+  window.__orizonAmiciStretti = eAmici;
+  function stanzaDi(ev) { var c = cli(); return (c && ev && c.getRoom(ev.getRoomId())) || (SV && SV.room); }
+  /* le stanze delle storie di una persona a cui sono dentro: la sua per tutti e, se ci sono, quella degli amici stretti */
+  function stanzeStorie(autore) {
+    var c = cli(), me = c.getUserId(), imp = impostazioni();
+    if (autore === me) return [imp.room_id, imp.close_friends_room_id].map(function (rid) { return rid && c.getRoom(rid); })
+      .filter(function (r) { return r && r.getMyMembership() === 'join'; });
+    return c.getRooms().filter(function (r) { return r.getMyMembership() === 'join' && eStorie(r) && creatore(r) === autore; });
+  }
+  /* chi sono gli amici stretti a cui arrivano: gli amici stretti tra i contatti, meno chi le storie non le vede */
+  function pubblicoAmici() {
+    var imp = impostazioni(), me = io(), cont = {}, nasc = {};
+    contatti().forEach(function (p) { cont[p.id] = 1; });
+    imp.hidden_from.forEach(function (u) { nasc[u] = 1; });
+    return imp.close_friends.filter(function (u) { return cont[u] && !nasc[u] && u !== me; });
+  }
+  var creaAmiciInCorso = null;
+  function stanzaAmici() {
+    var c = cli(), imp = impostazioni(), r = imp.close_friends_room_id && c.getRoom(imp.close_friends_room_id);
+    if (r && r.getMyMembership() === 'join') return Promise.resolve(r);
+    if (creaAmiciInCorso) return creaAmiciInCorso;
+    var mio = iMiei().nome || c.getUserId();
+    creaAmiciInCorso = c.createRoom({
+      name: mio + CA.coda, topic: CA.argomento, preset: 'private_chat', visibility: 'private', invite: pubblicoAmici(),
+      initial_state: [
+        { type: 'm.room.encryption', state_key: '', content: { algorithm: 'm.megolm.v1.aes-sha2' } },
+        { type: 'm.room.history_visibility', state_key: '', content: { history_visibility: 'joined' } }
+      ]
+    }).then(function (res) {
+      return salvaImpostazioni({ close_friends_room_id: res.room_id }).then(function () { silenzia(res.room_id); return aspettaStanza(res.room_id, true); });
+    });
+    creaAmiciInCorso.then(function () { creaAmiciInCorso = null; }, function () { creaAmiciInCorso = null; });
+    return creaAmiciInCorso;
+  }
+  /* nella stanza degli amici stretti: le persone scelte; chi viene tolto esce, senza che nessuno lo sappia */
+  function sincronizzaAmici() {
+    var c = cli(), imp = impostazioni(), r = imp.close_friends_room_id && c && c.getRoom(imp.close_friends_room_id);
+    if (!r || r.getMyMembership() !== 'join') return Promise.resolve();
+    return Promise.resolve(r.loadMembersIfNeeded ? r.loadMembersIfNeeded() : null).then(function () {
+      var me = c.getUserId(), presenti = {}, banditi = {}, voluti = {}, lavori = [];
+      pubblicoAmici().forEach(function (u) { voluti[u] = 1; });
+      r.getMembers().forEach(function (m) {
+        if (m.membership === 'join' || m.membership === 'invite') presenti[m.userId] = 1;
+        if (m.membership === 'ban') banditi[m.userId] = 1;
+      });
+      Object.keys(voluti).forEach(function (u) { if (!presenti[u] && !banditi[u]) lavori.push(c.invite(r.roomId, u).catch(function () {})); });
+      Object.keys(presenti).forEach(function (u) { if (u !== me && !voluti[u]) lavori.push(c.kick(r.roomId, u).catch(function () {})); });
+      return Promise.all(lavori);
+    }).catch(function () {});
+  }
+  /* la stella degli amici stretti: in un tondo, bianca o nera (CloseFriendsStar) */
+  function stellaAmici(scura, size) { return h('span', { class: 'ozs-stella' + (scura ? ' scura' : ''), style: { width: size + 'px', height: size + 'px' } }, [ic('stella', Math.round(size * 0.58), true)]); }
+  /* «Chi la vede»: tutti i contatti (meno chi è escluso) o solo gli amici stretti (StoryAudienceChoice) */
+  function sceltaPubblico(torna) {
+    var box = h('div', { class: 'ozs-pubblico' });
+    var disegnaScelta = function () {
+      var imp = impostazioni(), n = imp.hidden_from.length, na = imp.close_friends.length;
+      box.textContent = '';
+      box.appendChild(h('div', { class: 'ozs-pubblico-t', text: t('st_who_sees') }));
+      var voce = function (sel, titolo, sotto, icona, fn) {
+        return h('button', { type: 'button', role: 'radio', 'aria-checked': sel ? 'true' : 'false', class: 'ozs-pubblico-v' + (sel ? ' on' : ''), onclick: fn }, [
+          icona, h('span', { class: 'ozs-col' }, [h('b', { text: titolo }), h('span', { class: 'ozs-sm', text: sotto })])
+        ]);
+      };
+      box.appendChild(h('div', { class: 'ozs-pubblico-fila', role: 'radiogroup', 'aria-label': t('st_who_sees') }, [
+        voce(!S.perAmici, t('ca_contacts'), n ? tn('ca_except', n) : t('ca_nobody_excluded'), h('span', { class: 'ozs-pubblico-ic' }, [ic('gruppo', 19)]), function () {
+          if (S.perAmici) { S.perAmici = false; disegnaScelta(); aggiornaTastoPubblica(); }
+          else vai('st-nascosti', { chiave: Math.random(), cerca: '', torna: torna, dati: S.dati });
+        }),
+        voce(!!S.perAmici, t('ca_title'), na ? tn('ca_count', na) : t('ca_choose'), stellaAmici(!!S.perAmici, 22), function () {
+          var era = S.perAmici;
+          S.perAmici = true; disegnaScelta(); aggiornaTastoPubblica();
+          if (era || !na) vai('st-nascosti', { chiave: Math.random(), cerca: '', torna: torna, dati: S.dati, amici: true });
+        })
+      ]));
+    };
+    disegnaScelta();
+    return box;
+  }
+  function aggiornaTastoPubblica() {
+    var b = $('#ozs-centro .ozs-pubblica');
+    if (!b) return;
+    b.textContent = '';
+    if (S.perAmici) b.appendChild(ic('stella', 16, true));
+    b.appendChild(h('span', { text: S.perAmici ? t('ca_publish') : t('st_publish') }));
   }
 
   /* ---------- la colonna della Folgore ---------- */
@@ -3725,7 +4081,8 @@
     out.push(h('div', { class: 'ozs-scrivi ozf-isola', role: 'button', tabindex: '0', onclick: function () { vai('fo-scrivi'); setTimeout(fuocoScrivi, 40); } }, [
       avatar(me.id, me.nome, me.mxc, 32),
       h('span', { class: 'ozs-scrivi-tx', text: t('fo_write') }),
-      h('button', { type: 'button', class: 'ozs-tondo-chiaro', 'aria-label': t('fo_add_media'), onclick: function (e) { e.stopPropagation(); vai('fo-scrivi'); scegliFile('image/*,video/*', mettiFotoFolgore); } }, [ic('fotoPlay', 17)])
+      tastoSondaggio('ozs-tondo-chiaro', 17),
+      h('button', { type: 'button', class: 'ozs-tondo-chiaro', 'aria-label': t('fo_add_media'), onclick: function (e) { e.stopPropagation(); FS.sondaggio = false; vai('fo-scrivi'); scegliFile('image/*,video/*', mettiFotoFolgore); } }, [ic('fotoPlay', 17)])
     ]));
     if (FS.stato === 'assente') { out.push(h('p', { class: 'ozs-nota ozs-nota-alta', text: t('fo_unavailable') })); return out; }
     if (FS.stato !== 'pronta') { out.push(h('div', { class: 'ozs-attesa' })); return out; }
@@ -3759,7 +4116,7 @@
           h('span', { class: 'ozs-spazio' }),
           h('span', { class: 'ozs-sm ozs-resta' }, [ic('orologio', 12), h('span', { text: restano(p.ts) })])
         ]),
-        h('div', { class: 'ozs-post-riga' }, [p.testo ? h('div', { class: 'ozs-post-testo', text: p.testo }) : h('div', { class: 'ozs-spazio' }), p.foto ? miniatura(p.foto, 44) : null]),
+        p.sondaggio ? rigaSondaggio(p) : h('div', { class: 'ozs-post-riga' }, [p.testo ? h('div', { class: 'ozs-post-testo', text: p.testo }) : h('div', { class: 'ozs-spazio' }), p.foto ? miniatura(p.foto, 44) : null]),
         h('div', { class: 'ozs-post-piede' }, [
           h('button', { type: 'button', class: 'ozs-cuore' + (p.mioCuore ? ' on' : ''), 'aria-label': t('fo_like'), 'aria-pressed': p.mioCuore ? 'true' : 'false',
             onclick: function (e) { e.stopPropagation(); cuore(p); } }, [ic('cuore', 14, !!p.mioCuore), h('span', { text: String(p.cuori) })]),
@@ -3776,16 +4133,16 @@
   function centroScrivi() {
     var me = iMiei(), pagina = h('div', { class: 'ozs-pagina' });
     if (FS.stato === 'assente') { pagina.appendChild(h('div', { class: 'ozs-vuota' }, [h('span', { class: 'ozs-grande' }, [ic('folgore', 34, true)]), h('p', { class: 'ozs-nota', text: t('fo_unavailable') })])); return pagina; }
-    var area = h('textarea', { class: 'ozs-area', placeholder: t('fo_composer_hint'), maxlength: String(FO.max), rows: '4', 'aria-label': t('fo_new_post') });
+    var area = h('textarea', { class: 'ozs-area', placeholder: FS.sondaggio ? t('so_question_hint') : t('fo_composer_hint'), maxlength: String(FO.max), rows: FS.sondaggio ? '2' : '4', 'aria-label': FS.sondaggio ? t('so_new') : t('fo_new_post') });
     area.value = FS.scritto;
     var conta = h('span', { class: 'ozs-sm ozs-conta' });
     var tasto = h('button', { type: 'button', class: 'ozf-bianco ozf-piccolo ozs-folgora', onclick: function () { if (tasto.getAttribute('aria-disabled') !== 'true') folgora(area.value); } }, [ic('folgore', 16, true), h('span', { text: t('fo_publish') })]);
     var stato = function () {
       FS.scritto = area.value;
       conta.textContent = area.value.length + '/' + FO.max;
-      var ok = !FS.pubblica && FS.stato === 'pronta' && (area.value.trim() || FS.foto);
+      var ok = !FS.pubblica && FS.stato === 'pronta' && (FS.sondaggio ? (!!area.value.trim() && risposteScritte().length >= SO.min) : (area.value.trim() || FS.foto));
       tasto.setAttribute('aria-disabled', ok ? 'false' : 'true');
-      area.style.height = 'auto'; area.style.height = Math.min(320, Math.max(96, area.scrollHeight)) + 'px';
+      area.style.height = 'auto'; area.style.height = Math.min(320, Math.max(FS.sondaggio ? 56 : 96, area.scrollHeight)) + 'px';
     };
     area.addEventListener('input', stato);
     area.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); tasto.click(); } });
@@ -3805,14 +4162,15 @@
     ]) : null;
     var carta = h('div', { class: 'ozs-carta-scrivi ozf-isola' + (FS.pubblica ? ' lavora' : '') }, [
       h('div', { class: 'ozs-scrivi-testa' }, [avatar(me.id, me.nome, me.mxc, 40), h('div', { class: 'ozs-col' }, [nome(me.nome, me.id), h('span', { class: 'ozs-sm', text: t('fo_audience') })])]),
-      area, foto,
+      area, FS.sondaggio ? editorRisposte(function () { stato(); }) : foto,
       h('div', { class: 'ozs-scrivi-piede' }, [
-        h('button', { type: 'button', class: 'ozf-tondo ozf-vetro ozs-tondo', 'aria-label': t('fo_add_media'), onclick: function () { scegliFile('image/*,video/*', mettiFotoFolgore); } }, [ic('fotoPlay', 18)]),
+        FS.sondaggio ? null : h('button', { type: 'button', class: 'ozf-tondo ozf-vetro ozs-tondo', 'aria-label': t('fo_add_media'), onclick: function () { scegliFile('image/*,video/*', mettiFotoFolgore); } }, [ic('fotoPlay', 18)]),
+        tastoSondaggio('ozf-tondo ozf-vetro ozs-tondo', 18),
         h('span', { class: 'ozs-spazio' }), conta, tasto
       ])
     ]);
     trascina(carta, function (f) { if (/^(image|video)\//.test(f.type)) mettiFotoFolgore(f); });
-    pagina.appendChild(h('h2', { class: 'ozs-titolo', text: t('fo_new_post') }));
+    pagina.appendChild(h('h2', { class: 'ozs-titolo', text: FS.sondaggio ? t('so_new') : t('fo_new_post') }));
     pagina.appendChild(carta);
     pagina.appendChild(h('p', { class: 'ozs-nota ozs-centrata', text: t('fo_footer') }));
     stato();
@@ -3846,7 +4204,7 @@
     }
     if (p.mio || mod) voci.push({ ic: 'cestino', tx: p.mio ? t('fo_delete') : t('fo_delete_for_everyone'), rosso: true, fn: function () { cli().redactEvent(FS.stanza.roomId, p.id).then(function () { vai('fo-scrivi'); }, function () { avviso(t('fo_error')); }); } });
     var altro = voci.length ? h('button', { type: 'button', class: 'ozf-tondo ozf-vetro ozs-tondo', 'aria-label': t('st_more_options'), onclick: function (e) { apriMenu(e.currentTarget, voci); } }, [ic('punti', 18)]) : null;
-    var azione = p.mio ? null : h('button', { type: 'button', class: 'ozf-bianco ozf-piccolo' + (FS.apre ? ' lavora' : ''), onclick: function () { scrivigli(p); } },
+    var azione = p.mio ? null : h('button', { type: 'button', class: 'ozf-bianco ozf-piccolo' + (FS.apre ? ' lavora' : ''), 'aria-disabled': !chat && invitiRestanti() <= 0 ? 'true' : null, onclick: function () { scrivigli(p); } },
       [ic(chat ? 'chat' : 'chatPiu', 16), h('span', { text: chat ? t('fo_open_chat') : t('fo_invite') })]);
     var carta = h('div', { class: 'ozs-dettaglio ozf-isola' }, [
       h('div', { class: 'ozs-dett-testa' }, [
@@ -3855,12 +4213,12 @@
         h('span', { class: 'ozs-sm ozs-resta' }, [ic('orologio', 13), h('span', { text: restano(p.ts) })]),
         h('button', { type: 'button', class: 'ozf-tondo ozf-vetro ozs-tondo ozs-chiudi', 'aria-label': (K().tr ? K().tr('k2') : 'Chiudi'), onclick: function () { S.post = null; vai('fo-scrivi'); } }, [ic('x', 16)])
       ]),
-      p.testo ? h('div', { class: 'ozs-dett-testo', text: p.testo }) : null,
+      p.sondaggio ? vistaSondaggio(p) : p.testo ? h('div', { class: 'ozs-dett-testo', text: p.testo }) : null,
       foto,
       h('div', { class: 'ozs-dett-piede' }, [cu, h('span', { class: 'ozs-spazio' }), altro, azione])
     ]);
     pagina.appendChild(carta);
-    if (!p.mio && !chat) pagina.appendChild(h('p', { class: 'ozs-nota ozs-centrata', text: t('fo_invite_hint', p.autore.nome) }));
+    if (!p.mio && !chat) pagina.appendChild(h('p', { class: 'ozs-nota ozs-centrata ozs-nota-a-capo', text: invitiRestanti() > 0 ? t('fo_invite_hint', p.autore.nome) + '\n' + notaInviti() : t('in_finished') }));
     return pagina;
   }
   /* il video di un post: prima la sua immagine con il tasto play; il video si scarica e parte solo quando lo si tocca */
@@ -3931,10 +4289,11 @@
       if (!lista.length) return;
       out.push(h('div', { class: 'ozs-sez', text: titolo }));
       out.push(h('div', { class: 'ozs-isola ozf-isola' }, lista.map(function (x) {
-        var scelta = S.centro === 'st-visore' && SV && SV.room === x.room;
+        var scelta = S.centro === 'st-visore' && SV && SV.autoreId === x.autore.id;
         return h('button', { type: 'button', class: 'ozs-persona' + (scelta ? ' scelta' : '') + (tipo === 'seen' ? ' vista' : ''), onclick: function () { apriStorie(x.room); } }, [
-          anello(x.autore.id, x.autore.nome, x.autore.mxc, 46, tipo),
-          h('span', { class: 'ozs-col' }, [nome(x.autore.nome, x.autore.id, 'ozs-grassetto'), h('span', { class: 'ozs-sm', text: fa(x.ultima) })])
+          h('span', { class: 'ozs-anello-box' }, [anello(x.autore.id, x.autore.nome, x.autore.mxc, 46, tipo), x.amici ? h('span', { class: 'ozs-amici-segno' }, [ic('stella', 11, true)]) : null]),
+          h('span', { class: 'ozs-col' }, [nome(x.autore.nome, x.autore.id, 'ozs-grassetto'), h('span', { class: 'ozs-sm ozs-quando-riga' }, [h('span', { text: fa(x.ultima) }),
+            x.amici ? h('span', { class: 'ozs-amici-riga' }, [h('span', { text: '·' }), ic('stella', 12, true), h('b', { text: t('ca_title') })]) : null])])
         ]);
       })));
     };
@@ -3998,7 +4357,9 @@
       ]),
       h('div', { class: 'ozf-isola ozs-isola-larga' }, [
         riga('nascosto', t('st_hidden_from_title'), function () { vai('st-nascosti', { chiave: Math.random(), cerca: '' }); },
-          h('span', { class: 'ozs-sm ozs-valore' }, [h('span', { text: chiLaVede() }), ic('dx', 16)]))
+          h('span', { class: 'ozs-sm ozs-valore' }, [h('span', { text: chiLaVede() }), ic('dx', 16)])),
+        riga('stella', t('ca_title'), function () { vai('st-nascosti', { chiave: Math.random(), cerca: '', amici: true }); },
+          h('span', { class: 'ozs-sm ozs-valore' }, [h('span', { text: impostazioni().close_friends.length ? tn('ca_count', impostazioni().close_friends.length) : t('ca_choose') }), ic('dx', 16)]))
       ]),
       h('p', { class: 'ozs-nota ozs-centrata', text: t('st_footer') })
     ]);
@@ -4012,19 +4373,21 @@
     return { w: Math.max(220, Math.round(w)), h: Math.max(390, Math.round(hh)) };
   }
   function pubblicaTasto(fn) {
-    var b = h('button', { type: 'button', class: 'ozf-bianco ozs-pubblica' + (S.pubblica ? ' lavora' : ''), onclick: function () { if (!S.pubblica) fn(); } }, [h('span', { text: t('st_publish') })]);
-    return h('div', { class: 'ozs-sotto-carta' }, [b, h('button', { type: 'button', class: 'ozs-chi', onclick: function () { vai('st-nascosti', { chiave: Math.random(), cerca: '', torna: S.centro, dati: S.dati }); } },
-      [ic('occhio', 15), h('span', { text: t('st_who_sees') + ': ' + chiLaVede() })])]);
+    var b = h('button', { type: 'button', class: 'ozf-bianco ozs-pubblica' + (S.pubblica ? ' lavora' : ''), onclick: function () { if (!S.pubblica) fn(); } },
+      [S.perAmici ? ic('stella', 16, true) : null, h('span', { text: S.perAmici ? t('ca_publish') : t('st_publish') })]);
+    /* chi la vede: tutti i contatti o solo gli amici stretti (come il telefono) */
+    return h('div', { class: 'ozs-sotto-carta' }, [sceltaPubblico(S.centro), b]);
   }
   function finePubblica(err) {
     S.pubblica = false;
     if (err) { avviso(err.lungo ? t('st_video_too_long') : t('st_publish_error')); S.chiave = ''; cambia(); return; }
+    S.perAmici = false;
     vai('st-vuoto');
     pubblicoPresto(3000);
   }
   function inviaStoria(ct) {
     var c = cli();
-    return stanzaMieStorie().then(function (r) {
+    return (S.perAmici ? stanzaAmici() : stanzaMieStorie()).then(function (r) {
       var cifrata = r.hasEncryptionStateEvent ? r.hasEncryptionStateEvent() : true;
       if (!cifrata) throw new Error('la stanza delle storie non è cifrata');
       return ct(r).then(function (contenuto) {
@@ -4086,7 +4449,7 @@
   }
   function sfondoCss(i) { var c = SFONDI[i] || SFONDI[0]; return 'linear-gradient(to bottom right, ' + c[0] + ' 0%, ' + c[1] + ' 45%, ' + c[2] + ' 100%)'; }
   function centroTesto() {
-    var d = S.dati || {}, m = misuraCarta(76), k = m.w / 1080;
+    var d = S.dati || {}, m = misuraCarta(150), k = m.w / 1080;
     var area = h('textarea', { class: 'ozs-testo-area', placeholder: t('st_text_placeholder'), rows: '1', 'aria-label': t('st_new_text') });
     area.value = d.testo || '';
     var adatta = function () {
@@ -4133,7 +4496,7 @@
 
   /* ---------- foto o video scelti: anteprima, didascalia, pubblica ---------- */
   function centroMedia() {
-    var d = S.dati || {}, m = misuraCarta(76);
+    var d = S.dati || {}, m = misuraCarta(150);
     var vista = d.tipo === 'video'
       ? h('video', { class: 'ozs-carta-media', src: d.url, autoplay: true, loop: true, muted: true, playsinline: true })
       : h('img', { class: 'ozs-carta-media', src: d.url, alt: '' });
@@ -4245,8 +4608,8 @@
   /* ---------- Chi non vede le storie (HiddenFromView) ---------- */
   var tSalva = 0;
   function centroNascosti() {
-    var d = S.dati || {}, imp = impostazioni(), nasc = {};
-    imp.hidden_from.forEach(function (u) { nasc[u] = 1; });
+    var d = S.dati || {}, imp = impostazioni(), nasc = {}, amici = !!d.amici, campo = amici ? 'close_friends' : 'hidden_from';
+    imp[campo].forEach(function (u) { nasc[u] = 1; });
     var lista = h('div', { class: 'ozf-isola ozs-isola-larga ozs-contatti' });
     var riempi = function () {
       var q = (d.cerca || '').toLowerCase().trim();
@@ -4260,9 +4623,10 @@
           b.classList.toggle('on', !!nasc[p.id]); b.setAttribute('aria-checked', nasc[p.id] ? 'true' : 'false');
           clearTimeout(tSalva);
           tSalva = setTimeout(function () {
-            salvaImpostazioni({ hidden_from: Object.keys(nasc).sort() }).then(function () { sincronizzaPubblico(); }, function () { avviso(t('fo_error')); });
+            var nuove = {}; nuove[campo] = Object.keys(nasc).sort();
+            salvaImpostazioni(nuove).then(function () { sincronizzaPubblico(); }, function () { avviso(t('fo_error')); });
           }, 500);
-        } }, [avatar(p.id, p.nome, p.mxc, 36), h('span', { class: 'ozf-tx' }, [nome(p.nome, p.id, 'ozs-grassetto'), h('span', { class: 'ozf-sub', text: p.id })]), h('span', { class: 'ozs-casella' }, [ic('spunta', 14)])]);
+        } }, [avatar(p.id, p.nome, p.mxc, 36), h('span', { class: 'ozf-tx' }, [nome(p.nome, p.id, 'ozs-grassetto'), h('span', { class: 'ozf-sub', text: p.id })]), amici ? h('span', { class: 'ozs-casella ozs-casella-stella' }, [ic('stella', 13, true)]) : h('span', { class: 'ozs-casella' }, [ic('spunta', 14)])]);
         lista.appendChild(b);
       });
     };
@@ -4272,8 +4636,8 @@
     riempi();
     var torna = function () { if (d.torna) { var dd = d.dati; vai(d.torna, dd); } else vai('st-nuova'); };
     return h('div', { class: 'ozs-pagina ozs-stretta' }, [
-      testaPannello(t('st_hidden_from_title'), torna),
-      h('p', { class: 'ozs-nota ozs-sinistra', text: t('st_hidden_from_description') }),
+      testaPannello(amici ? t('ca_title') : t('st_hidden_from_title'), torna),
+      h('p', { class: 'ozs-nota ozs-sinistra', text: amici ? t('ca_description') : t('st_hidden_from_description') }),
       h('label', { class: 'ozf-cerca ozf-vetro' }, [h('span', { class: 'ozf-ic', 'aria-hidden': 'true', html: svg('cerca', 18) }), cerca]),
       h('div', { class: 'ozs-sez ozs-sez-larga', text: t('st_your_contacts') }),
       lista
@@ -4294,13 +4658,18 @@
     centro.textContent = '';
     centro.className = 'ozs ozs-scuro';
     costruisciVisore();
-    finestraStorie(room).then(function () {
+    var stanze = stanzeStorie(autore);
+    if (stanze.indexOf(room) < 0) stanze.push(room);
+    SV.stanze = stanze;
+    Promise.all(stanze.map(finestraStorie)).then(function () {
       if (!SV || SV.room !== room) return;
-      var s = storieDi(room, autore);
+      var s = [];
+      stanze.forEach(function (st) { s = s.concat(storieDi(st, autore)); });
+      s.sort(function (a, b) { return a.getTs() - b.getTs(); });
       SV.storie = s; SV.carica = false;
       if (!s.length) { vai('st-vuoto'); return; }
       var primo = 0;
-      if (!SV.mie) for (var k = 0; k < s.length; k++) if (!room.hasUserReadEvent(me, s[k].getId())) { primo = k; break; }
+      if (!SV.mie) for (var k = 0; k < s.length; k++) if (!stanzaDi(s[k]).hasUserReadEvent(me, s[k].getId())) { primo = k; break; }
       vaiAStoria(primo);
     });
   }
@@ -4341,7 +4710,8 @@
     el.media = h('div', { class: 'ozs-visore-media' });
     el.barre = h('div', { class: 'ozs-barre' });
     el.quando = h('span', { class: 'ozs-quando-visore' });
-    el.testa = h('div', { class: 'ozs-visore-testa' }, [avatar(aut.id, aut.nome, aut.mxc, 32), h('span', { class: 'ozs-col' }, [nome(aut.nome, aut.id, 'ozs-grassetto'), el.quando])]);
+    el.amici = h('span', { class: 'ozs-amici-pill', hidden: true }, [ic('stella', 13, true), h('span', { text: t('ca_title') })]);
+    el.testa = h('div', { class: 'ozs-visore-testa' }, [avatar(aut.id, aut.nome, aut.mxc, 32), h('span', { class: 'ozs-col' }, [nome(aut.nome, aut.id, 'ozs-grassetto'), el.quando]), el.amici]);
     el.altro = h('button', { type: 'button', class: 'ozs-vetro-scuro', 'aria-label': t('st_more_options'), onclick: function (e) { menuVisore(e.currentTarget); } }, [ic('punti', 18)]);
     el.chiudi = h('button', { type: 'button', class: 'ozs-vetro-scuro', 'aria-label': (K().tr ? K().tr('k2') : 'Chiudi'), onclick: function () { vai('st-vuoto'); } }, [ic('x', 18)]);
     el.azioni = h('div', { class: 'ozs-visore-azioni' }, [el.altro, el.chiudi]);
@@ -4439,7 +4809,7 @@
     /* vista: la conferma di lettura (copre anche quelle prima) */
     if (!SV.mie && ev.getId() && ev.getId().charAt(0) === '$') {
       var c = cli();
-      if (!SV.room.hasUserReadEvent(c.getUserId(), ev.getId())) c.sendReadReceipt(ev).then(function () { cambia(); }, function () {});
+      if (!stanzaDi(ev).hasUserReadEvent(c.getUserId(), ev.getId())) c.sendReadReceipt(ev).then(function () { cambia(); }, function () {});
     }
     aggiornaVisore();
   }
@@ -4449,7 +4819,7 @@
     if (!SV) return;
     if (SV.mie) { if (d > 0) vai('st-vuoto'); else indietroStoria(); return; }
     var lista = ordineStorie(storiePersone()), k = -1;
-    for (var i = 0; i < lista.length; i++) if (lista[i].room === SV.room) k = i;
+    for (var i = 0; i < lista.length; i++) if (lista[i].autore.id === SV.autoreId) k = i;
     var altra = lista[k + d];
     if (altra) apriStorie(altra.room); else if (d > 0) vai('st-vuoto');
   }
@@ -4462,12 +4832,13 @@
     }
     var ev = storiaAttuale();
     p.quando.textContent = ev ? fa(ev.getTs(), true) : '';
+    if (p.amici) p.amici.hidden = !(ev && eAmici(stanzaDi(ev)));
     if (SV.mie && p.viste && ev) {
       var v = visteDi(ev);
       p.viste.lastChild.textContent = v.persone.length ? tn('st_seen_by_count', v.persone.length) : t('st_seen_by_none');
     }
     var lista = SV.mie ? [] : ordineStorie(storiePersone()), k = -1;
-    for (var j = 0; j < lista.length; j++) if (lista[j].room === SV.room) k = j;
+    for (var j = 0; j < lista.length; j++) if (lista[j].autore.id === SV.autoreId) k = j;
     p.prima.style.visibility = (SV.mie ? SV.i > 0 : (k > 0 || SV.i > 0)) ? 'visible' : 'hidden';
     p.dopo.style.visibility = (SV.mie ? SV.i < n - 1 : true) ? 'visible' : 'hidden';
     disegnaBarre();
@@ -4500,7 +4871,7 @@
   }
   /* chi l'ha vista: le conferme su questa storia o su una dopo, e chi ha reagito (viewersOf) */
   function visteDi(ev) {
-    var c = cli(), me = c.getUserId(), r = SV.room, out = {}, persone = [];
+    var c = cli(), me = c.getUserId(), r = stanzaDi(ev), out = {}, persone = [];
     var reazioni = {};
     try {
       var rel = r.relations.getChildEventsForEvent(ev.getId(), 'm.annotation', 'm.reaction');
@@ -4542,7 +4913,7 @@
     if (SV.mie) {
       voci.push({ ic: 'occhio', tx: t('st_seen_by'), fn: mostraViste });
       voci.push(scarica);
-      voci.push({ ic: 'cestino', tx: t('st_delete'), rosso: true, fn: function () { c.redactEvent(SV.room.roomId, ev.getId()).then(function () {
+      voci.push({ ic: 'cestino', tx: t('st_delete'), rosso: true, fn: function () { c.redactEvent(stanzaDi(ev).roomId, ev.getId()).then(function () {
         if (!SV) return;
         SV.storie = SV.storie.filter(function (x) { return x !== ev; });
         if (!SV.storie.length) vai('st-vuoto'); else vaiAStoria(Math.min(SV.i, SV.storie.length - 1));
@@ -4557,7 +4928,7 @@
         salvaImpostazioni({ muted: mm.filter(function (u, i, a) { return a.indexOf(u) === i; }).sort() }).then(function () { cambia(); }, function () { avviso(t('fo_error')); });
       } });
       voci.push(scarica);
-      voci.push({ ic: 'bandiera', tx: t('st_report'), fn: function () { c.reportEvent(SV.room.roomId, ev.getId(), -100, 'Storia segnalata da Orizon').then(function () { avviso(t('st_reported')); }, function () { avviso(t('fo_error')); }); } });
+      voci.push({ ic: 'bandiera', tx: t('st_report'), fn: function () { c.reportEvent(stanzaDi(ev).roomId, ev.getId(), -100, 'Storia segnalata da Orizon').then(function () { avviso(t('st_reported')); }, function () { avviso(t('fo_error')); }); } });
     }
     apriMenu(dove, voci);
   }
@@ -4571,7 +4942,7 @@
         x.stopPropagation(); chiudiMenu();
         if (!SV || !ev) return;
         var c = cli();
-        c.sendEvent(SV.room.roomId, 'm.reaction', { 'm.relates_to': { rel_type: 'm.annotation', event_id: ev.getId(), key: e } }).catch(function () {});
+        c.sendEvent(stanzaDi(ev).roomId, 'm.reaction', { 'm.relates_to': { rel_type: 'm.annotation', event_id: ev.getId(), key: e } }).catch(function () {});
         rispondi(e).then(function () { avviso(t('st_reaction_sent', aut.nome)); }, function () { avviso(t('fo_error')); });
       } });
     }));
@@ -4722,6 +5093,7 @@
   var PI = {
     indietro: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     utente: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.2c1.3-2 3.2-3 5.5-3s4.2 1 5.5 3"/>',
+    utentePiu: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
     fuori: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     dispositivi: '<rect x="2.5" y="5" width="13" height="10" rx="1.5"/><path d="M5 19h8M9 15v4"/><rect x="17" y="8" width="5" height="11" rx="1"/>',
     blocca: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
@@ -4990,7 +5362,9 @@
       isola([
         voce({ icona: 'utente', testo: t('action_manage_account_and_devices'), esterno: !!urlAccount(), onclick: gestisciAccount }),
         voce({ icona: 'dispositivi', testo: t('common_link_new_device'), scelta: p === 'collega', onclick: function () { vai('collega'); } }),
-        voce({ icona: 'blocca', testo: t('common_blocked_users'), destra: bloccati ? fmtInt(bloccati) : null, scelta: p === 'bloccati', onclick: function () { vai('bloccati'); } })
+        voce({ icona: 'blocca', testo: t('common_blocked_users'), destra: bloccati ? fmtInt(bloccati) : null, scelta: p === 'bloccati', onclick: function () { vai('bloccati'); } }),
+        /* Orizon: chi può invitarmi (gli altri inviti si rifiutano da soli) */
+        window.__ozInviti ? window.__ozInviti.voce(tendina, ridisegna) : null
       ]),
       isola([
         voce({ icona: 'campana', testo: t('screen_notification_settings_title'), scelta: p === 'notifiche', onclick: function () { vai('notifiche'); } }),
@@ -7581,4 +7955,1888 @@
   }
   if (document.body) avvia(); else document.addEventListener('DOMContentLoaded', avvia);
   window.__orizonVideomessaggiProva = { eTondo: eTondo, nomeFile: nomeFile };
+})();
+/* ================================================================
+   17. CHI PUÒ INVITARMI — come l'app Android (DefaultOrizonInvitesService)
+   Nei dati dell'account "eu.4orizon.invites" { who: everyone|contacts|nobody, folgore_sent: [ms], waiting: [roomId] },
+   così la scelta segue la persona su tutti i dispositivi.
+   - Tutti: degli inviti di chi non è un contatto, al massimo 10 aspettano una risposta; gli altri si rifiutano da soli.
+   - Contatti: solo chi ha già una chat a due; gli altri inviti si rifiutano da soli, anche quelli già arrivati.
+   - Nessuno: tutti gli inviti si rifiutano da soli.
+   Le stanze delle storie non si toccano (ci si entra da soli). Nessuno viene avvisato.
+   Dalla Folgore si possono mandare al massimo 10 inviti al giorno (folgore_sent).
+   ================================================================ */
+(function () {
+  'use strict';
+  if (window.__orizonInviti) return;
+  window.__orizonInviti = true;
+
+  var DIZ = {"en":{"in_who":"Who can invite me","in_everyone":"Everyone","in_contacts":"Contacts","in_nobody":"Nobody","in_everyone_description":"Of the invites from people who aren't your contacts, at most %1$d wait for your answer: the others are refused on their own.","in_contacts_description":"Only the people you already have a chat with. The other invites are refused on their own, even the ones already received, without telling anyone.","in_nobody_description":"All the invites are refused on their own, even the ones already received, without telling anyone.","in_finished":"You've used up today's invites. Try again tomorrow.","in_left":{"one":"You have %1$d invite left today","other":"You have %1$d invites left today"}},"it":{"in_who":"Chi può invitarmi","in_everyone":"Tutti","in_contacts":"Contatti","in_nobody":"Nessuno","in_everyone_description":"Degli inviti di chi non è tra i tuoi contatti, al massimo %1$d aspettano la tua risposta: gli altri vengono rifiutati da soli.","in_contacts_description":"Solo le persone con cui hai già una chat. Gli altri inviti vengono rifiutati da soli, anche quelli già arrivati, senza avvisare nessuno.","in_nobody_description":"Tutti gli inviti vengono rifiutati da soli, anche quelli già arrivati, senza avvisare nessuno.","in_finished":"Hai finito gli inviti di oggi. Riprova domani.","in_left":{"one":"Ti resta %1$d invito oggi","many":"Ti restano %1$d inviti oggi","other":"Ti restano %1$d inviti oggi"}},"es":{"in_who":"Quién puede invitarme","in_everyone":"Todos","in_contacts":"Contactos","in_nobody":"Nadie","in_everyone_description":"De las invitaciones de quien no está entre tus contactos, como máximo %1$d esperan tu respuesta: las demás se rechazan solas.","in_contacts_description":"Solo las personas con las que ya tienes un chat. Las demás invitaciones se rechazan solas, también las que ya llegaron, sin avisar a nadie.","in_nobody_description":"Todas las invitaciones se rechazan solas, también las que ya llegaron, sin avisar a nadie.","in_finished":"Has usado las invitaciones de hoy. Vuelve a intentarlo mañana.","in_left":{"one":"Te queda %1$d invitación hoy","many":"Te quedan %1$d invitaciones hoy","other":"Te quedan %1$d invitaciones hoy"}},"fr":{"in_who":"Qui peut m'inviter","in_everyone":"Tout le monde","in_contacts":"Contacts","in_nobody":"Personne","in_everyone_description":"Parmi les invitations des personnes qui ne sont pas tes contacts, %1$d au maximum attendent ta réponse : les autres sont refusées automatiquement.","in_contacts_description":"Seulement les personnes avec qui tu as déjà une discussion. Les autres invitations sont refusées automatiquement, même celles déjà reçues, sans prévenir personne.","in_nobody_description":"Toutes les invitations sont refusées automatiquement, même celles déjà reçues, sans prévenir personne.","in_finished":"Tu as utilisé les invitations d'aujourd'hui. Réessaie demain.","in_left":{"one":"Il te reste %1$d invitation aujourd'hui","many":"Il te reste %1$d invitations aujourd'hui","other":"Il te reste %1$d invitations aujourd'hui"}},"de":{"in_who":"Wer mich einladen darf","in_everyone":"Alle","in_contacts":"Kontakte","in_nobody":"Niemand","in_everyone_description":"Von den Einladungen von Personen, die nicht in deinen Kontakten sind, warten höchstens %1$d auf deine Antwort: Die anderen werden von selbst abgelehnt.","in_contacts_description":"Nur Personen, mit denen du schon einen Chat hast. Die anderen Einladungen werden von selbst abgelehnt, auch die schon erhaltenen, ohne jemanden zu benachrichtigen.","in_nobody_description":"Alle Einladungen werden von selbst abgelehnt, auch die schon erhaltenen, ohne jemanden zu benachrichtigen.","in_finished":"Du hast die Einladungen für heute aufgebraucht. Versuch es morgen wieder.","in_left":{"one":"Du hast heute noch %1$d Einladung","other":"Du hast heute noch %1$d Einladungen"}},"pt":{"in_who":"Quem me pode convidar","in_everyone":"Todos","in_contacts":"Contactos","in_nobody":"Ninguém","in_everyone_description":"Dos convites de quem não está nos teus contactos, no máximo %1$d esperam pela tua resposta: os outros são recusados sozinhos.","in_contacts_description":"Só as pessoas com quem já tens uma conversa. Os outros convites são recusados sozinhos, também os que já chegaram, sem avisar ninguém.","in_nobody_description":"Todos os convites são recusados sozinhos, também os que já chegaram, sem avisar ninguém.","in_finished":"Já usaste os convites de hoje. Tenta outra vez amanhã.","in_left":{"one":"Resta-te %1$d convite hoje","many":"Restam-te %1$d convites hoje","other":"Restam-te %1$d convites hoje"}},"nl":{"in_who":"Wie mij mag uitnodigen","in_everyone":"Iedereen","in_contacts":"Contacten","in_nobody":"Niemand","in_everyone_description":"Van de uitnodigingen van mensen die niet in je contacten staan, wachten er hoogstens %1$d op je antwoord: de andere worden vanzelf geweigerd.","in_contacts_description":"Alleen mensen met wie je al een chat hebt. De andere uitnodigingen worden vanzelf geweigerd, ook die al binnen zijn, zonder iemand te waarschuwen.","in_nobody_description":"Alle uitnodigingen worden vanzelf geweigerd, ook die al binnen zijn, zonder iemand te waarschuwen.","in_finished":"Je hebt de uitnodigingen van vandaag opgebruikt. Probeer het morgen opnieuw.","in_left":{"one":"Je hebt vandaag nog %1$d uitnodiging","other":"Je hebt vandaag nog %1$d uitnodigingen"}},"pl":{"in_who":"Kto może mnie zapraszać","in_everyone":"Wszyscy","in_contacts":"Kontakty","in_nobody":"Nikt","in_everyone_description":"Z zaproszeń od osób spoza Twoich kontaktów najwyżej %1$d czeka na odpowiedź: pozostałe są odrzucane automatycznie.","in_contacts_description":"Tylko osoby, z którymi masz już czat. Pozostałe zaproszenia są odrzucane automatycznie, także te, które już przyszły, bez powiadamiania kogokolwiek.","in_nobody_description":"Wszystkie zaproszenia są odrzucane automatycznie, także te, które już przyszły, bez powiadamiania kogokolwiek.","in_finished":"Wykorzystałeś dzisiejsze zaproszenia. Spróbuj jutro.","in_left":{"one":"Zostało Ci dziś %1$d zaproszenie","few":"Zostały Ci dziś %1$d zaproszenia","many":"Zostało Ci dziś %1$d zaproszeń","other":"Zostało Ci dziś %1$d zaproszenia"}},"uk":{"in_who":"Хто може мене запрошувати","in_everyone":"Усі","in_contacts":"Контакти","in_nobody":"Ніхто","in_everyone_description":"Із запрошень від людей, яких немає серед твоїх контактів, на відповідь чекають щонайбільше %1$d: решта відхиляються самі.","in_contacts_description":"Лише люди, з якими в тебе вже є чат. Інші запрошення відхиляються самі, навіть ті, що вже прийшли, нікого не сповіщаючи.","in_nobody_description":"Усі запрошення відхиляються самі, навіть ті, що вже прийшли, нікого не сповіщаючи.","in_finished":"Ти використав сьогоднішні запрошення. Спробуй завтра.","in_left":{"one":"Сьогодні в тебе лишилося %1$d запрошення","few":"Сьогодні в тебе лишилося %1$d запрошення","many":"Сьогодні в тебе лишилося %1$d запрошень","other":"Сьогодні в тебе лишилося %1$d запрошення"}},"bg":{"in_who":"Кой може да ме кани","in_everyone":"Всички","in_contacts":"Контакти","in_nobody":"Никой","in_everyone_description":"От поканите на хора, които не са сред контактите ти, най-много %1$d чакат отговор: останалите се отказват сами.","in_contacts_description":"Само хората, с които вече имаш чат. Останалите покани се отказват сами, дори вече получените, без да се известява никой.","in_nobody_description":"Всички покани се отказват сами, дори вече получените, без да се известява никой.","in_finished":"Използва поканите за днес. Опитай отново утре.","in_left":{"one":"Днес ти остава %1$d покана","other":"Днес ти остават %1$d покани"}},"cs":{"in_who":"Kdo mě může zvát","in_everyone":"Všichni","in_contacts":"Kontakty","in_nobody":"Nikdo","in_everyone_description":"Z pozvánek od lidí, kteří nejsou mezi tvými kontakty, čeká na odpověď nejvýš %1$d: ostatní se odmítnou samy.","in_contacts_description":"Jen lidé, se kterými už máš chat. Ostatní pozvánky se odmítnou samy, i ty, které už přišly, a nikdo se to nedozví.","in_nobody_description":"Všechny pozvánky se odmítnou samy, i ty, které už přišly, a nikdo se to nedozví.","in_finished":"Dnešní pozvánky jsi vyčerpal. Zkus to zítra.","in_left":{"one":"Dnes ti zbývá %1$d pozvánka","few":"Dnes ti zbývají %1$d pozvánky","many":"Dnes ti zbývá %1$d pozvánky","other":"Dnes ti zbývá %1$d pozvánek"}},"sk":{"in_who":"Kto ma môže pozývať","in_everyone":"Všetci","in_contacts":"Kontakty","in_nobody":"Nikto","in_everyone_description":"Z pozvánok od ľudí, ktorí nie sú medzi tvojimi kontaktmi, čaká na odpoveď najviac %1$d: ostatné sa odmietnu samy.","in_contacts_description":"Len ľudia, s ktorými už máš chat. Ostatné pozvánky sa odmietnu samy, aj tie, ktoré už prišli, a nikto sa to nedozvie.","in_nobody_description":"Všetky pozvánky sa odmietnu samy, aj tie, ktoré už prišli, a nikto sa to nedozvie.","in_finished":"Dnešné pozvánky si minul. Skús to zajtra.","in_left":{"one":"Dnes ti zostáva %1$d pozvánka","few":"Dnes ti zostávajú %1$d pozvánky","many":"Dnes ti zostáva %1$d pozvánky","other":"Dnes ti zostáva %1$d pozvánok"}},"da":{"in_who":"Hvem kan invitere mig","in_everyone":"Alle","in_contacts":"Kontakter","in_nobody":"Ingen","in_everyone_description":"Af invitationerne fra folk, der ikke er dine kontakter, venter højst %1$d på dit svar: de andre afvises af sig selv.","in_contacts_description":"Kun de personer, du allerede har en chat med. De andre invitationer afvises af sig selv, også dem der allerede er kommet, uden at give nogen besked.","in_nobody_description":"Alle invitationer afvises af sig selv, også dem der allerede er kommet, uden at give nogen besked.","in_finished":"Du har brugt dagens invitationer. Prøv igen i morgen.","in_left":{"one":"Du har %1$d invitation tilbage i dag","other":"Du har %1$d invitationer tilbage i dag"}},"sv":{"in_who":"Vem som får bjuda in mig","in_everyone":"Alla","in_contacts":"Kontakter","in_nobody":"Ingen","in_everyone_description":"Av inbjudningarna från personer som inte är dina kontakter väntar högst %1$d på ditt svar: de andra avvisas av sig själva.","in_contacts_description":"Bara de personer du redan har en chatt med. De andra inbjudningarna avvisas av sig själva, även de som redan har kommit, utan att någon meddelas.","in_nobody_description":"Alla inbjudningar avvisas av sig själva, även de som redan har kommit, utan att någon meddelas.","in_finished":"Du har använt dagens inbjudningar. Försök igen i morgon.","in_left":{"one":"Du har %1$d inbjudan kvar i dag","other":"Du har %1$d inbjudningar kvar i dag"}},"fi":{"in_who":"Kuka voi kutsua minut","in_everyone":"Kaikki","in_contacts":"Yhteystiedot","in_nobody":"Ei kukaan","in_everyone_description":"Kutsuista, jotka tulevat yhteystietojesi ulkopuolelta, enintään %1$d odottaa vastaustasi: muut hylätään itsestään.","in_contacts_description":"Vain ihmiset, joiden kanssa sinulla on jo keskustelu. Muut kutsut hylätään itsestään, myös jo tulleet, kenellekään ilmoittamatta.","in_nobody_description":"Kaikki kutsut hylätään itsestään, myös jo tulleet, kenellekään ilmoittamatta.","in_finished":"Olet käyttänyt tämän päivän kutsut. Yritä uudelleen huomenna.","in_left":{"one":"Sinulla on tänään %1$d kutsu jäljellä","other":"Sinulla on tänään %1$d kutsua jäljellä"}},"et":{"in_who":"Kes võivad mind kutsuda","in_everyone":"Kõik","in_contacts":"Kontaktid","in_nobody":"Mitte keegi","in_everyone_description":"Kutsetest, mis tulevad inimestelt väljaspool sinu kontakte, ootab vastust kõige rohkem %1$d: ülejäänud lükatakse ise tagasi.","in_contacts_description":"Ainult inimesed, kellega sul juba on vestlus. Teised kutsed lükatakse ise tagasi, ka juba saabunud, kedagi teavitamata.","in_nobody_description":"Kõik kutsed lükatakse ise tagasi, ka juba saabunud, kedagi teavitamata.","in_finished":"Oled tänased kutsed ära kasutanud. Proovi homme uuesti.","in_left":{"one":"Sul on täna jäänud %1$d kutse","other":"Sul on täna jäänud %1$d kutset"}},"el":{"in_who":"Ποιος μπορεί να με προσκαλεί","in_everyone":"Όλοι","in_contacts":"Επαφές","in_nobody":"Κανείς","in_everyone_description":"Από τις προσκλήσεις ατόμων που δεν είναι στις επαφές σου, το πολύ %1$d περιμένουν απάντηση: οι υπόλοιπες απορρίπτονται μόνες τους.","in_contacts_description":"Μόνο τα άτομα με τα οποία έχεις ήδη συνομιλία. Οι άλλες προσκλήσεις απορρίπτονται μόνες τους, ακόμα και όσες έχουν ήδη έρθει, χωρίς να ειδοποιείται κανείς.","in_nobody_description":"Όλες οι προσκλήσεις απορρίπτονται μόνες τους, ακόμα και όσες έχουν ήδη έρθει, χωρίς να ειδοποιείται κανείς.","in_finished":"Χρησιμοποίησες τις σημερινές προσκλήσεις. Δοκίμασε ξανά αύριο.","in_left":{"one":"Σου μένει %1$d πρόσκληση σήμερα","other":"Σου μένουν %1$d προσκλήσεις σήμερα"}},"hr":{"in_who":"Tko me može pozivati","in_everyone":"Svi","in_contacts":"Kontakti","in_nobody":"Nitko","in_everyone_description":"Od pozivnica osoba koje nisu među tvojim kontaktima, najviše %1$d čeka tvoj odgovor: ostale se odbijaju same.","in_contacts_description":"Samo osobe s kojima već imaš razgovor. Ostale se pozivnice odbijaju same, i one koje su već stigle, bez obavještavanja ikoga.","in_nobody_description":"Sve se pozivnice odbijaju same, i one koje su već stigle, bez obavještavanja ikoga.","in_finished":"Potrošio si današnje pozivnice. Pokušaj ponovno sutra.","in_left":{"one":"Danas ti je ostala %1$d pozivnica","few":"Danas su ti ostale %1$d pozivnice","other":"Danas ti je ostalo %1$d pozivnica"}},"hu":{"in_who":"Ki hívhat meg","in_everyone":"Bárki","in_contacts":"Partnerek","in_nobody":"Senki","in_everyone_description":"Azoktól, akik nincsenek a partnereid között, legfeljebb %1$d meghívó várhat a válaszodra: a többit magától elutasítja.","in_contacts_description":"Csak azok, akikkel már van csevegésed. A többi meghívót magától elutasítja, a már megérkezetteket is, senkit sem értesítve.","in_nobody_description":"Minden meghívót magától elutasít, a már megérkezetteket is, senkit sem értesítve.","in_finished":"Elhasználtad a mai meghívókat. Próbáld újra holnap.","in_left":{"one":"Ma még %1$d meghívód maradt","other":"Ma még %1$d meghívód maradt"}},"lt":{"in_who":"Kas gali mane kviesti","in_everyone":"Visi","in_contacts":"Kontaktai","in_nobody":"Niekas","in_everyone_description":"Iš kvietimų nuo žmonių, kurių nėra tavo kontaktuose, atsakymo laukia ne daugiau kaip %1$d: kiti atmetami patys.","in_contacts_description":"Tik žmonės, su kuriais jau turi pokalbį. Kiti kvietimai atmetami patys, net jau gauti, niekam nepranešant.","in_nobody_description":"Visi kvietimai atmetami patys, net jau gauti, niekam nepranešant.","in_finished":"Išnaudojai šiandienos kvietimus. Bandyk rytoj.","in_left":{"one":"Šiandien liko %1$d kvietimas","few":"Šiandien liko %1$d kvietimai","many":"Šiandien liko %1$d kvietimo","other":"Šiandien liko %1$d kvietimų"}},"ro":{"in_who":"Cine mă poate invita","in_everyone":"Toată lumea","in_contacts":"Contacte","in_nobody":"Nimeni","in_everyone_description":"Din invitațiile celor care nu sunt în contactele tale, cel mult %1$d așteaptă răspunsul tău: celelalte sunt refuzate singure.","in_contacts_description":"Doar persoanele cu care ai deja o conversație. Celelalte invitații sunt refuzate singure, chiar și cele deja primite, fără a anunța pe nimeni.","in_nobody_description":"Toate invitațiile sunt refuzate singure, chiar și cele deja primite, fără a anunța pe nimeni.","in_finished":"Ai folosit invitațiile de azi. Încearcă din nou mâine.","in_left":{"one":"Îți mai rămâne %1$d invitație azi","few":"Îți mai rămân %1$d invitații azi","other":"Îți mai rămân %1$d de invitații azi"}}};
+  var TIPO = 'eu.4orizon.invites', GIORNO = 24 * 3600 * 1000, AL_GIORNO = 10, MAX_ATTESA = 10;
+  function lingua() { var l = (document.documentElement.lang || 'it').slice(0, 2).toLowerCase(); return DIZ[l] ? l : 'en'; }
+  function t(k) { var d = DIZ[lingua()] || {}; var s = d[k] != null ? d[k] : (DIZ.en || {})[k]; return s == null ? k : String(s); }
+  function cli() { try { return window.mxMatrixClientPeg && window.mxMatrixClientPeg.get(); } catch (e) { return null; } }
+
+  function dati() {
+    var c = cli(), e = c && c.getAccountData(TIPO), d = (e && e.getContent()) || {};
+    return {
+      who: d.who === 'contacts' || d.who === 'nobody' ? d.who : 'everyone',
+      folgore_sent: Array.isArray(d.folgore_sent) ? d.folgore_sent.filter(function (x) { return typeof x === 'number'; }) : [],
+      waiting: Array.isArray(d.waiting) ? d.waiting.filter(function (x) { return typeof x === 'string'; }) : null,
+      tutto: d
+    };
+  }
+  /* si scrive tutto, tenendo anche i campi che questa versione non conosce */
+  var coda = Promise.resolve();
+  function salva(cambi) {
+    var lavoro = coda.then(function () {
+      var c = cli(); if (!c) throw new Error('niente client');
+      var d = JSON.parse(JSON.stringify(dati().tutto || {}));
+      Object.keys(cambi).forEach(function (k) { if (cambi[k] == null) delete d[k]; else d[k] = cambi[k]; });
+      return c.setAccountData(TIPO, d);
+    });
+    coda = lavoro.catch(function () {});
+    return lavoro;
+  }
+  var inviatiQui = [];
+  function restanti() {
+    var ora = Date.now(), tutti = {};
+    dati().folgore_sent.concat(inviatiQui).forEach(function (x) { if (ora - x < GIORNO) tutti[x] = 1; });
+    return Math.max(0, AL_GIORNO - Object.keys(tutti).length);
+  }
+  function conta() {
+    var ora = Date.now();
+    inviatiQui.push(ora);
+    var lista = dati().folgore_sent.filter(function (x) { return ora - x < GIORNO; });
+    lista.push(ora);
+    return salva({ folgore_sent: lista }).catch(function () { /* resta contato qui */ });
+  }
+
+  /* ---------- quali inviti rifiutare (decideInvites) ---------- */
+  function storie(room) {
+    var a = '';
+    try { var e = room.currentState.getStateEvents('m.room.topic', ''); a = (e && e.getContent() && e.getContent().topic) || ''; } catch (e) { /* niente */ }
+    return String(a).indexOf('eu.4orizon.stories') >= 0;
+  }
+  function chiHaInvitato(room, me) {
+    try { var m = room.getMember(me); return (m && m.events && m.events.member && m.events.member.getSender()) || null; } catch (e) { return null; }
+  }
+  /* i contatti: le persone con cui c'è una chat a due */
+  function contatti(c, me) {
+    var out = {}, d = {};
+    try { var e = c.getAccountData('m.direct'); d = (e && e.getContent()) || {}; } catch (e) { /* niente */ }
+    Object.keys(d).forEach(function (u) {
+      if (u === me || !Array.isArray(d[u])) return;
+      if (d[u].some(function (rid) { var r = c.getRoom(rid); return r && r.getMyMembership() === 'join'; })) out[u] = 1;
+    });
+    return out;
+  }
+  function decidi(c, impo) {
+    var me = c.getUserId(), cont = contatti(c, me), rifiuta = [], estranei = [];
+    c.getRooms().forEach(function (r) {
+      if (r.getMyMembership() !== 'invite' || storie(r)) return;
+      if (impo.who === 'nobody') { rifiuta.push(r.roomId); return; }
+      var chi = chiHaInvitato(r, me);
+      if (!chi || cont[chi]) return;
+      if (impo.who === 'contacts') rifiuta.push(r.roomId); else estranei.push(r.roomId);
+    });
+    /* quelli che già aspettano continuano ad aspettare; i nuovi aspettano finché c'è posto, gli altri si rifiutano */
+    var aspettano = impo.waiting ? impo.waiting.filter(function (x) { return estranei.indexOf(x) >= 0; }) : estranei.slice();
+    estranei.forEach(function (rid) {
+      if (aspettano.indexOf(rid) >= 0) return;
+      if (aspettano.length < MAX_ATTESA) aspettano.push(rid); else rifiuta.push(rid);
+    });
+    return { rifiuta: rifiuta, aspettano: aspettano.sort() };
+  }
+  var rifiutati = {}, tGiro = 0, pronto = false;
+  function presto() { clearTimeout(tGiro); tGiro = setTimeout(giro, 2000); }
+  function giro() {
+    var c = cli();
+    if (!c || !pronto) return;
+    var impo = dati(), d = decidi(c, impo);
+    d.rifiuta.forEach(function (rid) {
+      /* una volta sola: se non riesce, si riprova al prossimo avvio */
+      if (rifiutati[rid]) return;
+      rifiutati[rid] = true;
+      c.leave(rid).catch(function (e) { if (window.console) console.warn('orizon inviti', rid, e && e.message); });
+    });
+    if (JSON.stringify(impo.waiting) !== JSON.stringify(d.aspettano)) salva({ waiting: d.aspettano }).catch(function () {});
+  }
+  function imposta(chi) { return salva({ who: chi }).then(function () { presto(); }); }
+
+  /* ---------- la riga nelle Impostazioni (parte 12): una tendina con la spiegazione sotto ---------- */
+  function voce(tendina, ridisegna) {
+    var chi = dati().who;
+    var spiega = { everyone: t('in_everyone_description').replace('%1$d', String(MAX_ATTESA)), contacts: t('in_contacts_description'), nobody: t('in_nobody_description') };
+    return tendina({
+      icona: 'utentePiu', testo: t('in_who'), sotto: spiega[chi], valore: chi,
+      opzioni: [{ v: 'everyone', t: t('in_everyone') }, { v: 'contacts', t: t('in_contacts') }, { v: 'nobody', t: t('in_nobody') }],
+      cambia: function (v) { imposta(v).then(function () { if (ridisegna) ridisegna(); }, function () { if (ridisegna) ridisegna(); }); }
+    });
+  }
+
+  window.__ozInviti = { chi: function () { return dati().who; }, imposta: imposta, restanti: restanti, conta: conta, voce: voce };
+
+  (function avvia() {
+    var c = cli();
+    var st = c && c.getSyncState && c.getSyncState();
+    if (!c || (st !== 'SYNCING' && st !== 'PREPARED')) { setTimeout(avvia, 1000); return; }
+    pronto = true;
+    c.on('Room.myMembership', presto);
+    c.on('Room', presto);
+    c.on('RoomMember.membership', function (ev, m) { if (m && m.userId === c.getUserId()) presto(); });
+    c.on('accountData', function (ev) { var tp = ev.getType(); if (tp === TIPO || tp === 'm.direct') presto(); });
+    presto();
+  })();
+})();
+/* ================================================================
+   15. PROFILO — il profilo nuovo dell'app Android anche sul computer
+   Stessi dati di DefaultOrizonProfileService e OrizonProfileJson dell'app, così telefono e computer si capiscono:
+   - tutto il profilo, con chi vede ogni parte, nei dati dell'account "eu.4orizon.profile";
+   - le parti per tutti nel campo "eu.4orizon.profile" del profilo Matrix (lo leggono tutti);
+   - le parti per i contatti in una «scheda»: un evento "eu.4orizon.profile" cifrato nella stanza delle proprie storie
+     (dove ci sono i contatti), fissato tra gli eventi in evidenza della stanza, così si trova subito;
+   - foto, copertina, galleria e storie in evidenza: file cifrati (AES-CTR) con la chiave scritta nel profilo.
+   La scheda Profilo della pillola in basso mostra il proprio profilo; le persone si aprono da Folgore, Storie,
+   chat, membri. La parte 11 disegna i contenitori (window.__ozSocial).
+   ================================================================ */
+(function () {
+  'use strict';
+  if (window.__orizonProfilo) return;
+  window.__orizonProfilo = true;
+
+  var DIZ = {"en":{"orizon_profile_edit":"Edit profile","orizon_profile_message":"Message","orizon_profile_now":"Now","orizon_profile_now_hint":"gone after 12 hours","orizon_profile_now_empty":"Nothing new in the last 12 hours","orizon_profile_now_add":"Add a story or a note","orizon_profile_stories":"Stories","orizon_profile_about":"About","orizon_profile_interests":"Interests","orizon_profile_tastes":"Tastes","orizon_profile_music":"Music","orizon_profile_movies":"Films and series","orizon_profile_books":"Books","orizon_profile_lives_in":"Lives in %1$s","orizon_profile_relationship_single":"Single","orizon_profile_relationship_m":"In a relationship","orizon_profile_relationship_f":"In a relationship","orizon_profile_married_m":"Married","orizon_profile_married_f":"Married","orizon_profile_visibility_everyone":"Everyone","orizon_profile_visibility_contacts":"Contacts","orizon_profile_visibility_only_me":"Only me","orizon_profile_empty_mine":"Tell people something about you: where you live, what you do, what you like.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"A line about you","orizon_profile_link":"Link","orizon_profile_relationship":"Relationship","orizon_profile_relationship_none":"Don't say","orizon_profile_city":"City","orizon_profile_school":"School","orizon_profile_school_detail_hint":"Where and when, e.g. Rome · 2011–2016","orizon_profile_work":"Work","orizon_profile_work_detail_hint":"Since when, what you did before","orizon_profile_interests_hint":"Separated by commas, e.g. Photography, Sea","orizon_profile_who_sees":"Who sees it","orizon_profile_visibility_note":"Contacts are the people you have a chat with: they see these parts encrypted end to end. The people you hide your stories from don't see them.","orizon_profile_save_error":"The profile couldn't be saved. Try again.","orizon_profile_view":"View profile","orizon_profile_tab":"Profile","orizon_profile_groups_in_common":{"one":"%1$d group in common","other":"%1$d groups in common"},"orizon_profile_cover":"Cover","orizon_profile_cover_add":"Add a cover","orizon_profile_cover_remove":"Remove the cover","orizon_profile_known_by_both_two":"You both know %1$s and %2$s","orizon_profile_known_by_both":"You both know %1$s","orizon_profile_highlights":"Highlights","orizon_profile_highlight_new":"New","orizon_profile_highlight_new_title":"New highlight","orizon_profile_highlight_no_stories":"Only the stories of the last 12 hours can be kept in highlights. Publish a story first.","orizon_profile_highlight_pick":"Choose the stories to keep, in order","orizon_profile_highlight_title_hint":"Title, e.g. Sea","orizon_profile_highlight_remove":"Remove «%1$s» from the highlights?","orizon_profile_gallery":"Gallery","orizon_profile_gallery_add":"Add a photo","orizon_profile_gallery_remove":"Remove this photo from the gallery?","orizon_profile_add_story":"Story","orizon_profile_qr_title":"%1$s's profile","orizon_profile_qr_hint":"Let them frame it with the camera of their phone","orizon_profile_share_link":"Share the link","orizon_profile_tab_contents":"Contents","orizon_profile_contents_empty_hint":"Stories and posts disappear after 12 hours","orizon_profile_pinned_folgore":"Pinned post","orizon_profile_pin":"Pin","orizon_profile_pinned":"Pinned","orizon_profile_unpin":"Unpin","orizon_profile_interests_empty":"No interests yet","orizon_profile_about_empty":"Nothing here yet","orizon_profile_add_from_edit":"Add them from «Edit profile»","orizon_profile_birthday":"Birthday","orizon_profile_birthday_on":"Birthday on %1$s","orizon_profile_birthday_today":"Birthday today! 🎂","orizon_profile_birthday_day":"Day","orizon_profile_birthday_month":"Month","orizon_profile_birthday_year":"Year (optional)","orizon_profile_languages":"Languages","orizon_profile_labels":"Labels","orizon_profile_labels_hint":"Up to 3, separated by commas, e.g. 📷 Photographer","orizon_profile_links_hint":"One per line: site, Instagram, YouTube…","orizon_profile_song":"My song","orizon_profile_song_title":"Title","orizon_profile_song_artist":"Artist","orizon_profile_media_note":"The photos and the highlights are encrypted on your phone: only the people who can see them have the key.","orizon_profile_image_too_big":"The photo is too big: choose one under 10 MB.","orizon_profile_cover_change":"Change the cover","orizon_profile_birthday_wrong":"This is not a real day","orizon_profile_birthdays_today":"Birthdays today","orizon_profile_birthday_wish":"Wish them a happy birthday","orizon_profile_birthday_of_one":"Today is %1$s's birthday 🎂","orizon_profile_birthday_of_two":"Today is the birthday of %1$s and %2$s 🎂","orizon_profile_add":"Add","orizon_profile_done":"Done","orizon_profile_group_you":"About you","orizon_profile_edit_tap_hint":"Tap the photo or the cover to change them","orizon_profile_avatar_change":"Change photo","orizon_profile_cover_choose":"Choose a photo","orizon_profile_added_from_profile":"You add it from your profile, in the Contents tab. Here you choose who sees it.","orizon_profile_cover_use":"Use","orizon_profile_cover_move":"Move and zoom with two fingers","orizon_profile_cover_circle":"The circle is where your profile photo goes: keep that spot clear.","orizon_profile_known_by_both_others":{"one":"You both know %1$s and %2$d other","other":"You both know %1$s and %2$d others"},"orizon_profile_birthday_of_others":{"one":"Today is the birthday of %1$s and %2$d other 🎂","other":"Today is the birthday of %1$s and %2$d others 🎂"},"orizon_profile_highlights_count":{"one":"%d highlight","other":"%d highlights"},"orizon_profile_gallery_count":{"one":"%d photo","other":"%d photos"},"screen_orizon_name_emoji_title":"Emoji next to your name","screen_orizon_name_emoji_preview_hint":"This is how others see you","screen_orizon_name_emoji_tab_animated":"Animated","screen_orizon_name_emoji_tab_flags":"Flags","screen_orizon_name_emoji_tab_search":"Search","screen_orizon_name_emoji_search_placeholder":"Search for a country or an emoji","screen_orizon_name_emoji_search_empty":"No results","screen_orizon_name_emoji_none":"None","screen_orizon_name_emoji_use":"Use","screen_orizon_name_emoji_error":"Couldn't save it. Try again.","screen_orizon_name_emoji_credit":"Animated emoji: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Add an emoji next to your name","ozp_previous":"Previous","ozp_uploading":"Uploading…","ozp_cover_move":"Drag to move it, use the mouse wheel to zoom","ozp_folgori":"Folgore posts","ozp_back":"Back","ozp_settings":"Settings","ozp_close":"Close","ozp_cancel":"Cancel","ozp_remove":"Remove","ozp_next":"Next","ozp_copied":"Link copied to clipboard"},"it":{"orizon_profile_edit":"Modifica profilo","orizon_profile_message":"Scrivi","orizon_profile_now":"Ora","orizon_profile_now_hint":"spariscono 12 ore dopo","orizon_profile_now_empty":"Niente di nuovo nelle ultime 12 ore","orizon_profile_now_add":"Aggiungi una storia o una nota","orizon_profile_stories":"Storie","orizon_profile_about":"Chi è","orizon_profile_interests":"Interessi","orizon_profile_tastes":"Gusti","orizon_profile_music":"Musica","orizon_profile_movies":"Film e serie","orizon_profile_books":"Libri","orizon_profile_lives_in":"Vive a %1$s","orizon_profile_relationship_single":"Single","orizon_profile_relationship_m":"Fidanzato","orizon_profile_relationship_f":"Fidanzata","orizon_profile_married_m":"Sposato","orizon_profile_married_f":"Sposata","orizon_profile_visibility_everyone":"Tutti","orizon_profile_visibility_contacts":"Contatti","orizon_profile_visibility_only_me":"Solo io","orizon_profile_empty_mine":"Racconta qualcosa di te: dove vivi, cosa fai, cosa ti piace.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"Una riga su di te","orizon_profile_link":"Link","orizon_profile_relationship":"Situazione sentimentale","orizon_profile_relationship_none":"Non dirlo","orizon_profile_city":"Città","orizon_profile_school":"Scuola","orizon_profile_school_detail_hint":"Dove e quando, es. Roma · 2011–2016","orizon_profile_work":"Lavoro","orizon_profile_work_detail_hint":"Da quando, cosa facevi prima","orizon_profile_interests_hint":"Separati da virgole, es. Fotografia, Mare","orizon_profile_who_sees":"Chi lo vede","orizon_profile_visibility_note":"I contatti sono le persone con cui hai una chat: vedono queste parti cifrate da capo a fondo. Chi non vede le tue storie non le vede.","orizon_profile_save_error":"Non è stato possibile salvare il profilo. Riprova.","orizon_profile_view":"Vedi profilo","orizon_profile_tab":"Profilo","orizon_profile_groups_in_common":{"one":"%1$d gruppo in comune","many":"%1$d gruppi in comune","other":"%1$d gruppi in comune"},"orizon_profile_cover":"Copertina","orizon_profile_cover_add":"Aggiungi copertina","orizon_profile_cover_remove":"Togli la copertina","orizon_profile_known_by_both_two":"Conoscete entrambi %1$s e %2$s","orizon_profile_known_by_both":"Conoscete entrambi %1$s","orizon_profile_highlights":"In evidenza","orizon_profile_highlight_new":"Nuova","orizon_profile_highlight_new_title":"Nuova storia in evidenza","orizon_profile_highlight_no_stories":"Si possono tenere in evidenza solo le storie delle ultime 12 ore. Pubblica prima una storia.","orizon_profile_highlight_pick":"Scegli le storie da tenere, in ordine","orizon_profile_highlight_title_hint":"Titolo, es. Mare","orizon_profile_highlight_remove":"Togliere «%1$s» da In evidenza?","orizon_profile_gallery":"Galleria","orizon_profile_gallery_add":"Aggiungi una foto","orizon_profile_gallery_remove":"Togliere questa foto dalla galleria?","orizon_profile_add_story":"Storia","orizon_profile_qr_title":"Il profilo di %1$s","orizon_profile_qr_hint":"Fallo inquadrare con la fotocamera del telefono","orizon_profile_share_link":"Condividi il link","orizon_profile_tab_contents":"Contenuti","orizon_profile_contents_empty_hint":"Storie e folgori spariscono dopo 12 ore","orizon_profile_pinned_folgore":"Folgore fissata","orizon_profile_pin":"Fissa","orizon_profile_pinned":"Fissata","orizon_profile_unpin":"Togli","orizon_profile_interests_empty":"Nessun interesse","orizon_profile_about_empty":"Ancora niente qui","orizon_profile_add_from_edit":"Aggiungili da «Modifica profilo»","orizon_profile_birthday":"Compleanno","orizon_profile_birthday_on":"Compie gli anni il %1$s","orizon_profile_birthday_today":"Oggi compie gli anni! 🎂","orizon_profile_birthday_day":"Giorno","orizon_profile_birthday_month":"Mese","orizon_profile_birthday_year":"Anno (facoltativo)","orizon_profile_languages":"Lingue","orizon_profile_labels":"Etichette","orizon_profile_labels_hint":"Fino a 3, separate da virgole, es. 📷 Fotografa","orizon_profile_links_hint":"Uno per riga: sito, Instagram, YouTube…","orizon_profile_song":"La mia canzone","orizon_profile_song_title":"Titolo","orizon_profile_song_artist":"Artista","orizon_profile_media_note":"Le foto e le storie in evidenza vengono cifrate sul telefono: solo chi può vederle ha la chiave.","orizon_profile_image_too_big":"La foto è troppo grande: scegline una sotto i 10 MB.","orizon_profile_cover_change":"Cambia copertina","orizon_profile_birthday_wrong":"Non è un giorno valido","orizon_profile_birthdays_today":"Compleanni di oggi","orizon_profile_birthday_wish":"Fai gli auguri","orizon_profile_birthday_of_one":"Oggi è il compleanno di %1$s 🎂","orizon_profile_birthday_of_two":"Oggi è il compleanno di %1$s e %2$s 🎂","orizon_profile_add":"Aggiungi","orizon_profile_done":"Fatto","orizon_profile_group_you":"Su di te","orizon_profile_edit_tap_hint":"Tocca la foto o la copertina per cambiarle","orizon_profile_avatar_change":"Cambia foto","orizon_profile_cover_choose":"Scegli una foto","orizon_profile_added_from_profile":"Si aggiunge dal tuo profilo, nella scheda Contenuti. Qui scegli chi lo vede.","orizon_profile_cover_use":"Usa","orizon_profile_cover_move":"Sposta e ingrandisci con due dita","orizon_profile_cover_circle":"Il cerchio è dove sta la tua foto: tieni libero quel punto.","orizon_profile_known_by_both_others":{"one":"Conoscete entrambi %1$s e un'altra persona","many":"Conoscete entrambi %1$s e altre %2$d persone","other":"Conoscete entrambi %1$s e altre %2$d persone"},"orizon_profile_birthday_of_others":{"one":"Oggi è il compleanno di %1$s e di un'altra persona 🎂","many":"Oggi è il compleanno di %1$s e di altre %2$d persone 🎂","other":"Oggi è il compleanno di %1$s e di altre %2$d persone 🎂"},"orizon_profile_highlights_count":{"one":"%d storia in evidenza","many":"%d storie in evidenza","other":"%d storie in evidenza"},"orizon_profile_gallery_count":{"one":"%d foto","many":"%d foto","other":"%d foto"},"screen_orizon_name_emoji_title":"Emoji accanto al nome","screen_orizon_name_emoji_preview_hint":"Così ti vedono gli altri","screen_orizon_name_emoji_tab_animated":"Animate","screen_orizon_name_emoji_tab_flags":"Bandiere","screen_orizon_name_emoji_tab_search":"Cerca","screen_orizon_name_emoji_search_placeholder":"Cerca un paese o un'emoji","screen_orizon_name_emoji_search_empty":"Nessun risultato","screen_orizon_name_emoji_none":"Nessuna","screen_orizon_name_emoji_use":"Usa","screen_orizon_name_emoji_error":"Non è stato possibile salvare. Riprova.","screen_orizon_name_emoji_credit":"Emoji animate: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Aggiungi un'emoji accanto al nome","ozp_previous":"Precedente","ozp_uploading":"Caricamento…","ozp_cover_move":"Trascina per spostarla, usa la rotella per ingrandirla","ozp_folgori":"Folgori","ozp_back":"Indietro","ozp_settings":"Impostazioni","ozp_close":"Chiudi","ozp_cancel":"Annulla","ozp_remove":"Rimuovi","ozp_next":"Avanti","ozp_copied":"Collegamento copiato negli appunti"},"es":{"orizon_profile_edit":"Editar perfil","orizon_profile_message":"Escribir","orizon_profile_now":"Ahora","orizon_profile_now_hint":"desaparecen a las 12 horas","orizon_profile_now_empty":"Nada nuevo en las últimas 12 horas","orizon_profile_now_add":"Añade una historia o una nota","orizon_profile_stories":"Historias","orizon_profile_about":"Quién es","orizon_profile_interests":"Intereses","orizon_profile_tastes":"Gustos","orizon_profile_music":"Música","orizon_profile_movies":"Películas y series","orizon_profile_books":"Libros","orizon_profile_lives_in":"Vive en %1$s","orizon_profile_relationship_single":"Soltero/a","orizon_profile_relationship_m":"En una relación","orizon_profile_relationship_f":"En una relación","orizon_profile_married_m":"Casado","orizon_profile_married_f":"Casada","orizon_profile_visibility_everyone":"Todos","orizon_profile_visibility_contacts":"Contactos","orizon_profile_visibility_only_me":"Solo yo","orizon_profile_empty_mine":"Cuenta algo de ti: dónde vives, qué haces, qué te gusta.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"Una línea sobre ti","orizon_profile_link":"Enlace","orizon_profile_relationship":"Situación sentimental","orizon_profile_relationship_none":"No decirlo","orizon_profile_city":"Ciudad","orizon_profile_school":"Escuela","orizon_profile_school_detail_hint":"Dónde y cuándo, p. ej. Roma · 2011–2016","orizon_profile_work":"Trabajo","orizon_profile_work_detail_hint":"Desde cuándo, qué hacías antes","orizon_profile_interests_hint":"Separados por comas, p. ej. Fotografía, Mar","orizon_profile_who_sees":"Quién lo ve","orizon_profile_visibility_note":"Los contactos son las personas con las que tienes un chat: ven estas partes cifradas de extremo a extremo. Quien no ve tus historias no las ve.","orizon_profile_save_error":"No se ha podido guardar el perfil. Inténtalo de nuevo.","orizon_profile_view":"Ver perfil","orizon_profile_tab":"Perfil","orizon_profile_groups_in_common":{"one":"%1$d grupo en común","many":"%1$d grupos en común","other":"%1$d grupos en común"},"orizon_profile_cover":"Portada","orizon_profile_cover_add":"Añadir portada","orizon_profile_cover_remove":"Quitar la portada","orizon_profile_known_by_both_two":"Los dos conocéis a %1$s y %2$s","orizon_profile_known_by_both":"Los dos conocéis a %1$s","orizon_profile_highlights":"Destacadas","orizon_profile_highlight_new":"Nueva","orizon_profile_highlight_new_title":"Nueva historia destacada","orizon_profile_highlight_no_stories":"Solo se pueden destacar las historias de las últimas 12 horas. Publica antes una historia.","orizon_profile_highlight_pick":"Elige las historias que quieres guardar, en orden","orizon_profile_highlight_title_hint":"Título, p. ej. Mar","orizon_profile_highlight_remove":"¿Quitar «%1$s» de destacadas?","orizon_profile_gallery":"Galería","orizon_profile_gallery_add":"Añadir una foto","orizon_profile_gallery_remove":"¿Quitar esta foto de la galería?","orizon_profile_add_story":"Historia","orizon_profile_qr_title":"El perfil de %1$s","orizon_profile_qr_hint":"Que lo enfoque con la cámara del móvil","orizon_profile_share_link":"Compartir el enlace","orizon_profile_tab_contents":"Contenidos","orizon_profile_contents_empty_hint":"Las historias y las publicaciones desaparecen a las 12 horas","orizon_profile_pinned_folgore":"Publicación fijada","orizon_profile_pin":"Fijar","orizon_profile_pinned":"Fijada","orizon_profile_unpin":"Quitar","orizon_profile_interests_empty":"Aún no hay intereses","orizon_profile_about_empty":"Aún no hay nada aquí","orizon_profile_add_from_edit":"Añádelos desde «Editar perfil»","orizon_profile_birthday":"Cumpleaños","orizon_profile_birthday_on":"Cumple años el %1$s","orizon_profile_birthday_today":"¡Hoy es su cumpleaños! 🎂","orizon_profile_birthday_day":"Día","orizon_profile_birthday_month":"Mes","orizon_profile_birthday_year":"Año (opcional)","orizon_profile_languages":"Idiomas","orizon_profile_labels":"Etiquetas","orizon_profile_labels_hint":"Hasta 3, separadas por comas, p. ej. 📷 Fotógrafa","orizon_profile_links_hint":"Uno por línea: web, Instagram, YouTube…","orizon_profile_song":"Mi canción","orizon_profile_song_title":"Título","orizon_profile_song_artist":"Artista","orizon_profile_media_note":"Las fotos y las historias destacadas se cifran en tu móvil: solo quien puede verlas tiene la clave.","orizon_profile_image_too_big":"La foto es demasiado grande: elige una de menos de 10 MB.","orizon_profile_cover_change":"Cambiar la portada","orizon_profile_birthday_wrong":"No es un día válido","orizon_profile_birthdays_today":"Cumpleaños de hoy","orizon_profile_birthday_wish":"Felicitar","orizon_profile_birthday_of_one":"Hoy es el cumpleaños de %1$s 🎂","orizon_profile_birthday_of_two":"Hoy es el cumpleaños de %1$s y %2$s 🎂","orizon_profile_add":"Añadir","orizon_profile_done":"Hecho","orizon_profile_group_you":"Sobre ti","orizon_profile_edit_tap_hint":"Toca la foto o la portada para cambiarlas","orizon_profile_avatar_change":"Cambiar foto","orizon_profile_cover_choose":"Elegir una foto","orizon_profile_added_from_profile":"Se añade desde tu perfil, en la pestaña Contenidos. Aquí eliges quién lo ve.","orizon_profile_cover_use":"Usar","orizon_profile_cover_move":"Mueve y amplía con dos dedos","orizon_profile_cover_circle":"En el círculo va tu foto de perfil: deja libre ese punto.","orizon_profile_known_by_both_others":{"one":"Los dos conocéis a %1$s y a otra persona","many":"Los dos conocéis a %1$s y a otras %2$d personas","other":"Los dos conocéis a %1$s y a otras %2$d personas"},"orizon_profile_birthday_of_others":{"one":"Hoy es el cumpleaños de %1$s y de otra persona 🎂","many":"Hoy es el cumpleaños de %1$s y de otras %2$d personas 🎂","other":"Hoy es el cumpleaños de %1$s y de otras %2$d personas 🎂"},"orizon_profile_highlights_count":{"one":"%d destacada","many":"%d destacadas","other":"%d destacadas"},"orizon_profile_gallery_count":{"one":"%d foto","many":"%d fotos","other":"%d fotos"},"screen_orizon_name_emoji_title":"Emoji junto a tu nombre","screen_orizon_name_emoji_preview_hint":"Así te ven los demás","screen_orizon_name_emoji_tab_animated":"Animados","screen_orizon_name_emoji_tab_flags":"Banderas","screen_orizon_name_emoji_tab_search":"Buscar","screen_orizon_name_emoji_search_placeholder":"Busca un país o un emoji","screen_orizon_name_emoji_search_empty":"Sin resultados","screen_orizon_name_emoji_none":"Ninguno","screen_orizon_name_emoji_use":"Usar","screen_orizon_name_emoji_error":"No se ha podido guardar. Inténtalo de nuevo.","screen_orizon_name_emoji_credit":"Emojis animados: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Añade un emoji junto a tu nombre","ozp_previous":"Anterior","ozp_uploading":"Subiendo…","ozp_cover_move":"Arrastra para moverla y usa la rueda para ampliarla","ozp_folgori":"Folgori","ozp_back":"Atrás","ozp_settings":"Ajustes","ozp_close":"Cerrar","ozp_cancel":"Cancelar","ozp_remove":"Eliminar","ozp_next":"Siguiente","ozp_copied":"Enlace copiado al portapapeles"},"fr":{"orizon_profile_edit":"Modifier le profil","orizon_profile_message":"Écrire","orizon_profile_now":"Maintenant","orizon_profile_now_hint":"disparaissent après 12 heures","orizon_profile_now_empty":"Rien de nouveau ces 12 dernières heures","orizon_profile_now_add":"Ajoute une story ou une note","orizon_profile_stories":"Stories","orizon_profile_about":"Qui c'est","orizon_profile_interests":"Centres d'intérêt","orizon_profile_tastes":"Goûts","orizon_profile_music":"Musique","orizon_profile_movies":"Films et séries","orizon_profile_books":"Livres","orizon_profile_lives_in":"Vit à %1$s","orizon_profile_relationship_single":"Célibataire","orizon_profile_relationship_m":"En couple","orizon_profile_relationship_f":"En couple","orizon_profile_married_m":"Marié","orizon_profile_married_f":"Mariée","orizon_profile_visibility_everyone":"Tout le monde","orizon_profile_visibility_contacts":"Contacts","orizon_profile_visibility_only_me":"Moi seul","orizon_profile_empty_mine":"Raconte quelque chose sur toi : où tu vis, ce que tu fais, ce que tu aimes.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"Une ligne sur toi","orizon_profile_link":"Lien","orizon_profile_relationship":"Situation amoureuse","orizon_profile_relationship_none":"Ne pas le dire","orizon_profile_city":"Ville","orizon_profile_school":"École","orizon_profile_school_detail_hint":"Où et quand, ex. Rome · 2011–2016","orizon_profile_work":"Travail","orizon_profile_work_detail_hint":"Depuis quand, ce que tu faisais avant","orizon_profile_interests_hint":"Séparés par des virgules, ex. Photo, Mer","orizon_profile_who_sees":"Qui le voit","orizon_profile_visibility_note":"Les contacts sont les personnes avec qui tu as une discussion : ils voient ces parties chiffrées de bout en bout. Ceux qui ne voient pas tes stories ne les voient pas.","orizon_profile_save_error":"Le profil n'a pas pu être enregistré. Réessaie.","orizon_profile_view":"Voir le profil","orizon_profile_tab":"Profil","orizon_profile_groups_in_common":{"one":"%1$d groupe en commun","many":"%1$d groupes en commun","other":"%1$d groupes en commun"},"orizon_profile_cover":"Couverture","orizon_profile_cover_add":"Ajouter une couverture","orizon_profile_cover_remove":"Retirer la couverture","orizon_profile_known_by_both_two":"Vous connaissez tous les deux %1$s et %2$s","orizon_profile_known_by_both":"Vous connaissez tous les deux %1$s","orizon_profile_highlights":"À la une","orizon_profile_highlight_new":"Nouvelle","orizon_profile_highlight_new_title":"Nouvelle story à la une","orizon_profile_highlight_no_stories":"Seules les stories des 12 dernières heures peuvent être mises à la une. Publie d’abord une story.","orizon_profile_highlight_pick":"Choisis les stories à garder, dans l’ordre","orizon_profile_highlight_title_hint":"Titre, ex. Mer","orizon_profile_highlight_remove":"Retirer « %1$s » des stories à la une ?","orizon_profile_gallery":"Galerie","orizon_profile_gallery_add":"Ajouter une photo","orizon_profile_gallery_remove":"Retirer cette photo de la galerie ?","orizon_profile_add_story":"Story","orizon_profile_qr_title":"Le profil de %1$s","orizon_profile_qr_hint":"Fais-le scanner avec l’appareil photo du téléphone","orizon_profile_share_link":"Partager le lien","orizon_profile_tab_contents":"Contenus","orizon_profile_contents_empty_hint":"Les stories et les publications disparaissent après 12 heures","orizon_profile_pinned_folgore":"Publication épinglée","orizon_profile_pin":"Épingler","orizon_profile_pinned":"Épinglée","orizon_profile_unpin":"Retirer","orizon_profile_interests_empty":"Pas encore de centres d’intérêt","orizon_profile_about_empty":"Rien ici pour l’instant","orizon_profile_add_from_edit":"Ajoute-les depuis « Modifier le profil »","orizon_profile_birthday":"Anniversaire","orizon_profile_birthday_on":"Anniversaire le %1$s","orizon_profile_birthday_today":"C’est son anniversaire aujourd’hui ! 🎂","orizon_profile_birthday_day":"Jour","orizon_profile_birthday_month":"Mois","orizon_profile_birthday_year":"Année (facultatif)","orizon_profile_languages":"Langues","orizon_profile_labels":"Étiquettes","orizon_profile_labels_hint":"Jusqu’à 3, séparées par des virgules, ex. 📷 Photographe","orizon_profile_links_hint":"Un par ligne : site, Instagram, YouTube…","orizon_profile_song":"Ma chanson","orizon_profile_song_title":"Titre","orizon_profile_song_artist":"Artiste","orizon_profile_media_note":"Les photos et les stories à la une sont chiffrées sur ton téléphone : seules les personnes qui peuvent les voir ont la clé.","orizon_profile_image_too_big":"La photo est trop lourde : choisis-en une de moins de 10 Mo.","orizon_profile_cover_change":"Changer la couverture","orizon_profile_birthday_wrong":"Ce n’est pas une date valide","orizon_profile_birthdays_today":"Anniversaires du jour","orizon_profile_birthday_wish":"Souhaiter un bon anniversaire","orizon_profile_birthday_of_one":"C’est l’anniversaire de %1$s aujourd’hui 🎂","orizon_profile_birthday_of_two":"C’est l’anniversaire de %1$s et %2$s aujourd’hui 🎂","orizon_profile_add":"Ajouter","orizon_profile_done":"OK","orizon_profile_group_you":"À propos de toi","orizon_profile_edit_tap_hint":"Touche la photo ou la couverture pour les changer","orizon_profile_avatar_change":"Changer la photo","orizon_profile_cover_choose":"Choisir une photo","orizon_profile_added_from_profile":"Ça s’ajoute depuis ton profil, dans l’onglet Contenus. Ici tu choisis qui le voit.","orizon_profile_cover_use":"Utiliser","orizon_profile_cover_move":"Déplace et agrandis avec deux doigts","orizon_profile_cover_circle":"Le cercle, c’est l’endroit de ta photo de profil : laisse cette zone libre.","orizon_profile_known_by_both_others":{"one":"Vous connaissez tous les deux %1$s et une autre personne","many":"Vous connaissez tous les deux %1$s et %2$d autres personnes","other":"Vous connaissez tous les deux %1$s et %2$d autres personnes"},"orizon_profile_birthday_of_others":{"one":"C’est l’anniversaire de %1$s et d’une autre personne aujourd’hui 🎂","many":"C’est l’anniversaire de %1$s et de %2$d autres personnes aujourd’hui 🎂","other":"C’est l’anniversaire de %1$s et de %2$d autres personnes aujourd’hui 🎂"},"orizon_profile_highlights_count":{"one":"%d story à la une","many":"%d stories à la une","other":"%d stories à la une"},"orizon_profile_gallery_count":{"one":"%d photo","many":"%d photos","other":"%d photos"},"screen_orizon_name_emoji_title":"Emoji à côté de votre nom","screen_orizon_name_emoji_preview_hint":"Voici comment les autres vous voient","screen_orizon_name_emoji_tab_animated":"Animés","screen_orizon_name_emoji_tab_flags":"Drapeaux","screen_orizon_name_emoji_tab_search":"Rechercher","screen_orizon_name_emoji_search_placeholder":"Rechercher un pays ou un emoji","screen_orizon_name_emoji_search_empty":"Aucun résultat","screen_orizon_name_emoji_none":"Aucun","screen_orizon_name_emoji_use":"Utiliser","screen_orizon_name_emoji_error":"Impossible d'enregistrer. Réessayez.","screen_orizon_name_emoji_credit":"Emojis animés : Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Ajouter un emoji à côté de votre nom","ozp_previous":"Précédent","ozp_uploading":"Envoi…","ozp_cover_move":"Faites glisser pour la déplacer, utilisez la molette pour zoomer","ozp_folgori":"Folgori","ozp_back":"Retour","ozp_settings":"Paramètres","ozp_close":"Fermer","ozp_cancel":"Annuler","ozp_remove":"Supprimer","ozp_next":"Suivant","ozp_copied":"Lien copié dans le presse-papiers"},"de":{"orizon_profile_edit":"Profil bearbeiten","orizon_profile_message":"Schreiben","orizon_profile_now":"Jetzt","orizon_profile_now_hint":"verschwinden nach 12 Stunden","orizon_profile_now_empty":"Nichts Neues in den letzten 12 Stunden","orizon_profile_now_add":"Füge eine Story oder eine Notiz hinzu","orizon_profile_stories":"Storys","orizon_profile_about":"Über","orizon_profile_interests":"Interessen","orizon_profile_tastes":"Vorlieben","orizon_profile_music":"Musik","orizon_profile_movies":"Filme und Serien","orizon_profile_books":"Bücher","orizon_profile_lives_in":"Wohnt in %1$s","orizon_profile_relationship_single":"Single","orizon_profile_relationship_m":"In einer Beziehung","orizon_profile_relationship_f":"In einer Beziehung","orizon_profile_married_m":"Verheiratet","orizon_profile_married_f":"Verheiratet","orizon_profile_visibility_everyone":"Alle","orizon_profile_visibility_contacts":"Kontakte","orizon_profile_visibility_only_me":"Nur ich","orizon_profile_empty_mine":"Erzähl etwas über dich: wo du wohnst, was du machst, was du magst.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"Eine Zeile über dich","orizon_profile_link":"Link","orizon_profile_relationship":"Beziehungsstatus","orizon_profile_relationship_none":"Nicht angeben","orizon_profile_city":"Stadt","orizon_profile_school":"Schule","orizon_profile_school_detail_hint":"Wo und wann, z. B. Rom · 2011–2016","orizon_profile_work":"Arbeit","orizon_profile_work_detail_hint":"Seit wann, was du vorher gemacht hast","orizon_profile_interests_hint":"Durch Kommas getrennt, z. B. Fotografie, Meer","orizon_profile_who_sees":"Wer es sieht","orizon_profile_visibility_note":"Kontakte sind die Personen, mit denen du einen Chat hast: Sie sehen diese Teile Ende-zu-Ende-verschlüsselt. Wer deine Storys nicht sieht, sieht sie nicht.","orizon_profile_save_error":"Das Profil konnte nicht gespeichert werden. Versuch es noch einmal.","orizon_profile_view":"Profil ansehen","orizon_profile_tab":"Profil","orizon_profile_groups_in_common":{"one":"%1$d gemeinsame Gruppe","other":"%1$d gemeinsame Gruppen"},"orizon_profile_cover":"Titelbild","orizon_profile_cover_add":"Titelbild hinzufügen","orizon_profile_cover_remove":"Titelbild entfernen","orizon_profile_known_by_both_two":"Ihr kennt beide %1$s und %2$s","orizon_profile_known_by_both":"Ihr kennt beide %1$s","orizon_profile_highlights":"Highlights","orizon_profile_highlight_new":"Neu","orizon_profile_highlight_new_title":"Neues Highlight","orizon_profile_highlight_no_stories":"Nur Storys der letzten 12 Stunden können als Highlight behalten werden. Veröffentliche zuerst eine Story.","orizon_profile_highlight_pick":"Wähle die Storys aus, in der richtigen Reihenfolge","orizon_profile_highlight_title_hint":"Titel, z. B. Meer","orizon_profile_highlight_remove":"„%1$s“ aus den Highlights entfernen?","orizon_profile_gallery":"Galerie","orizon_profile_gallery_add":"Foto hinzufügen","orizon_profile_gallery_remove":"Dieses Foto aus der Galerie entfernen?","orizon_profile_add_story":"Story","orizon_profile_qr_title":"Profil von %1$s","orizon_profile_qr_hint":"Lass es mit der Handykamera scannen","orizon_profile_share_link":"Link teilen","orizon_profile_tab_contents":"Inhalte","orizon_profile_contents_empty_hint":"Storys und Beiträge verschwinden nach 12 Stunden","orizon_profile_pinned_folgore":"Angehefteter Beitrag","orizon_profile_pin":"Anheften","orizon_profile_pinned":"Angeheftet","orizon_profile_unpin":"Lösen","orizon_profile_interests_empty":"Noch keine Interessen","orizon_profile_about_empty":"Hier ist noch nichts","orizon_profile_add_from_edit":"Füge sie unter „Profil bearbeiten“ hinzu","orizon_profile_birthday":"Geburtstag","orizon_profile_birthday_on":"Hat am %1$s Geburtstag","orizon_profile_birthday_today":"Hat heute Geburtstag! 🎂","orizon_profile_birthday_day":"Tag","orizon_profile_birthday_month":"Monat","orizon_profile_birthday_year":"Jahr (optional)","orizon_profile_languages":"Sprachen","orizon_profile_labels":"Labels","orizon_profile_labels_hint":"Bis zu 3, durch Kommas getrennt, z. B. 📷 Fotografin","orizon_profile_links_hint":"Einer pro Zeile: Website, Instagram, YouTube…","orizon_profile_song":"Mein Song","orizon_profile_song_title":"Titel","orizon_profile_song_artist":"Künstler","orizon_profile_media_note":"Fotos und Highlights werden auf deinem Handy verschlüsselt: Nur wer sie sehen darf, hat den Schlüssel.","orizon_profile_image_too_big":"Das Foto ist zu groß: Wähle eins unter 10 MB.","orizon_profile_cover_change":"Titelbild ändern","orizon_profile_birthday_wrong":"Das ist kein gültiges Datum","orizon_profile_birthdays_today":"Heutige Geburtstage","orizon_profile_birthday_wish":"Gratulieren","orizon_profile_birthday_of_one":"Heute hat %1$s Geburtstag 🎂","orizon_profile_birthday_of_two":"Heute haben %1$s und %2$s Geburtstag 🎂","orizon_profile_add":"Hinzufügen","orizon_profile_done":"Fertig","orizon_profile_group_you":"Über dich","orizon_profile_edit_tap_hint":"Tippe auf Foto oder Titelbild, um sie zu ändern","orizon_profile_avatar_change":"Foto ändern","orizon_profile_cover_choose":"Foto auswählen","orizon_profile_added_from_profile":"Das fügst du in deinem Profil im Tab „Inhalte“ hinzu. Hier wählst du, wer es sieht.","orizon_profile_cover_use":"Verwenden","orizon_profile_cover_move":"Mit zwei Fingern verschieben und vergrößern","orizon_profile_cover_circle":"Im Kreis sitzt dein Profilbild: Lass diese Stelle frei.","orizon_profile_known_by_both_others":{"one":"Ihr kennt beide %1$s und eine weitere Person","other":"Ihr kennt beide %1$s und %2$d weitere Personen"},"orizon_profile_birthday_of_others":{"one":"Heute haben %1$s und eine weitere Person Geburtstag 🎂","other":"Heute haben %1$s und %2$d weitere Personen Geburtstag 🎂"},"orizon_profile_highlights_count":{"one":"%d Highlight","other":"%d Highlights"},"orizon_profile_gallery_count":{"one":"%d Foto","other":"%d Fotos"},"screen_orizon_name_emoji_title":"Emoji neben deinem Namen","screen_orizon_name_emoji_preview_hint":"So sehen dich die anderen","screen_orizon_name_emoji_tab_animated":"Animiert","screen_orizon_name_emoji_tab_flags":"Flaggen","screen_orizon_name_emoji_tab_search":"Suchen","screen_orizon_name_emoji_search_placeholder":"Suche ein Land oder ein Emoji","screen_orizon_name_emoji_search_empty":"Keine Ergebnisse","screen_orizon_name_emoji_none":"Keins","screen_orizon_name_emoji_use":"Verwenden","screen_orizon_name_emoji_error":"Speichern fehlgeschlagen. Versuche es erneut.","screen_orizon_name_emoji_credit":"Animierte Emojis: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Füge ein Emoji neben deinem Namen hinzu","ozp_previous":"Zurück","ozp_uploading":"Wird hochgeladen…","ozp_cover_move":"Zum Verschieben ziehen, mit dem Mausrad vergrößern","ozp_folgori":"Folgori","ozp_back":"Zurück","ozp_settings":"Einstellungen","ozp_close":"Schließen","ozp_cancel":"Abbrechen","ozp_remove":"Entfernen","ozp_next":"Weiter","ozp_copied":"Link in die Zwischenablage kopiert"},"pt":{"orizon_profile_edit":"Editar perfil","orizon_profile_message":"Escrever","orizon_profile_now":"Agora","orizon_profile_now_hint":"desaparecem ao fim de 12 horas","orizon_profile_now_empty":"Nada de novo nas últimas 12 horas","orizon_profile_now_add":"Adiciona uma história ou uma nota","orizon_profile_stories":"Histórias","orizon_profile_about":"Quem é","orizon_profile_interests":"Interesses","orizon_profile_tastes":"Gostos","orizon_profile_music":"Música","orizon_profile_movies":"Filmes e séries","orizon_profile_books":"Livros","orizon_profile_lives_in":"Vive em %1$s","orizon_profile_relationship_single":"Solteiro/a","orizon_profile_relationship_m":"Numa relação","orizon_profile_relationship_f":"Numa relação","orizon_profile_married_m":"Casado","orizon_profile_married_f":"Casada","orizon_profile_visibility_everyone":"Todos","orizon_profile_visibility_contacts":"Contactos","orizon_profile_visibility_only_me":"Só eu","orizon_profile_empty_mine":"Conta algo sobre ti: onde vives, o que fazes, o que gostas.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"Uma linha sobre ti","orizon_profile_link":"Link","orizon_profile_relationship":"Situação amorosa","orizon_profile_relationship_none":"Não dizer","orizon_profile_city":"Cidade","orizon_profile_school":"Escola","orizon_profile_school_detail_hint":"Onde e quando, p. ex. Roma · 2011–2016","orizon_profile_work":"Trabalho","orizon_profile_work_detail_hint":"Desde quando, o que fazias antes","orizon_profile_interests_hint":"Separados por vírgulas, p. ex. Fotografia, Mar","orizon_profile_who_sees":"Quem vê","orizon_profile_visibility_note":"Os contactos são as pessoas com quem tens uma conversa: veem estas partes cifradas de ponta a ponta. Quem não vê as tuas histórias não as vê.","orizon_profile_save_error":"Não foi possível guardar o perfil. Tenta outra vez.","orizon_profile_view":"Ver perfil","orizon_profile_tab":"Perfil","orizon_profile_groups_in_common":{"one":"%1$d grupo em comum","many":"%1$d grupos em comum","other":"%1$d grupos em comum"},"orizon_profile_cover":"Capa","orizon_profile_cover_add":"Adicionar capa","orizon_profile_cover_remove":"Remover a capa","orizon_profile_known_by_both_two":"Ambos conhecem %1$s e %2$s","orizon_profile_known_by_both":"Ambos conhecem %1$s","orizon_profile_highlights":"Destaques","orizon_profile_highlight_new":"Novo","orizon_profile_highlight_new_title":"Novo destaque","orizon_profile_highlight_no_stories":"Só as histórias das últimas 12 horas podem ficar em destaque. Publica primeiro uma história.","orizon_profile_highlight_pick":"Escolhe as histórias a guardar, por ordem","orizon_profile_highlight_title_hint":"Título, p. ex. Mar","orizon_profile_highlight_remove":"Remover «%1$s» dos destaques?","orizon_profile_gallery":"Galeria","orizon_profile_gallery_add":"Adicionar uma foto","orizon_profile_gallery_remove":"Remover esta foto da galeria?","orizon_profile_add_story":"História","orizon_profile_qr_title":"O perfil de %1$s","orizon_profile_qr_hint":"Pede para apontarem a câmara do telemóvel","orizon_profile_share_link":"Partilhar a ligação","orizon_profile_tab_contents":"Conteúdos","orizon_profile_contents_empty_hint":"As histórias e as publicações desaparecem ao fim de 12 horas","orizon_profile_pinned_folgore":"Publicação fixada","orizon_profile_pin":"Fixar","orizon_profile_pinned":"Fixada","orizon_profile_unpin":"Remover","orizon_profile_interests_empty":"Ainda sem interesses","orizon_profile_about_empty":"Ainda não há nada aqui","orizon_profile_add_from_edit":"Adiciona-os em «Editar perfil»","orizon_profile_birthday":"Aniversário","orizon_profile_birthday_on":"Faz anos a %1$s","orizon_profile_birthday_today":"Hoje faz anos! 🎂","orizon_profile_birthday_day":"Dia","orizon_profile_birthday_month":"Mês","orizon_profile_birthday_year":"Ano (opcional)","orizon_profile_languages":"Idiomas","orizon_profile_labels":"Etiquetas","orizon_profile_labels_hint":"Até 3, separadas por vírgulas, p. ex. 📷 Fotógrafa","orizon_profile_links_hint":"Uma por linha: site, Instagram, YouTube…","orizon_profile_song":"A minha música","orizon_profile_song_title":"Título","orizon_profile_song_artist":"Artista","orizon_profile_media_note":"As fotos e os destaques são cifrados no teu telemóvel: só quem os pode ver tem a chave.","orizon_profile_image_too_big":"A foto é demasiado grande: escolhe uma com menos de 10 MB.","orizon_profile_cover_change":"Mudar a capa","orizon_profile_birthday_wrong":"Não é um dia válido","orizon_profile_birthdays_today":"Aniversários de hoje","orizon_profile_birthday_wish":"Dar os parabéns","orizon_profile_birthday_of_one":"Hoje é o aniversário de %1$s 🎂","orizon_profile_birthday_of_two":"Hoje é o aniversário de %1$s e %2$s 🎂","orizon_profile_add":"Adicionar","orizon_profile_done":"Concluído","orizon_profile_group_you":"Sobre ti","orizon_profile_edit_tap_hint":"Toca na foto ou na capa para as mudar","orizon_profile_avatar_change":"Mudar foto","orizon_profile_cover_choose":"Escolher foto","orizon_profile_added_from_profile":"Adiciona-se no teu perfil, no separador Conteúdos. Aqui escolhes quem vê.","orizon_profile_cover_use":"Usar","orizon_profile_cover_move":"Move e amplia com dois dedos","orizon_profile_cover_circle":"No círculo fica a tua foto de perfil: deixa esse ponto livre.","orizon_profile_known_by_both_others":{"one":"Ambos conhecem %1$s e outra pessoa","many":"Ambos conhecem %1$s e outras %2$d pessoas","other":"Ambos conhecem %1$s e outras %2$d pessoas"},"orizon_profile_birthday_of_others":{"one":"Hoje é o aniversário de %1$s e de outra pessoa 🎂","many":"Hoje é o aniversário de %1$s e de outras %2$d pessoas 🎂","other":"Hoje é o aniversário de %1$s e de outras %2$d pessoas 🎂"},"orizon_profile_highlights_count":{"one":"%d destaque","many":"%d destaques","other":"%d destaques"},"orizon_profile_gallery_count":{"one":"%d foto","many":"%d fotos","other":"%d fotos"},"screen_orizon_name_emoji_title":"Emoji junto ao nome","screen_orizon_name_emoji_preview_hint":"É assim que os outros o veem","screen_orizon_name_emoji_tab_animated":"Animados","screen_orizon_name_emoji_tab_flags":"Bandeiras","screen_orizon_name_emoji_tab_search":"Pesquisar","screen_orizon_name_emoji_search_placeholder":"Pesquise um país ou um emoji","screen_orizon_name_emoji_search_empty":"Sem resultados","screen_orizon_name_emoji_none":"Nenhum","screen_orizon_name_emoji_use":"Usar","screen_orizon_name_emoji_error":"Não foi possível guardar. Tente novamente.","screen_orizon_name_emoji_credit":"Emojis animados: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Adicionar um emoji junto ao nome","ozp_previous":"Anterior","ozp_uploading":"A carregar…","ozp_cover_move":"Arraste para mover e use a roda para ampliar","ozp_folgori":"Folgori","ozp_back":"Voltar","ozp_settings":"Configurações","ozp_close":"Fechar","ozp_cancel":"Cancelar","ozp_remove":"Remover","ozp_next":"Próximo","ozp_copied":"Ligação copiada para a área de transferência"},"pt-rBR":{"orizon_profile_edit":"Editar perfil","orizon_profile_message":"Escrever","orizon_profile_now":"Agora","orizon_profile_now_hint":"somem depois de 12 horas","orizon_profile_now_empty":"Nada de novo nas últimas 12 horas","orizon_profile_now_add":"Adicione uma história ou uma nota","orizon_profile_stories":"Histórias","orizon_profile_about":"Quem é","orizon_profile_interests":"Interesses","orizon_profile_tastes":"Gostos","orizon_profile_music":"Música","orizon_profile_movies":"Filmes e séries","orizon_profile_books":"Livros","orizon_profile_lives_in":"Mora em %1$s","orizon_profile_relationship_single":"Solteiro/a","orizon_profile_relationship_m":"Namorando","orizon_profile_relationship_f":"Namorando","orizon_profile_married_m":"Casado","orizon_profile_married_f":"Casada","orizon_profile_visibility_everyone":"Todos","orizon_profile_visibility_contacts":"Contatos","orizon_profile_visibility_only_me":"Só eu","orizon_profile_empty_mine":"Conte algo sobre você: onde mora, o que faz, do que gosta.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"Uma linha sobre você","orizon_profile_link":"Link","orizon_profile_relationship":"Status de relacionamento","orizon_profile_relationship_none":"Não dizer","orizon_profile_city":"Cidade","orizon_profile_school":"Escola","orizon_profile_school_detail_hint":"Onde e quando, ex. Roma · 2011–2016","orizon_profile_work":"Trabalho","orizon_profile_work_detail_hint":"Desde quando, o que fazia antes","orizon_profile_interests_hint":"Separados por vírgulas, ex. Fotografia, Mar","orizon_profile_who_sees":"Quem vê","orizon_profile_visibility_note":"Os contatos são as pessoas com quem você tem uma conversa: eles veem estas partes criptografadas de ponta a ponta. Quem não vê suas histórias não as vê.","orizon_profile_save_error":"Não foi possível salvar o perfil. Tente de novo.","orizon_profile_view":"Ver perfil","orizon_profile_tab":"Perfil","orizon_profile_groups_in_common":{"one":"%1$d grupo em comum","many":"%1$d grupos em comum","other":"%1$d grupos em comum"},"orizon_profile_cover":"Capa","orizon_profile_cover_add":"Adicionar capa","orizon_profile_cover_remove":"Remover a capa","orizon_profile_known_by_both_two":"Vocês dois conhecem %1$s e %2$s","orizon_profile_known_by_both":"Vocês dois conhecem %1$s","orizon_profile_highlights":"Destaques","orizon_profile_highlight_new":"Novo","orizon_profile_highlight_new_title":"Novo destaque","orizon_profile_highlight_no_stories":"Só os stories das últimas 12 horas podem ficar nos destaques. Publique um story primeiro.","orizon_profile_highlight_pick":"Escolha os stories para guardar, em ordem","orizon_profile_highlight_title_hint":"Título, ex. Praia","orizon_profile_highlight_remove":"Remover \"%1$s\" dos destaques?","orizon_profile_gallery":"Galeria","orizon_profile_gallery_add":"Adicionar uma foto","orizon_profile_gallery_remove":"Remover esta foto da galeria?","orizon_profile_add_story":"Story","orizon_profile_qr_title":"O perfil de %1$s","orizon_profile_qr_hint":"Peça para escanear com a câmera do celular","orizon_profile_share_link":"Compartilhar o link","orizon_profile_tab_contents":"Conteúdos","orizon_profile_contents_empty_hint":"Stories e posts somem depois de 12 horas","orizon_profile_pinned_folgore":"Post fixado","orizon_profile_pin":"Fixar","orizon_profile_pinned":"Fixado","orizon_profile_unpin":"Desafixar","orizon_profile_interests_empty":"Nenhum interesse ainda","orizon_profile_about_empty":"Nada aqui ainda","orizon_profile_add_from_edit":"Adicione em \"Editar perfil\"","orizon_profile_birthday":"Aniversário","orizon_profile_birthday_on":"Faz aniversário em %1$s","orizon_profile_birthday_today":"Hoje é aniversário! 🎂","orizon_profile_birthday_day":"Dia","orizon_profile_birthday_month":"Mês","orizon_profile_birthday_year":"Ano (opcional)","orizon_profile_languages":"Idiomas","orizon_profile_labels":"Etiquetas","orizon_profile_labels_hint":"Até 3, separadas por vírgulas, ex. 📷 Fotógrafa","orizon_profile_links_hint":"Um por linha: site, Instagram, YouTube…","orizon_profile_song":"Minha música","orizon_profile_song_title":"Título","orizon_profile_song_artist":"Artista","orizon_profile_media_note":"As fotos e os destaques são criptografados no seu celular: só quem pode vê-los tem a chave.","orizon_profile_image_too_big":"A foto é grande demais: escolha uma com menos de 10 MB.","orizon_profile_cover_change":"Trocar a capa","orizon_profile_birthday_wrong":"Essa data não existe","orizon_profile_birthdays_today":"Aniversários de hoje","orizon_profile_birthday_wish":"Dar parabéns","orizon_profile_birthday_of_one":"Hoje é aniversário de %1$s 🎂","orizon_profile_birthday_of_two":"Hoje é aniversário de %1$s e %2$s 🎂","orizon_profile_add":"Adicionar","orizon_profile_done":"Pronto","orizon_profile_group_you":"Sobre você","orizon_profile_edit_tap_hint":"Toque na foto ou na capa para trocar","orizon_profile_avatar_change":"Trocar foto","orizon_profile_cover_choose":"Escolher foto","orizon_profile_added_from_profile":"Você adiciona pelo seu perfil, na aba Conteúdos. Aqui você escolhe quem vê.","orizon_profile_cover_use":"Usar","orizon_profile_cover_move":"Mova e amplie com dois dedos","orizon_profile_cover_circle":"No círculo fica sua foto de perfil: deixe esse ponto livre.","orizon_profile_known_by_both_others":{"one":"Vocês dois conhecem %1$s e mais uma pessoa","many":"Vocês dois conhecem %1$s e mais %2$d pessoas","other":"Vocês dois conhecem %1$s e mais %2$d pessoas"},"orizon_profile_birthday_of_others":{"one":"Hoje é aniversário de %1$s e de mais uma pessoa 🎂","many":"Hoje é aniversário de %1$s e de mais %2$d pessoas 🎂","other":"Hoje é aniversário de %1$s e de mais %2$d pessoas 🎂"},"orizon_profile_highlights_count":{"one":"%d destaque","many":"%d destaques","other":"%d destaques"},"orizon_profile_gallery_count":{"one":"%d foto","many":"%d fotos","other":"%d fotos"},"screen_orizon_name_emoji_title":"Emoji ao lado do nome","screen_orizon_name_emoji_preview_hint":"É assim que os outros veem você","screen_orizon_name_emoji_tab_animated":"Animados","screen_orizon_name_emoji_tab_flags":"Bandeiras","screen_orizon_name_emoji_tab_search":"Buscar","screen_orizon_name_emoji_search_placeholder":"Busque um país ou um emoji","screen_orizon_name_emoji_search_empty":"Nenhum resultado","screen_orizon_name_emoji_none":"Nenhum","screen_orizon_name_emoji_use":"Usar","screen_orizon_name_emoji_error":"Não foi possível salvar. Tente de novo.","screen_orizon_name_emoji_credit":"Emojis animados: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Adicionar um emoji ao lado do nome","ozp_previous":"Anterior","ozp_uploading":"Enviando…","ozp_cover_move":"Arraste para mover e use a roda para ampliar","ozp_folgori":"Folgori","ozp_back":"Voltar","ozp_settings":"Configurações","ozp_close":"Fechar","ozp_cancel":"Cancelar","ozp_remove":"Remover","ozp_next":"Avançar","ozp_copied":"Link copiado para área de transferência"},"nl":{"orizon_profile_edit":"Profiel bewerken","orizon_profile_message":"Schrijven","orizon_profile_now":"Nu","orizon_profile_now_hint":"verdwijnen na 12 uur","orizon_profile_now_empty":"Niets nieuws in de laatste 12 uur","orizon_profile_now_add":"Voeg een verhaal of een notitie toe","orizon_profile_stories":"Verhalen","orizon_profile_about":"Wie is het","orizon_profile_interests":"Interesses","orizon_profile_tastes":"Smaak","orizon_profile_music":"Muziek","orizon_profile_movies":"Films en series","orizon_profile_books":"Boeken","orizon_profile_lives_in":"Woont in %1$s","orizon_profile_relationship_single":"Single","orizon_profile_relationship_m":"In een relatie","orizon_profile_relationship_f":"In een relatie","orizon_profile_married_m":"Getrouwd","orizon_profile_married_f":"Getrouwd","orizon_profile_visibility_everyone":"Iedereen","orizon_profile_visibility_contacts":"Contacten","orizon_profile_visibility_only_me":"Alleen ik","orizon_profile_empty_mine":"Vertel iets over jezelf: waar je woont, wat je doet, wat je leuk vindt.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"Eén regel over jou","orizon_profile_link":"Link","orizon_profile_relationship":"Relatiestatus","orizon_profile_relationship_none":"Niet zeggen","orizon_profile_city":"Stad","orizon_profile_school":"School","orizon_profile_school_detail_hint":"Waar en wanneer, bijv. Rome · 2011–2016","orizon_profile_work":"Werk","orizon_profile_work_detail_hint":"Sinds wanneer, wat je eerder deed","orizon_profile_interests_hint":"Gescheiden door komma's, bijv. Fotografie, Zee","orizon_profile_who_sees":"Wie het ziet","orizon_profile_visibility_note":"Contacten zijn de mensen met wie je een chat hebt: zij zien deze delen end-to-end versleuteld. Wie je verhalen niet ziet, ziet ze niet.","orizon_profile_save_error":"Het profiel kon niet worden opgeslagen. Probeer het opnieuw.","orizon_profile_view":"Profiel bekijken","orizon_profile_tab":"Profiel","orizon_profile_groups_in_common":{"one":"%1$d gemeenschappelijke groep","other":"%1$d gemeenschappelijke groepen"},"orizon_profile_cover":"Omslag","orizon_profile_cover_add":"Omslag toevoegen","orizon_profile_cover_remove":"Omslag verwijderen","orizon_profile_known_by_both_two":"Jullie kennen allebei %1$s en %2$s","orizon_profile_known_by_both":"Jullie kennen allebei %1$s","orizon_profile_highlights":"Uitgelicht","orizon_profile_highlight_new":"Nieuw","orizon_profile_highlight_new_title":"Nieuw uitgelicht verhaal","orizon_profile_highlight_no_stories":"Alleen verhalen van de afgelopen 12 uur kunnen worden uitgelicht. Plaats eerst een verhaal.","orizon_profile_highlight_pick":"Kies de verhalen die je wilt bewaren, op volgorde","orizon_profile_highlight_title_hint":"Titel, bijv. Zee","orizon_profile_highlight_remove":"„%1$s” uit Uitgelicht verwijderen?","orizon_profile_gallery":"Galerij","orizon_profile_gallery_add":"Foto toevoegen","orizon_profile_gallery_remove":"Deze foto uit de galerij verwijderen?","orizon_profile_add_story":"Verhaal","orizon_profile_qr_title":"Profiel van %1$s","orizon_profile_qr_hint":"Laat het scannen met de camera van de telefoon","orizon_profile_share_link":"Link delen","orizon_profile_tab_contents":"Inhoud","orizon_profile_contents_empty_hint":"Verhalen en berichten verdwijnen na 12 uur","orizon_profile_pinned_folgore":"Vastgezet bericht","orizon_profile_pin":"Vastzetten","orizon_profile_pinned":"Vastgezet","orizon_profile_unpin":"Losmaken","orizon_profile_interests_empty":"Nog geen interesses","orizon_profile_about_empty":"Hier staat nog niets","orizon_profile_add_from_edit":"Voeg ze toe via „Profiel bewerken”","orizon_profile_birthday":"Verjaardag","orizon_profile_birthday_on":"Jarig op %1$s","orizon_profile_birthday_today":"Vandaag jarig! 🎂","orizon_profile_birthday_day":"Dag","orizon_profile_birthday_month":"Maand","orizon_profile_birthday_year":"Jaar (optioneel)","orizon_profile_languages":"Talen","orizon_profile_labels":"Labels","orizon_profile_labels_hint":"Maximaal 3, gescheiden door komma's, bijv. 📷 Fotograaf","orizon_profile_links_hint":"Eén per regel: website, Instagram, YouTube…","orizon_profile_song":"Mijn nummer","orizon_profile_song_title":"Titel","orizon_profile_song_artist":"Artiest","orizon_profile_media_note":"Foto's en uitgelichte verhalen worden op je telefoon versleuteld: alleen wie ze mag zien, heeft de sleutel.","orizon_profile_image_too_big":"De foto is te groot: kies er een onder 10 MB.","orizon_profile_cover_change":"Omslag wijzigen","orizon_profile_birthday_wrong":"Dit is geen geldige datum","orizon_profile_birthdays_today":"Verjaardagen van vandaag","orizon_profile_birthday_wish":"Feliciteren","orizon_profile_birthday_of_one":"Vandaag is %1$s jarig 🎂","orizon_profile_birthday_of_two":"Vandaag zijn %1$s en %2$s jarig 🎂","orizon_profile_add":"Toevoegen","orizon_profile_done":"Klaar","orizon_profile_group_you":"Over jou","orizon_profile_edit_tap_hint":"Tik op de foto of de omslag om ze te wijzigen","orizon_profile_avatar_change":"Foto wijzigen","orizon_profile_cover_choose":"Foto kiezen","orizon_profile_added_from_profile":"Dit voeg je toe vanuit je profiel, op het tabblad Inhoud. Hier kies je wie het ziet.","orizon_profile_cover_use":"Gebruiken","orizon_profile_cover_move":"Verschuif en zoom in met twee vingers","orizon_profile_cover_circle":"In de cirkel komt je profielfoto: houd die plek vrij.","orizon_profile_known_by_both_others":{"one":"Jullie kennen allebei %1$s en nog iemand","other":"Jullie kennen allebei %1$s en %2$d anderen"},"orizon_profile_birthday_of_others":{"one":"Vandaag zijn %1$s en nog iemand jarig 🎂","other":"Vandaag zijn %1$s en %2$d anderen jarig 🎂"},"orizon_profile_highlights_count":{"one":"%d uitgelicht verhaal","other":"%d uitgelichte verhalen"},"orizon_profile_gallery_count":{"one":"%d foto","other":"%d foto's"},"screen_orizon_name_emoji_title":"Emoji naast je naam","screen_orizon_name_emoji_preview_hint":"Zo zien anderen je","screen_orizon_name_emoji_tab_animated":"Geanimeerd","screen_orizon_name_emoji_tab_flags":"Vlaggen","screen_orizon_name_emoji_tab_search":"Zoeken","screen_orizon_name_emoji_search_placeholder":"Zoek een land of een emoji","screen_orizon_name_emoji_search_empty":"Geen resultaten","screen_orizon_name_emoji_none":"Geen","screen_orizon_name_emoji_use":"Gebruiken","screen_orizon_name_emoji_error":"Opslaan is niet gelukt. Probeer het opnieuw.","screen_orizon_name_emoji_credit":"Geanimeerde emoji: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Voeg een emoji toe naast je naam","ozp_previous":"Vorige","ozp_uploading":"Uploaden…","ozp_cover_move":"Sleep om te verplaatsen, gebruik het scrollwiel om te zoomen","ozp_folgori":"Folgori","ozp_back":"Terug","ozp_settings":"Instellingen","ozp_close":"Sluiten","ozp_cancel":"Annuleren","ozp_remove":"Verwijderen","ozp_next":"Volgende","ozp_copied":"Link gekopieerd naar klembord"},"pl":{"orizon_profile_edit":"Edytuj profil","orizon_profile_message":"Napisz","orizon_profile_now":"Teraz","orizon_profile_now_hint":"znikają po 12 godzinach","orizon_profile_now_empty":"Nic nowego w ostatnich 12 godzinach","orizon_profile_now_add":"Dodaj relację lub notatkę","orizon_profile_stories":"Relacje","orizon_profile_about":"O mnie","orizon_profile_interests":"Zainteresowania","orizon_profile_tastes":"Gusta","orizon_profile_music":"Muzyka","orizon_profile_movies":"Filmy i seriale","orizon_profile_books":"Książki","orizon_profile_lives_in":"Mieszka w: %1$s","orizon_profile_relationship_single":"Singiel/ka","orizon_profile_relationship_m":"W związku","orizon_profile_relationship_f":"W związku","orizon_profile_married_m":"Żonaty","orizon_profile_married_f":"Zamężna","orizon_profile_visibility_everyone":"Wszyscy","orizon_profile_visibility_contacts":"Kontakty","orizon_profile_visibility_only_me":"Tylko ja","orizon_profile_empty_mine":"Opowiedz coś o sobie: gdzie mieszkasz, co robisz, co lubisz.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"Jedna linijka o tobie","orizon_profile_link":"Link","orizon_profile_relationship":"Status związku","orizon_profile_relationship_none":"Nie mówić","orizon_profile_city":"Miasto","orizon_profile_school":"Szkoła","orizon_profile_school_detail_hint":"Gdzie i kiedy, np. Rzym · 2011–2016","orizon_profile_work":"Praca","orizon_profile_work_detail_hint":"Od kiedy, co robiłeś wcześniej","orizon_profile_interests_hint":"Oddzielone przecinkami, np. Fotografia, Morze","orizon_profile_who_sees":"Kto widzi","orizon_profile_visibility_note":"Kontakty to osoby, z którymi masz czat: widzą te części zaszyfrowane end-to-end. Kto nie widzi twoich relacji, nie widzi ich.","orizon_profile_save_error":"Nie udało się zapisać profilu. Spróbuj ponownie.","orizon_profile_view":"Zobacz profil","orizon_profile_tab":"Profil","orizon_profile_groups_in_common":{"one":"%1$d wspólna grupa","few":"%1$d wspólne grupy","many":"%1$d wspólnych grup","other":"%1$d wspólnej grupy"},"orizon_profile_cover":"Okładka","orizon_profile_cover_add":"Dodaj okładkę","orizon_profile_cover_remove":"Usuń okładkę","orizon_profile_known_by_both_two":"Oboje znacie %1$s i %2$s","orizon_profile_known_by_both":"Oboje znacie %1$s","orizon_profile_highlights":"Wyróżnione","orizon_profile_highlight_new":"Nowe","orizon_profile_highlight_new_title":"Nowe wyróżnienie","orizon_profile_highlight_no_stories":"Wyróżnić można tylko relacje z ostatnich 12 godzin. Najpierw opublikuj relację.","orizon_profile_highlight_pick":"Wybierz relacje do zachowania, po kolei","orizon_profile_highlight_title_hint":"Tytuł, np. Morze","orizon_profile_highlight_remove":"Usunąć „%1$s” z wyróżnionych?","orizon_profile_gallery":"Galeria","orizon_profile_gallery_add":"Dodaj zdjęcie","orizon_profile_gallery_remove":"Usunąć to zdjęcie z galerii?","orizon_profile_add_story":"Relacja","orizon_profile_qr_title":"Profil: %1$s","orizon_profile_qr_hint":"Niech zeskanuje go aparatem telefonu","orizon_profile_share_link":"Udostępnij link","orizon_profile_tab_contents":"Treści","orizon_profile_contents_empty_hint":"Relacje i posty znikają po 12 godzinach","orizon_profile_pinned_folgore":"Przypięty post","orizon_profile_pin":"Przypnij","orizon_profile_pinned":"Przypięty","orizon_profile_unpin":"Odepnij","orizon_profile_interests_empty":"Brak zainteresowań","orizon_profile_about_empty":"Na razie nic tu nie ma","orizon_profile_add_from_edit":"Dodaj je w „Edytuj profil”","orizon_profile_birthday":"Urodziny","orizon_profile_birthday_on":"Urodziny: %1$s","orizon_profile_birthday_today":"Dziś ma urodziny! 🎂","orizon_profile_birthday_day":"Dzień","orizon_profile_birthday_month":"Miesiąc","orizon_profile_birthday_year":"Rok (opcjonalnie)","orizon_profile_languages":"Języki","orizon_profile_labels":"Etykiety","orizon_profile_labels_hint":"Do 3, oddzielone przecinkami, np. 📷 Fotografka","orizon_profile_links_hint":"Jeden w wierszu: strona, Instagram, YouTube…","orizon_profile_song":"Moja piosenka","orizon_profile_song_title":"Tytuł","orizon_profile_song_artist":"Wykonawca","orizon_profile_media_note":"Zdjęcia i wyróżnione relacje są szyfrowane na Twoim telefonie: klucz mają tylko osoby, które mogą je zobaczyć.","orizon_profile_image_too_big":"Zdjęcie jest za duże: wybierz mniejsze niż 10 MB.","orizon_profile_cover_change":"Zmień okładkę","orizon_profile_birthday_wrong":"To nie jest prawidłowa data","orizon_profile_birthdays_today":"Dzisiejsze urodziny","orizon_profile_birthday_wish":"Złóż życzenia","orizon_profile_birthday_of_one":"Dziś urodziny ma %1$s 🎂","orizon_profile_birthday_of_two":"Dziś urodziny mają %1$s i %2$s 🎂","orizon_profile_add":"Dodaj","orizon_profile_done":"Gotowe","orizon_profile_group_you":"O tobie","orizon_profile_edit_tap_hint":"Dotknij zdjęcia lub okładki, aby je zmienić","orizon_profile_avatar_change":"Zmień zdjęcie","orizon_profile_cover_choose":"Wybierz zdjęcie","orizon_profile_added_from_profile":"Dodajesz to w swoim profilu, w karcie Treści. Tutaj wybierasz, kto to widzi.","orizon_profile_cover_use":"Użyj","orizon_profile_cover_move":"Przesuń i powiększ dwoma palcami","orizon_profile_cover_circle":"W kółku będzie Twoje zdjęcie profilowe: zostaw to miejsce wolne.","orizon_profile_known_by_both_others":{"one":"Oboje znacie %1$s i jeszcze jedną osobę","few":"Oboje znacie %1$s i jeszcze %2$d osoby","many":"Oboje znacie %1$s i jeszcze %2$d osób","other":"Oboje znacie %1$s i jeszcze %2$d osoby"},"orizon_profile_birthday_of_others":{"one":"Dziś urodziny mają %1$s i jeszcze jedna osoba 🎂","few":"Dziś urodziny mają %1$s i jeszcze %2$d osoby 🎂","many":"Dziś urodziny ma %1$s i jeszcze %2$d osób 🎂","other":"Dziś urodziny mają %1$s i jeszcze %2$d osoby 🎂"},"orizon_profile_highlights_count":{"one":"%d wyróżnienie","few":"%d wyróżnienia","many":"%d wyróżnień","other":"%d wyróżnienia"},"orizon_profile_gallery_count":{"one":"%d zdjęcie","few":"%d zdjęcia","many":"%d zdjęć","other":"%d zdjęcia"},"screen_orizon_name_emoji_title":"Emoji obok imienia","screen_orizon_name_emoji_preview_hint":"Tak widzą cię inni","screen_orizon_name_emoji_tab_animated":"Animowane","screen_orizon_name_emoji_tab_flags":"Flagi","screen_orizon_name_emoji_tab_search":"Szukaj","screen_orizon_name_emoji_search_placeholder":"Szukaj kraju lub emoji","screen_orizon_name_emoji_search_empty":"Brak wyników","screen_orizon_name_emoji_none":"Bez emoji","screen_orizon_name_emoji_use":"Użyj","screen_orizon_name_emoji_error":"Nie udało się zapisać. Spróbuj ponownie.","screen_orizon_name_emoji_credit":"Animowane emoji: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Dodaj emoji obok imienia","ozp_previous":"Poprzednie","ozp_uploading":"Przesyłanie…","ozp_cover_move":"Przeciągnij, aby przesunąć, użyj kółka, aby powiększyć","ozp_folgori":"Folgori","ozp_back":"Wróć","ozp_settings":"Ustawienia","ozp_close":"Zamknij","ozp_cancel":"Anuluj","ozp_remove":"Usuń","ozp_next":"Dalej","ozp_copied":"Link został skopiowany do schowka"},"uk":{"orizon_profile_edit":"Редагувати профіль","orizon_profile_message":"Написати","orizon_profile_now":"Зараз","orizon_profile_now_hint":"зникають через 12 годин","orizon_profile_now_empty":"Нічого нового за останні 12 годин","orizon_profile_now_add":"Додай історію або нотатку","orizon_profile_stories":"Історії","orizon_profile_about":"Хто це","orizon_profile_interests":"Інтереси","orizon_profile_tastes":"Смаки","orizon_profile_music":"Музика","orizon_profile_movies":"Фільми й серіали","orizon_profile_books":"Книжки","orizon_profile_lives_in":"Живе в: %1$s","orizon_profile_relationship_single":"Неодружений/а","orizon_profile_relationship_m":"Зустрічається","orizon_profile_relationship_f":"Зустрічається","orizon_profile_married_m":"Одружений","orizon_profile_married_f":"Заміжня","orizon_profile_visibility_everyone":"Усі","orizon_profile_visibility_contacts":"Контакти","orizon_profile_visibility_only_me":"Лише я","orizon_profile_empty_mine":"Розкажи щось про себе: де живеш, що робиш, що тобі подобається.","orizon_profile_bio":"Біо","orizon_profile_bio_hint":"Один рядок про тебе","orizon_profile_link":"Посилання","orizon_profile_relationship":"Сімейний стан","orizon_profile_relationship_none":"Не казати","orizon_profile_city":"Місто","orizon_profile_school":"Школа","orizon_profile_school_detail_hint":"Де й коли, напр. Рим · 2011–2016","orizon_profile_work":"Робота","orizon_profile_work_detail_hint":"Відколи, що робив раніше","orizon_profile_interests_hint":"Через кому, напр. Фотографія, Море","orizon_profile_who_sees":"Хто бачить","orizon_profile_visibility_note":"Контакти — це люди, з якими в тебе є чат: вони бачать ці частини наскрізно зашифрованими. Хто не бачить твоїх історій, не бачить і їх.","orizon_profile_save_error":"Не вдалося зберегти профіль. Спробуй ще раз.","orizon_profile_view":"Переглянути профіль","orizon_profile_tab":"Профіль","orizon_profile_groups_in_common":{"one":"%1$d спільна група","few":"%1$d спільні групи","many":"%1$d спільних груп","other":"%1$d спільної групи"},"orizon_profile_cover":"Обкладинка","orizon_profile_cover_add":"Додати обкладинку","orizon_profile_cover_remove":"Прибрати обкладинку","orizon_profile_known_by_both_two":"Ви обоє знаєте %1$s і %2$s","orizon_profile_known_by_both":"Ви обоє знаєте %1$s","orizon_profile_highlights":"Актуальне","orizon_profile_highlight_new":"Нове","orizon_profile_highlight_new_title":"Нове в актуальному","orizon_profile_highlight_no_stories":"В актуальне можна додати лише сторіз за останні 12 годин. Спершу опублікуй сторіз.","orizon_profile_highlight_pick":"Обери сторіз, які залишити, по черзі","orizon_profile_highlight_title_hint":"Назва, напр. Море","orizon_profile_highlight_remove":"Прибрати «%1$s» з актуального?","orizon_profile_gallery":"Галерея","orizon_profile_gallery_add":"Додати фото","orizon_profile_gallery_remove":"Прибрати це фото з галереї?","orizon_profile_add_story":"Сторіз","orizon_profile_qr_title":"Профіль %1$s","orizon_profile_qr_hint":"Нехай наведе на нього камеру телефона","orizon_profile_share_link":"Поділитися посиланням","orizon_profile_tab_contents":"Вміст","orizon_profile_contents_empty_hint":"Сторіз і дописи зникають через 12 годин","orizon_profile_pinned_folgore":"Закріплений допис","orizon_profile_pin":"Закріпити","orizon_profile_pinned":"Закріплено","orizon_profile_unpin":"Відкріпити","orizon_profile_interests_empty":"Інтересів ще немає","orizon_profile_about_empty":"Тут поки нічого немає","orizon_profile_add_from_edit":"Додай їх у «Редагувати профіль»","orizon_profile_birthday":"День народження","orizon_profile_birthday_on":"День народження %1$s","orizon_profile_birthday_today":"Сьогодні день народження! 🎂","orizon_profile_birthday_day":"День","orizon_profile_birthday_month":"Місяць","orizon_profile_birthday_year":"Рік (необовʼязково)","orizon_profile_languages":"Мови","orizon_profile_labels":"Мітки","orizon_profile_labels_hint":"До 3, через кому, напр. 📷 Фотографка","orizon_profile_links_hint":"По одному в рядку: сайт, Instagram, YouTube…","orizon_profile_song":"Моя пісня","orizon_profile_song_title":"Назва","orizon_profile_song_artist":"Виконавець","orizon_profile_media_note":"Фото й актуальне шифруються на твоєму телефоні: ключ мають лише ті, хто може їх бачити.","orizon_profile_image_too_big":"Фото завелике: обери менше за 10 МБ.","orizon_profile_cover_change":"Змінити обкладинку","orizon_profile_birthday_wrong":"Такої дати не існує","orizon_profile_birthdays_today":"Дні народження сьогодні","orizon_profile_birthday_wish":"Привітати","orizon_profile_birthday_of_one":"Сьогодні день народження у %1$s 🎂","orizon_profile_birthday_of_two":"Сьогодні день народження у %1$s і %2$s 🎂","orizon_profile_add":"Додати","orizon_profile_done":"Готово","orizon_profile_group_you":"Про тебе","orizon_profile_edit_tap_hint":"Торкнись фото чи обкладинки, щоб змінити","orizon_profile_avatar_change":"Змінити фото","orizon_profile_cover_choose":"Обрати фото","orizon_profile_added_from_profile":"Додається з твого профілю, у вкладці «Вміст». Тут обираєш, хто це бачить.","orizon_profile_cover_use":"Використати","orizon_profile_cover_move":"Переміщуй і збільшуй двома пальцями","orizon_profile_cover_circle":"У колі буде твоє фото профілю: залиш це місце вільним.","orizon_profile_known_by_both_others":{"one":"Ви обоє знаєте %1$s і ще %2$d людину","few":"Ви обоє знаєте %1$s і ще %2$d людини","many":"Ви обоє знаєте %1$s і ще %2$d людей","other":"Ви обоє знаєте %1$s і ще %2$d людини"},"orizon_profile_birthday_of_others":{"one":"Сьогодні день народження у %1$s і ще %2$d людини 🎂","few":"Сьогодні день народження у %1$s і ще %2$d людей 🎂","many":"Сьогодні день народження у %1$s і ще %2$d людей 🎂","other":"Сьогодні день народження у %1$s і ще %2$d людини 🎂"},"orizon_profile_highlights_count":{"one":"%d в актуальному","few":"%d в актуальному","many":"%d в актуальному","other":"%d в актуальному"},"orizon_profile_gallery_count":{"one":"%d фото","few":"%d фото","many":"%d фото","other":"%d фото"},"screen_orizon_name_emoji_title":"Емодзі біля імені","screen_orizon_name_emoji_preview_hint":"Так вас бачать інші","screen_orizon_name_emoji_tab_animated":"Анімовані","screen_orizon_name_emoji_tab_flags":"Прапори","screen_orizon_name_emoji_tab_search":"Пошук","screen_orizon_name_emoji_search_placeholder":"Шукайте країну або емодзі","screen_orizon_name_emoji_search_empty":"Нічого не знайдено","screen_orizon_name_emoji_none":"Без емодзі","screen_orizon_name_emoji_use":"Обрати","screen_orizon_name_emoji_error":"Не вдалося зберегти. Спробуйте ще раз.","screen_orizon_name_emoji_credit":"Анімовані емодзі: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Додати емодзі біля імені","ozp_previous":"Попереднє","ozp_uploading":"Завантаження…","ozp_cover_move":"Перетягніть, щоб посунути, коліщатком — збільшити","ozp_folgori":"Folgori","ozp_back":"Назад","ozp_settings":"Налаштування","ozp_close":"Закрити","ozp_cancel":"Скасувати","ozp_remove":"Вилучити","ozp_next":"Далі","ozp_copied":"Посилання скопійовано в буфер обміну"},"bg":{"orizon_profile_edit":"Редактирай профила","orizon_profile_message":"Пиши","orizon_profile_now":"Сега","orizon_profile_now_hint":"изчезват след 12 часа","orizon_profile_now_empty":"Нищо ново през последните 12 часа","orizon_profile_now_add":"Добави история или бележка","orizon_profile_stories":"Истории","orizon_profile_about":"Кой е","orizon_profile_interests":"Интереси","orizon_profile_tastes":"Вкусове","orizon_profile_music":"Музика","orizon_profile_movies":"Филми и сериали","orizon_profile_books":"Книги","orizon_profile_lives_in":"Живее в %1$s","orizon_profile_relationship_single":"Необвързан/а","orizon_profile_relationship_m":"Във връзка","orizon_profile_relationship_f":"Във връзка","orizon_profile_married_m":"Женен","orizon_profile_married_f":"Омъжена","orizon_profile_visibility_everyone":"Всички","orizon_profile_visibility_contacts":"Контакти","orizon_profile_visibility_only_me":"Само аз","orizon_profile_empty_mine":"Разкажи нещо за себе си: къде живееш, какво правиш, какво харесваш.","orizon_profile_bio":"Био","orizon_profile_bio_hint":"Един ред за теб","orizon_profile_link":"Връзка","orizon_profile_relationship":"Семейно положение","orizon_profile_relationship_none":"Не казвам","orizon_profile_city":"Град","orizon_profile_school":"Училище","orizon_profile_school_detail_hint":"Къде и кога, напр. Рим · 2011–2016","orizon_profile_work":"Работа","orizon_profile_work_detail_hint":"От кога, какво правеше преди","orizon_profile_interests_hint":"Разделени със запетаи, напр. Фотография, Море","orizon_profile_who_sees":"Кой вижда","orizon_profile_visibility_note":"Контактите са хората, с които имаш чат: те виждат тези части шифровани от край до край. Който не вижда историите ти, не ги вижда.","orizon_profile_save_error":"Профилът не можа да бъде запазен. Опитай отново.","orizon_profile_view":"Виж профила","orizon_profile_tab":"Профил","orizon_profile_groups_in_common":{"one":"%1$d обща група","other":"%1$d общи групи"},"orizon_profile_cover":"Корица","orizon_profile_cover_add":"Добави корица","orizon_profile_cover_remove":"Премахни корицата","orizon_profile_known_by_both_two":"И двамата познавате %1$s и %2$s","orizon_profile_known_by_both":"И двамата познавате %1$s","orizon_profile_highlights":"Акценти","orizon_profile_highlight_new":"Нов","orizon_profile_highlight_new_title":"Нов акцент","orizon_profile_highlight_no_stories":"Само историите от последните 12 часа могат да станат акценти. Първо публикувай история.","orizon_profile_highlight_pick":"Избери историите, които да запазиш, по ред","orizon_profile_highlight_title_hint":"Заглавие, напр. Море","orizon_profile_highlight_remove":"Да се премахне ли „%1$s“ от акцентите?","orizon_profile_gallery":"Галерия","orizon_profile_gallery_add":"Добави снимка","orizon_profile_gallery_remove":"Да се премахне ли тази снимка от галерията?","orizon_profile_add_story":"История","orizon_profile_qr_title":"Профилът на %1$s","orizon_profile_qr_hint":"Нека го сканира с камерата на телефона","orizon_profile_share_link":"Сподели връзката","orizon_profile_tab_contents":"Съдържание","orizon_profile_contents_empty_hint":"Историите и публикациите изчезват след 12 часа","orizon_profile_pinned_folgore":"Закачена публикация","orizon_profile_pin":"Закачи","orizon_profile_pinned":"Закачена","orizon_profile_unpin":"Откачи","orizon_profile_interests_empty":"Още няма интереси","orizon_profile_about_empty":"Тук още няма нищо","orizon_profile_add_from_edit":"Добави ги от „Редактиране на профила“","orizon_profile_birthday":"Рожден ден","orizon_profile_birthday_on":"Рожден ден на %1$s","orizon_profile_birthday_today":"Днес има рожден ден! 🎂","orizon_profile_birthday_day":"Ден","orizon_profile_birthday_month":"Месец","orizon_profile_birthday_year":"Година (по желание)","orizon_profile_languages":"Езици","orizon_profile_labels":"Етикети","orizon_profile_labels_hint":"До 3, разделени със запетаи, напр. 📷 Фотографка","orizon_profile_links_hint":"По един на ред: сайт, Instagram, YouTube…","orizon_profile_song":"Моята песен","orizon_profile_song_title":"Заглавие","orizon_profile_song_artist":"Изпълнител","orizon_profile_media_note":"Снимките и акцентите се шифроват на телефона ти: ключа имат само тези, които могат да ги виждат.","orizon_profile_image_too_big":"Снимката е твърде голяма: избери такава под 10 MB.","orizon_profile_cover_change":"Смени корицата","orizon_profile_birthday_wrong":"Такава дата не съществува","orizon_profile_birthdays_today":"Рождени дни днес","orizon_profile_birthday_wish":"Поздрави","orizon_profile_birthday_of_one":"Днес е рожденият ден на %1$s 🎂","orizon_profile_birthday_of_two":"Днес е рожденият ден на %1$s и %2$s 🎂","orizon_profile_add":"Добави","orizon_profile_done":"Готово","orizon_profile_group_you":"За теб","orizon_profile_edit_tap_hint":"Докосни снимката или корицата, за да ги смениш","orizon_profile_avatar_change":"Смени снимката","orizon_profile_cover_choose":"Избери снимка","orizon_profile_added_from_profile":"Добавя се от профила ти, в раздел „Съдържание“. Тук избираш кой го вижда.","orizon_profile_cover_use":"Използвай","orizon_profile_cover_move":"Премести и увеличи с два пръста","orizon_profile_cover_circle":"В кръга ще е снимката ти в профила: остави това място свободно.","orizon_profile_known_by_both_others":{"one":"И двамата познавате %1$s и още един човек","other":"И двамата познавате %1$s и още %2$d души"},"orizon_profile_birthday_of_others":{"one":"Днес е рожденият ден на %1$s и още един човек 🎂","other":"Днес е рожденият ден на %1$s и още %2$d души 🎂"},"orizon_profile_highlights_count":{"one":"%d акцент","other":"%d акцента"},"orizon_profile_gallery_count":{"one":"%d снимка","other":"%d снимки"},"screen_orizon_name_emoji_title":"Емоджи до името","screen_orizon_name_emoji_preview_hint":"Така те виждат другите","screen_orizon_name_emoji_tab_animated":"Анимирани","screen_orizon_name_emoji_tab_flags":"Знамена","screen_orizon_name_emoji_tab_search":"Търсене","screen_orizon_name_emoji_search_placeholder":"Търси държава или емоджи","screen_orizon_name_emoji_search_empty":"Няма резултати","screen_orizon_name_emoji_none":"Без емоджи","screen_orizon_name_emoji_use":"Използвай","screen_orizon_name_emoji_error":"Неуспешно запазване. Опитай отново.","screen_orizon_name_emoji_credit":"Анимирани емоджи: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Добави емоджи до името","ozp_previous":"Предишно","ozp_uploading":"Качване…","ozp_cover_move":"Плъзнете, за да преместите, с колелцето увеличавате","ozp_folgori":"Folgori","ozp_back":"Назад","ozp_settings":"Настройки","ozp_close":"Затваряне","ozp_cancel":"Отказ","ozp_remove":"Премахване","ozp_next":"Напред","ozp_copied":"Връзката е копирана в клипборда"},"cs":{"orizon_profile_edit":"Upravit profil","orizon_profile_message":"Napsat","orizon_profile_now":"Teď","orizon_profile_now_hint":"zmizí po 12 hodinách","orizon_profile_now_empty":"Za posledních 12 hodin nic nového","orizon_profile_now_add":"Přidej příběh nebo poznámku","orizon_profile_stories":"Příběhy","orizon_profile_about":"Kdo to je","orizon_profile_interests":"Zájmy","orizon_profile_tastes":"Vkus","orizon_profile_music":"Hudba","orizon_profile_movies":"Filmy a seriály","orizon_profile_books":"Knihy","orizon_profile_lives_in":"Žije v: %1$s","orizon_profile_relationship_single":"Nezadaný/á","orizon_profile_relationship_m":"Ve vztahu","orizon_profile_relationship_f":"Ve vztahu","orizon_profile_married_m":"Ženatý","orizon_profile_married_f":"Vdaná","orizon_profile_visibility_everyone":"Všichni","orizon_profile_visibility_contacts":"Kontakty","orizon_profile_visibility_only_me":"Jen já","orizon_profile_empty_mine":"Řekni něco o sobě: kde bydlíš, co děláš, co tě baví.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"Jeden řádek o tobě","orizon_profile_link":"Odkaz","orizon_profile_relationship":"Vztah","orizon_profile_relationship_none":"Neuvádět","orizon_profile_city":"Město","orizon_profile_school":"Škola","orizon_profile_school_detail_hint":"Kde a kdy, např. Řím · 2011–2016","orizon_profile_work":"Práce","orizon_profile_work_detail_hint":"Od kdy, co jsi dělal předtím","orizon_profile_interests_hint":"Oddělené čárkami, např. Fotografie, Moře","orizon_profile_who_sees":"Kdo to vidí","orizon_profile_visibility_note":"Kontakty jsou lidé, se kterými máš chat: vidí tyto části šifrované end-to-end. Kdo nevidí tvé příběhy, nevidí ani je.","orizon_profile_save_error":"Profil se nepodařilo uložit. Zkus to znovu.","orizon_profile_view":"Zobrazit profil","orizon_profile_tab":"Profil","orizon_profile_groups_in_common":{"one":"%1$d společná skupina","few":"%1$d společné skupiny","many":"%1$d společné skupiny","other":"%1$d společných skupin"},"orizon_profile_cover":"Titulní fotka","orizon_profile_cover_add":"Přidat titulní fotku","orizon_profile_cover_remove":"Odebrat titulní fotku","orizon_profile_known_by_both_two":"Oba znáte %1$s a %2$s","orizon_profile_known_by_both":"Oba znáte %1$s","orizon_profile_highlights":"Doporučené","orizon_profile_highlight_new":"Nové","orizon_profile_highlight_new_title":"Nový doporučený příběh","orizon_profile_highlight_no_stories":"Doporučit lze jen příběhy z posledních 12 hodin. Nejdřív zveřejni příběh.","orizon_profile_highlight_pick":"Vyber příběhy, které chceš ponechat, popořadě","orizon_profile_highlight_title_hint":"Název, např. Moře","orizon_profile_highlight_remove":"Odebrat „%1$s“ z doporučených?","orizon_profile_gallery":"Galerie","orizon_profile_gallery_add":"Přidat fotku","orizon_profile_gallery_remove":"Odebrat tuto fotku z galerie?","orizon_profile_add_story":"Příběh","orizon_profile_qr_title":"Profil uživatele %1$s","orizon_profile_qr_hint":"Ať ho naskenuje fotoaparátem telefonu","orizon_profile_share_link":"Sdílet odkaz","orizon_profile_tab_contents":"Obsah","orizon_profile_contents_empty_hint":"Příběhy a příspěvky zmizí po 12 hodinách","orizon_profile_pinned_folgore":"Připnutý příspěvek","orizon_profile_pin":"Připnout","orizon_profile_pinned":"Připnuto","orizon_profile_unpin":"Odepnout","orizon_profile_interests_empty":"Zatím žádné zájmy","orizon_profile_about_empty":"Zatím tu nic není","orizon_profile_add_from_edit":"Přidej je v „Upravit profil“","orizon_profile_birthday":"Narozeniny","orizon_profile_birthday_on":"Narozeniny: %1$s","orizon_profile_birthday_today":"Dnes má narozeniny! 🎂","orizon_profile_birthday_day":"Den","orizon_profile_birthday_month":"Měsíc","orizon_profile_birthday_year":"Rok (nepovinné)","orizon_profile_languages":"Jazyky","orizon_profile_labels":"Štítky","orizon_profile_labels_hint":"Až 3, oddělené čárkami, např. 📷 Fotografka","orizon_profile_links_hint":"Jeden na řádek: web, Instagram, YouTube…","orizon_profile_song":"Moje písnička","orizon_profile_song_title":"Název","orizon_profile_song_artist":"Interpret","orizon_profile_media_note":"Fotky a doporučené příběhy se šifrují ve tvém telefonu: klíč mají jen ti, kdo je smějí vidět.","orizon_profile_image_too_big":"Fotka je moc velká: vyber menší než 10 MB.","orizon_profile_cover_change":"Změnit titulní fotku","orizon_profile_birthday_wrong":"Takové datum neexistuje","orizon_profile_birthdays_today":"Dnešní narozeniny","orizon_profile_birthday_wish":"Popřát","orizon_profile_birthday_of_one":"Dnes má narozeniny %1$s 🎂","orizon_profile_birthday_of_two":"Dnes mají narozeniny %1$s a %2$s 🎂","orizon_profile_add":"Přidat","orizon_profile_done":"Hotovo","orizon_profile_group_you":"O tobě","orizon_profile_edit_tap_hint":"Klepni na fotku nebo titulní fotku a změň je","orizon_profile_avatar_change":"Změnit fotku","orizon_profile_cover_choose":"Vybrat fotku","orizon_profile_added_from_profile":"Přidává se z tvého profilu, na kartě Obsah. Tady vybereš, kdo to uvidí.","orizon_profile_cover_use":"Použít","orizon_profile_cover_move":"Posuň a přibliž dvěma prsty","orizon_profile_cover_circle":"V kruhu bude tvoje profilová fotka: nech to místo volné.","orizon_profile_known_by_both_others":{"one":"Oba znáte %1$s a ještě jednoho člověka","few":"Oba znáte %1$s a ještě %2$d lidi","many":"Oba znáte %1$s a ještě %2$d lidí","other":"Oba znáte %1$s a ještě %2$d lidí"},"orizon_profile_birthday_of_others":{"one":"Dnes mají narozeniny %1$s a ještě jeden člověk 🎂","few":"Dnes mají narozeniny %1$s a ještě %2$d lidé 🎂","many":"Dnes mají narozeniny %1$s a ještě %2$d lidí 🎂","other":"Dnes mají narozeniny %1$s a ještě %2$d lidí 🎂"},"orizon_profile_highlights_count":{"one":"%d doporučený příběh","few":"%d doporučené příběhy","many":"%d doporučených příběhů","other":"%d doporučených příběhů"},"orizon_profile_gallery_count":{"one":"%d fotka","few":"%d fotky","many":"%d fotek","other":"%d fotek"},"screen_orizon_name_emoji_title":"Emoji vedle jména","screen_orizon_name_emoji_preview_hint":"Takhle vás uvidí ostatní","screen_orizon_name_emoji_tab_animated":"Animované","screen_orizon_name_emoji_tab_flags":"Vlajky","screen_orizon_name_emoji_tab_search":"Hledat","screen_orizon_name_emoji_search_placeholder":"Hledejte zemi nebo emoji","screen_orizon_name_emoji_search_empty":"Žádné výsledky","screen_orizon_name_emoji_none":"Bez emoji","screen_orizon_name_emoji_use":"Použít","screen_orizon_name_emoji_error":"Uložení se nepodařilo. Zkuste to znovu.","screen_orizon_name_emoji_credit":"Animované emoji: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Přidat emoji vedle jména","ozp_previous":"Předchozí","ozp_uploading":"Nahrávání…","ozp_cover_move":"Přetažením posunete, kolečkem přiblížíte","ozp_folgori":"Folgori","ozp_back":"Zpět","ozp_settings":"Nastavení","ozp_close":"Zavřít","ozp_cancel":"Zrušit","ozp_remove":"Odstranit","ozp_next":"Další","ozp_copied":"Odkaz zkopírován do schránky"},"sk":{"orizon_profile_edit":"Upraviť profil","orizon_profile_message":"Napísať","orizon_profile_now":"Teraz","orizon_profile_now_hint":"zmiznú po 12 hodinách","orizon_profile_now_empty":"Za posledných 12 hodín nič nové","orizon_profile_now_add":"Pridaj príbeh alebo poznámku","orizon_profile_stories":"Príbehy","orizon_profile_about":"Kto to je","orizon_profile_interests":"Záujmy","orizon_profile_tastes":"Vkus","orizon_profile_music":"Hudba","orizon_profile_movies":"Filmy a seriály","orizon_profile_books":"Knihy","orizon_profile_lives_in":"Žije v: %1$s","orizon_profile_relationship_single":"Nezadaný/á","orizon_profile_relationship_m":"Vo vzťahu","orizon_profile_relationship_f":"Vo vzťahu","orizon_profile_married_m":"Ženatý","orizon_profile_married_f":"Vydatá","orizon_profile_visibility_everyone":"Všetci","orizon_profile_visibility_contacts":"Kontakty","orizon_profile_visibility_only_me":"Len ja","orizon_profile_empty_mine":"Povedz niečo o sebe: kde bývaš, čo robíš, čo ťa baví.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"Jeden riadok o tebe","orizon_profile_link":"Odkaz","orizon_profile_relationship":"Vzťah","orizon_profile_relationship_none":"Neuvádzať","orizon_profile_city":"Mesto","orizon_profile_school":"Škola","orizon_profile_school_detail_hint":"Kde a kedy, napr. Rím · 2011–2016","orizon_profile_work":"Práca","orizon_profile_work_detail_hint":"Odkedy, čo si robil predtým","orizon_profile_interests_hint":"Oddelené čiarkami, napr. Fotografia, More","orizon_profile_who_sees":"Kto to vidí","orizon_profile_visibility_note":"Kontakty sú ľudia, s ktorými máš chat: vidia tieto časti šifrované end-to-end. Kto nevidí tvoje príbehy, nevidí ani ich.","orizon_profile_save_error":"Profil sa nepodarilo uložiť. Skús to znova.","orizon_profile_view":"Zobraziť profil","orizon_profile_tab":"Profil","orizon_profile_groups_in_common":{"one":"%1$d spoločná skupina","few":"%1$d spoločné skupiny","many":"%1$d spoločnej skupiny","other":"%1$d spoločných skupín"},"orizon_profile_cover":"Titulná fotka","orizon_profile_cover_add":"Pridať titulnú fotku","orizon_profile_cover_remove":"Odstrániť titulnú fotku","orizon_profile_known_by_both_two":"Obaja poznáte %1$s a %2$s","orizon_profile_known_by_both":"Obaja poznáte %1$s","orizon_profile_highlights":"Zvýraznené","orizon_profile_highlight_new":"Nové","orizon_profile_highlight_new_title":"Nový zvýraznený príbeh","orizon_profile_highlight_no_stories":"Zvýrazniť sa dajú len príbehy z posledných 12 hodín. Najprv zverejni príbeh.","orizon_profile_highlight_pick":"Vyber príbehy, ktoré chceš ponechať, po poradí","orizon_profile_highlight_title_hint":"Názov, napr. More","orizon_profile_highlight_remove":"Odstrániť „%1$s“ zo zvýraznených?","orizon_profile_gallery":"Galéria","orizon_profile_gallery_add":"Pridať fotku","orizon_profile_gallery_remove":"Odstrániť túto fotku z galérie?","orizon_profile_add_story":"Príbeh","orizon_profile_qr_title":"Profil používateľa %1$s","orizon_profile_qr_hint":"Nech ho naskenuje fotoaparátom telefónu","orizon_profile_share_link":"Zdieľať odkaz","orizon_profile_tab_contents":"Obsah","orizon_profile_contents_empty_hint":"Príbehy a príspevky zmiznú po 12 hodinách","orizon_profile_pinned_folgore":"Pripnutý príspevok","orizon_profile_pin":"Pripnúť","orizon_profile_pinned":"Pripnuté","orizon_profile_unpin":"Odopnúť","orizon_profile_interests_empty":"Zatiaľ žiadne záujmy","orizon_profile_about_empty":"Zatiaľ tu nič nie je","orizon_profile_add_from_edit":"Pridaj ich v „Upraviť profil“","orizon_profile_birthday":"Narodeniny","orizon_profile_birthday_on":"Narodeniny: %1$s","orizon_profile_birthday_today":"Dnes má narodeniny! 🎂","orizon_profile_birthday_day":"Deň","orizon_profile_birthday_month":"Mesiac","orizon_profile_birthday_year":"Rok (nepovinné)","orizon_profile_languages":"Jazyky","orizon_profile_labels":"Štítky","orizon_profile_labels_hint":"Najviac 3, oddelené čiarkami, napr. 📷 Fotografka","orizon_profile_links_hint":"Jeden na riadok: web, Instagram, YouTube…","orizon_profile_song":"Moja pesnička","orizon_profile_song_title":"Názov","orizon_profile_song_artist":"Interpret","orizon_profile_media_note":"Fotky a zvýraznené príbehy sa šifrujú v tvojom telefóne: kľúč majú len tí, ktorí ich smú vidieť.","orizon_profile_image_too_big":"Fotka je príliš veľká: vyber menšiu ako 10 MB.","orizon_profile_cover_change":"Zmeniť titulnú fotku","orizon_profile_birthday_wrong":"Taký dátum neexistuje","orizon_profile_birthdays_today":"Dnešné narodeniny","orizon_profile_birthday_wish":"Zablahoželať","orizon_profile_birthday_of_one":"Dnes má narodeniny %1$s 🎂","orizon_profile_birthday_of_two":"Dnes majú narodeniny %1$s a %2$s 🎂","orizon_profile_add":"Pridať","orizon_profile_done":"Hotovo","orizon_profile_group_you":"O tebe","orizon_profile_edit_tap_hint":"Ťukni na fotku alebo titulnú fotku a zmeň ich","orizon_profile_avatar_change":"Zmeniť fotku","orizon_profile_cover_choose":"Vybrať fotku","orizon_profile_added_from_profile":"Pridáva sa z tvojho profilu, na karte Obsah. Tu vyberieš, kto to uvidí.","orizon_profile_cover_use":"Použiť","orizon_profile_cover_move":"Posuň a priblíž dvoma prstami","orizon_profile_cover_circle":"V kruhu bude tvoja profilová fotka: nechaj to miesto voľné.","orizon_profile_known_by_both_others":{"one":"Obaja poznáte %1$s a ešte jedného človeka","few":"Obaja poznáte %1$s a ešte %2$d ľudí","many":"Obaja poznáte %1$s a ešte %2$d ľudí","other":"Obaja poznáte %1$s a ešte %2$d ľudí"},"orizon_profile_birthday_of_others":{"one":"Dnes majú narodeniny %1$s a ešte jeden človek 🎂","few":"Dnes majú narodeniny %1$s a ešte %2$d ľudia 🎂","many":"Dnes majú narodeniny %1$s a ešte %2$d ľudí 🎂","other":"Dnes majú narodeniny %1$s a ešte %2$d ľudí 🎂"},"orizon_profile_highlights_count":{"one":"%d zvýraznený príbeh","few":"%d zvýraznené príbehy","many":"%d zvýraznených príbehov","other":"%d zvýraznených príbehov"},"orizon_profile_gallery_count":{"one":"%d fotka","few":"%d fotky","many":"%d fotiek","other":"%d fotiek"},"screen_orizon_name_emoji_title":"Emoji vedľa mena","screen_orizon_name_emoji_preview_hint":"Takto vás uvidia ostatní","screen_orizon_name_emoji_tab_animated":"Animované","screen_orizon_name_emoji_tab_flags":"Vlajky","screen_orizon_name_emoji_tab_search":"Hľadať","screen_orizon_name_emoji_search_placeholder":"Hľadajte krajinu alebo emoji","screen_orizon_name_emoji_search_empty":"Žiadne výsledky","screen_orizon_name_emoji_none":"Bez emoji","screen_orizon_name_emoji_use":"Použiť","screen_orizon_name_emoji_error":"Uloženie sa nepodarilo. Skúste to znova.","screen_orizon_name_emoji_credit":"Animované emoji: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Pridať emoji vedľa mena","ozp_previous":"Predchádzajúce","ozp_uploading":"Nahrávanie…","ozp_cover_move":"Potiahnutím posuniete, kolieskom priblížite","ozp_folgori":"Folgori","ozp_back":"Späť","ozp_settings":"Nastavenia","ozp_close":"Zavrieť","ozp_cancel":"Zrušiť","ozp_remove":"Odstrániť","ozp_next":"Ďalej","ozp_copied":"Odkaz bol skopírovaný do schránky"},"da":{"orizon_profile_edit":"Rediger profil","orizon_profile_message":"Skriv","orizon_profile_now":"Nu","orizon_profile_now_hint":"forsvinder efter 12 timer","orizon_profile_now_empty":"Intet nyt de sidste 12 timer","orizon_profile_now_add":"Tilføj en historie eller en note","orizon_profile_stories":"Historier","orizon_profile_about":"Om","orizon_profile_interests":"Interesser","orizon_profile_tastes":"Smag","orizon_profile_music":"Musik","orizon_profile_movies":"Film og serier","orizon_profile_books":"Bøger","orizon_profile_lives_in":"Bor i %1$s","orizon_profile_relationship_single":"Single","orizon_profile_relationship_m":"I et forhold","orizon_profile_relationship_f":"I et forhold","orizon_profile_married_m":"Gift","orizon_profile_married_f":"Gift","orizon_profile_visibility_everyone":"Alle","orizon_profile_visibility_contacts":"Kontakter","orizon_profile_visibility_only_me":"Kun mig","orizon_profile_empty_mine":"Fortæl lidt om dig selv: hvor du bor, hvad du laver, hvad du kan lide.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"En linje om dig","orizon_profile_link":"Link","orizon_profile_relationship":"Civilstatus","orizon_profile_relationship_none":"Sig det ikke","orizon_profile_city":"By","orizon_profile_school":"Skole","orizon_profile_school_detail_hint":"Hvor og hvornår, fx Rom · 2011–2016","orizon_profile_work":"Arbejde","orizon_profile_work_detail_hint":"Siden hvornår, hvad du lavede før","orizon_profile_interests_hint":"Adskilt med komma, fx Fotografi, Hav","orizon_profile_who_sees":"Hvem ser det","orizon_profile_visibility_note":"Kontakter er de personer, du har en chat med: de ser disse dele end-to-end-krypteret. Dem, der ikke ser dine historier, ser dem ikke.","orizon_profile_save_error":"Profilen kunne ikke gemmes. Prøv igen.","orizon_profile_view":"Se profil","orizon_profile_tab":"Profil","orizon_profile_groups_in_common":{"one":"%1$d fælles gruppe","other":"%1$d fælles grupper"},"orizon_profile_cover":"Forsidebillede","orizon_profile_cover_add":"Tilføj forsidebillede","orizon_profile_cover_remove":"Fjern forsidebilledet","orizon_profile_known_by_both_two":"I kender begge %1$s og %2$s","orizon_profile_known_by_both":"I kender begge %1$s","orizon_profile_highlights":"Højdepunkter","orizon_profile_highlight_new":"Ny","orizon_profile_highlight_new_title":"Nyt højdepunkt","orizon_profile_highlight_no_stories":"Kun historier fra de sidste 12 timer kan gemmes som højdepunkter. Del en historie først.","orizon_profile_highlight_pick":"Vælg de historier, der skal gemmes, i rækkefølge","orizon_profile_highlight_title_hint":"Titel, f.eks. Havet","orizon_profile_highlight_remove":"Fjern »%1$s« fra højdepunkterne?","orizon_profile_gallery":"Galleri","orizon_profile_gallery_add":"Tilføj et billede","orizon_profile_gallery_remove":"Fjern dette billede fra galleriet?","orizon_profile_add_story":"Historie","orizon_profile_qr_title":"%1$ss profil","orizon_profile_qr_hint":"Lad dem scanne den med telefonens kamera","orizon_profile_share_link":"Del linket","orizon_profile_tab_contents":"Indhold","orizon_profile_contents_empty_hint":"Historier og opslag forsvinder efter 12 timer","orizon_profile_pinned_folgore":"Fastgjort opslag","orizon_profile_pin":"Fastgør","orizon_profile_pinned":"Fastgjort","orizon_profile_unpin":"Frigør","orizon_profile_interests_empty":"Ingen interesser endnu","orizon_profile_about_empty":"Her er ikke noget endnu","orizon_profile_add_from_edit":"Tilføj dem under »Rediger profil«","orizon_profile_birthday":"Fødselsdag","orizon_profile_birthday_on":"Har fødselsdag den %1$s","orizon_profile_birthday_today":"Har fødselsdag i dag! 🎂","orizon_profile_birthday_day":"Dag","orizon_profile_birthday_month":"Måned","orizon_profile_birthday_year":"År (valgfrit)","orizon_profile_languages":"Sprog","orizon_profile_labels":"Mærker","orizon_profile_labels_hint":"Op til 3, adskilt med komma, f.eks. 📷 Fotograf","orizon_profile_links_hint":"Én pr. linje: hjemmeside, Instagram, YouTube…","orizon_profile_song":"Min sang","orizon_profile_song_title":"Titel","orizon_profile_song_artist":"Kunstner","orizon_profile_media_note":"Billeder og højdepunkter krypteres på din telefon: kun dem, der må se dem, har nøglen.","orizon_profile_image_too_big":"Billedet er for stort: vælg et under 10 MB.","orizon_profile_cover_change":"Skift forsidebillede","orizon_profile_birthday_wrong":"Den dato findes ikke","orizon_profile_birthdays_today":"Dagens fødselsdage","orizon_profile_birthday_wish":"Sig tillykke","orizon_profile_birthday_of_one":"I dag har %1$s fødselsdag 🎂","orizon_profile_birthday_of_two":"I dag har %1$s og %2$s fødselsdag 🎂","orizon_profile_add":"Tilføj","orizon_profile_done":"Færdig","orizon_profile_group_you":"Om dig","orizon_profile_edit_tap_hint":"Tryk på billedet eller forsiden for at ændre dem","orizon_profile_avatar_change":"Skift billede","orizon_profile_cover_choose":"Vælg et billede","orizon_profile_added_from_profile":"Det tilføjes fra din profil under fanen Indhold. Her vælger du, hvem der ser det.","orizon_profile_cover_use":"Brug","orizon_profile_cover_move":"Flyt og zoom med to fingre","orizon_profile_cover_circle":"I cirklen kommer dit profilbillede: hold det sted frit.","orizon_profile_known_by_both_others":{"one":"I kender begge %1$s og én mere","other":"I kender begge %1$s og %2$d andre"},"orizon_profile_birthday_of_others":{"one":"I dag har %1$s og én mere fødselsdag 🎂","other":"I dag har %1$s og %2$d andre fødselsdag 🎂"},"orizon_profile_highlights_count":{"one":"%d højdepunkt","other":"%d højdepunkter"},"orizon_profile_gallery_count":{"one":"%d billede","other":"%d billeder"},"screen_orizon_name_emoji_title":"Emoji ved dit navn","screen_orizon_name_emoji_preview_hint":"Sådan ser andre dig","screen_orizon_name_emoji_tab_animated":"Animerede","screen_orizon_name_emoji_tab_flags":"Flag","screen_orizon_name_emoji_tab_search":"Søg","screen_orizon_name_emoji_search_placeholder":"Søg efter et land eller en emoji","screen_orizon_name_emoji_search_empty":"Ingen resultater","screen_orizon_name_emoji_none":"Ingen","screen_orizon_name_emoji_use":"Brug","screen_orizon_name_emoji_error":"Det kunne ikke gemmes. Prøv igen.","screen_orizon_name_emoji_credit":"Animerede emojis: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Tilføj en emoji ved dit navn","ozp_previous":"Forrige","ozp_uploading":"Uploader…","ozp_cover_move":"Træk for at flytte, brug musehjulet til at zoome","ozp_folgori":"Folgori","ozp_back":"Tilbage","ozp_settings":"Indstillinger","ozp_close":"Luk","ozp_cancel":"Anullér","ozp_remove":"Fjern","ozp_next":"Næste","ozp_copied":"Linket er kopieret til udklipsholderen"},"sv":{"orizon_profile_edit":"Redigera profil","orizon_profile_message":"Skriv","orizon_profile_now":"Nu","orizon_profile_now_hint":"försvinner efter 12 timmar","orizon_profile_now_empty":"Inget nytt de senaste 12 timmarna","orizon_profile_now_add":"Lägg till en berättelse eller en anteckning","orizon_profile_stories":"Berättelser","orizon_profile_about":"Om","orizon_profile_interests":"Intressen","orizon_profile_tastes":"Smak","orizon_profile_music":"Musik","orizon_profile_movies":"Filmer och serier","orizon_profile_books":"Böcker","orizon_profile_lives_in":"Bor i %1$s","orizon_profile_relationship_single":"Singel","orizon_profile_relationship_m":"I ett förhållande","orizon_profile_relationship_f":"I ett förhållande","orizon_profile_married_m":"Gift","orizon_profile_married_f":"Gift","orizon_profile_visibility_everyone":"Alla","orizon_profile_visibility_contacts":"Kontakter","orizon_profile_visibility_only_me":"Bara jag","orizon_profile_empty_mine":"Berätta något om dig själv: var du bor, vad du gör, vad du gillar.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"En rad om dig","orizon_profile_link":"Länk","orizon_profile_relationship":"Civilstånd","orizon_profile_relationship_none":"Säg inte","orizon_profile_city":"Stad","orizon_profile_school":"Skola","orizon_profile_school_detail_hint":"Var och när, t.ex. Rom · 2011–2016","orizon_profile_work":"Arbete","orizon_profile_work_detail_hint":"Sedan när, vad du gjorde innan","orizon_profile_interests_hint":"Avgränsade med kommatecken, t.ex. Foto, Hav","orizon_profile_who_sees":"Vem ser det","orizon_profile_visibility_note":"Kontakter är de personer du har en chatt med: de ser dessa delar end-to-end-krypterade. Den som inte ser dina berättelser ser dem inte.","orizon_profile_save_error":"Profilen kunde inte sparas. Försök igen.","orizon_profile_view":"Visa profil","orizon_profile_tab":"Profil","orizon_profile_groups_in_common":{"one":"%1$d gemensam grupp","other":"%1$d gemensamma grupper"},"orizon_profile_cover":"Omslagsbild","orizon_profile_cover_add":"Lägg till omslagsbild","orizon_profile_cover_remove":"Ta bort omslagsbilden","orizon_profile_known_by_both_two":"Ni känner båda %1$s och %2$s","orizon_profile_known_by_both":"Ni känner båda %1$s","orizon_profile_highlights":"Höjdpunkter","orizon_profile_highlight_new":"Ny","orizon_profile_highlight_new_title":"Ny höjdpunkt","orizon_profile_highlight_no_stories":"Bara berättelser från de senaste 12 timmarna kan sparas som höjdpunkter. Publicera en berättelse först.","orizon_profile_highlight_pick":"Välj berättelserna som ska sparas, i ordning","orizon_profile_highlight_title_hint":"Titel, t.ex. Havet","orizon_profile_highlight_remove":"Ta bort ”%1$s” från höjdpunkterna?","orizon_profile_gallery":"Galleri","orizon_profile_gallery_add":"Lägg till ett foto","orizon_profile_gallery_remove":"Ta bort det här fotot från galleriet?","orizon_profile_add_story":"Berättelse","orizon_profile_qr_title":"%1$ss profil","orizon_profile_qr_hint":"Låt dem skanna den med mobilens kamera","orizon_profile_share_link":"Dela länken","orizon_profile_tab_contents":"Innehåll","orizon_profile_contents_empty_hint":"Berättelser och inlägg försvinner efter 12 timmar","orizon_profile_pinned_folgore":"Fäst inlägg","orizon_profile_pin":"Fäst","orizon_profile_pinned":"Fäst","orizon_profile_unpin":"Lossa","orizon_profile_interests_empty":"Inga intressen än","orizon_profile_about_empty":"Här finns inget än","orizon_profile_add_from_edit":"Lägg till dem under ”Redigera profil”","orizon_profile_birthday":"Födelsedag","orizon_profile_birthday_on":"Fyller år den %1$s","orizon_profile_birthday_today":"Fyller år i dag! 🎂","orizon_profile_birthday_day":"Dag","orizon_profile_birthday_month":"Månad","orizon_profile_birthday_year":"År (valfritt)","orizon_profile_languages":"Språk","orizon_profile_labels":"Etiketter","orizon_profile_labels_hint":"Upp till 3, åtskilda med kommatecken, t.ex. 📷 Fotograf","orizon_profile_links_hint":"En per rad: webbplats, Instagram, YouTube…","orizon_profile_song":"Min låt","orizon_profile_song_title":"Titel","orizon_profile_song_artist":"Artist","orizon_profile_media_note":"Foton och höjdpunkter krypteras i din mobil: bara de som får se dem har nyckeln.","orizon_profile_image_too_big":"Fotot är för stort: välj ett som är mindre än 10 MB.","orizon_profile_cover_change":"Byt omslagsbild","orizon_profile_birthday_wrong":"Det datumet finns inte","orizon_profile_birthdays_today":"Dagens födelsedagar","orizon_profile_birthday_wish":"Gratulera","orizon_profile_birthday_of_one":"I dag fyller %1$s år 🎂","orizon_profile_birthday_of_two":"I dag fyller %1$s och %2$s år 🎂","orizon_profile_add":"Lägg till","orizon_profile_done":"Klar","orizon_profile_group_you":"Om dig","orizon_profile_edit_tap_hint":"Tryck på bilden eller omslaget för att ändra dem","orizon_profile_avatar_change":"Byt bild","orizon_profile_cover_choose":"Välj en bild","orizon_profile_added_from_profile":"Det läggs till från din profil, under fliken Innehåll. Här väljer du vem som ser det.","orizon_profile_cover_use":"Använd","orizon_profile_cover_move":"Flytta och zooma med två fingrar","orizon_profile_cover_circle":"I cirkeln hamnar din profilbild: håll den platsen fri.","orizon_profile_known_by_both_others":{"one":"Ni känner båda %1$s och en till","other":"Ni känner båda %1$s och %2$d till"},"orizon_profile_birthday_of_others":{"one":"I dag fyller %1$s och en till år 🎂","other":"I dag fyller %1$s och %2$d till år 🎂"},"orizon_profile_highlights_count":{"one":"%d höjdpunkt","other":"%d höjdpunkter"},"orizon_profile_gallery_count":{"one":"%d bild","other":"%d bilder"},"screen_orizon_name_emoji_title":"Emoji bredvid ditt namn","screen_orizon_name_emoji_preview_hint":"Så här ser andra dig","screen_orizon_name_emoji_tab_animated":"Animerade","screen_orizon_name_emoji_tab_flags":"Flaggor","screen_orizon_name_emoji_tab_search":"Sök","screen_orizon_name_emoji_search_placeholder":"Sök efter ett land eller en emoji","screen_orizon_name_emoji_search_empty":"Inga resultat","screen_orizon_name_emoji_none":"Ingen","screen_orizon_name_emoji_use":"Använd","screen_orizon_name_emoji_error":"Det gick inte att spara. Försök igen.","screen_orizon_name_emoji_credit":"Animerade emojier: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Lägg till en emoji bredvid ditt namn","ozp_previous":"Föregående","ozp_uploading":"Laddar upp…","ozp_cover_move":"Dra för att flytta, använd mushjulet för att zooma","ozp_folgori":"Folgori","ozp_back":"Tillbaka","ozp_settings":"Inställningar","ozp_close":"Stäng","ozp_cancel":"Avbryt","ozp_remove":"Ta bort","ozp_next":"Nästa","ozp_copied":"Länk kopierad till klippbordet"},"fi":{"orizon_profile_edit":"Muokkaa profiilia","orizon_profile_message":"Kirjoita","orizon_profile_now":"Nyt","orizon_profile_now_hint":"katoavat 12 tunnin kuluttua","orizon_profile_now_empty":"Ei mitään uutta viimeisen 12 tunnin aikana","orizon_profile_now_add":"Lisää tarina tai muistiinpano","orizon_profile_stories":"Tarinat","orizon_profile_about":"Kuka","orizon_profile_interests":"Kiinnostuksen kohteet","orizon_profile_tastes":"Maku","orizon_profile_music":"Musiikki","orizon_profile_movies":"Elokuvat ja sarjat","orizon_profile_books":"Kirjat","orizon_profile_lives_in":"Asuu: %1$s","orizon_profile_relationship_single":"Sinkku","orizon_profile_relationship_m":"Parisuhteessa","orizon_profile_relationship_f":"Parisuhteessa","orizon_profile_married_m":"Naimisissa","orizon_profile_married_f":"Naimisissa","orizon_profile_visibility_everyone":"Kaikki","orizon_profile_visibility_contacts":"Yhteystiedot","orizon_profile_visibility_only_me":"Vain minä","orizon_profile_empty_mine":"Kerro jotain itsestäsi: missä asut, mitä teet, mistä pidät.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"Rivi sinusta","orizon_profile_link":"Linkki","orizon_profile_relationship":"Siviilisääty","orizon_profile_relationship_none":"En kerro","orizon_profile_city":"Kaupunki","orizon_profile_school":"Koulu","orizon_profile_school_detail_hint":"Missä ja milloin, esim. Rooma · 2011–2016","orizon_profile_work":"Työ","orizon_profile_work_detail_hint":"Mistä lähtien, mitä teit ennen","orizon_profile_interests_hint":"Pilkuilla erotettuina, esim. Valokuvaus, Meri","orizon_profile_who_sees":"Kuka näkee","orizon_profile_visibility_note":"Yhteystiedot ovat ihmisiä, joiden kanssa sinulla on keskustelu: he näkevät nämä osat päästä päähän salattuina. Ne, jotka eivät näe tarinoitasi, eivät näe niitä.","orizon_profile_save_error":"Profiilia ei voitu tallentaa. Yritä uudelleen.","orizon_profile_view":"Näytä profiili","orizon_profile_tab":"Profiili","orizon_profile_groups_in_common":{"one":"%1$d yhteinen ryhmä","other":"%1$d yhteistä ryhmää"},"orizon_profile_cover":"Kansikuva","orizon_profile_cover_add":"Lisää kansikuva","orizon_profile_cover_remove":"Poista kansikuva","orizon_profile_known_by_both_two":"Tunnette molemmat henkilöt %1$s ja %2$s","orizon_profile_known_by_both":"Tunnette molemmat henkilön %1$s","orizon_profile_highlights":"Kohokohdat","orizon_profile_highlight_new":"Uusi","orizon_profile_highlight_new_title":"Uusi kohokohta","orizon_profile_highlight_no_stories":"Kohokohdiksi voi tallentaa vain viimeisen 12 tunnin tarinat. Julkaise ensin tarina.","orizon_profile_highlight_pick":"Valitse tallennettavat tarinat järjestyksessä","orizon_profile_highlight_title_hint":"Otsikko, esim. Meri","orizon_profile_highlight_remove":"Poistetaanko ”%1$s” kohokohdista?","orizon_profile_gallery":"Galleria","orizon_profile_gallery_add":"Lisää kuva","orizon_profile_gallery_remove":"Poistetaanko tämä kuva galleriasta?","orizon_profile_add_story":"Tarina","orizon_profile_qr_title":"Profiili: %1$s","orizon_profile_qr_hint":"Pyydä skannaamaan se puhelimen kameralla","orizon_profile_share_link":"Jaa linkki","orizon_profile_tab_contents":"Sisältö","orizon_profile_contents_empty_hint":"Tarinat ja julkaisut katoavat 12 tunnin kuluttua","orizon_profile_pinned_folgore":"Kiinnitetty julkaisu","orizon_profile_pin":"Kiinnitä","orizon_profile_pinned":"Kiinnitetty","orizon_profile_unpin":"Irrota","orizon_profile_interests_empty":"Ei vielä kiinnostuksen kohteita","orizon_profile_about_empty":"Täällä ei ole vielä mitään","orizon_profile_add_from_edit":"Lisää ne kohdasta ”Muokkaa profiilia”","orizon_profile_birthday":"Syntymäpäivä","orizon_profile_birthday_on":"Syntymäpäivä: %1$s","orizon_profile_birthday_today":"Tänään on syntymäpäivä! 🎂","orizon_profile_birthday_day":"Päivä","orizon_profile_birthday_month":"Kuukausi","orizon_profile_birthday_year":"Vuosi (valinnainen)","orizon_profile_languages":"Kielet","orizon_profile_labels":"Tunnisteet","orizon_profile_labels_hint":"Enintään 3 pilkuilla erotettuna, esim. 📷 Valokuvaaja","orizon_profile_links_hint":"Yksi per rivi: verkkosivu, Instagram, YouTube…","orizon_profile_song":"Minun biisini","orizon_profile_song_title":"Nimi","orizon_profile_song_artist":"Esittäjä","orizon_profile_media_note":"Kuvat ja kohokohdat salataan puhelimessasi: avain on vain niillä, jotka saavat nähdä ne.","orizon_profile_image_too_big":"Kuva on liian suuri: valitse alle 10 Mt:n kuva.","orizon_profile_cover_change":"Vaihda kansikuva","orizon_profile_birthday_wrong":"Tällaista päivää ei ole","orizon_profile_birthdays_today":"Tämän päivän syntymäpäivät","orizon_profile_birthday_wish":"Onnittele","orizon_profile_birthday_of_one":"Tänään on henkilön %1$s syntymäpäivä 🎂","orizon_profile_birthday_of_two":"Tänään on henkilöiden %1$s ja %2$s syntymäpäivä 🎂","orizon_profile_add":"Lisää","orizon_profile_done":"Valmis","orizon_profile_group_you":"Sinusta","orizon_profile_edit_tap_hint":"Napauta kuvaa tai kansikuvaa vaihtaaksesi ne","orizon_profile_avatar_change":"Vaihda kuva","orizon_profile_cover_choose":"Valitse kuva","orizon_profile_added_from_profile":"Lisätään profiilistasi Sisältö-välilehdeltä. Tässä valitset, kuka sen näkee.","orizon_profile_cover_use":"Käytä","orizon_profile_cover_move":"Siirrä ja suurenna kahdella sormella","orizon_profile_cover_circle":"Ympyrään tulee profiilikuvasi: jätä se kohta vapaaksi.","orizon_profile_known_by_both_others":{"one":"Tunnette molemmat henkilön %1$s ja yhden muun","other":"Tunnette molemmat henkilön %1$s ja %2$d muuta"},"orizon_profile_birthday_of_others":{"one":"Tänään on henkilön %1$s ja yhden muun syntymäpäivä 🎂","other":"Tänään on henkilön %1$s ja %2$d muun syntymäpäivä 🎂"},"orizon_profile_highlights_count":{"one":"%d kohokohta","other":"%d kohokohtaa"},"orizon_profile_gallery_count":{"one":"%d kuva","other":"%d kuvaa"},"screen_orizon_name_emoji_title":"Emoji nimesi vieressä","screen_orizon_name_emoji_preview_hint":"Näin muut näkevät sinut","screen_orizon_name_emoji_tab_animated":"Animoidut","screen_orizon_name_emoji_tab_flags":"Liput","screen_orizon_name_emoji_tab_search":"Haku","screen_orizon_name_emoji_search_placeholder":"Hae maata tai emojia","screen_orizon_name_emoji_search_empty":"Ei tuloksia","screen_orizon_name_emoji_none":"Ei mitään","screen_orizon_name_emoji_use":"Käytä","screen_orizon_name_emoji_error":"Tallennus ei onnistunut. Yritä uudelleen.","screen_orizon_name_emoji_credit":"Animoidut emojit: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Lisää emoji nimesi viereen","ozp_previous":"Edellinen","ozp_uploading":"Ladataan…","ozp_cover_move":"Siirrä vetämällä, zoomaa hiiren rullalla","ozp_folgori":"Folgori","ozp_back":"Takaisin","ozp_settings":"Asetukset","ozp_close":"Sulje","ozp_cancel":"Peruuta","ozp_remove":"Poista","ozp_next":"Seuraava","ozp_copied":"Linkki kopioitu leikepöydälle"},"et":{"orizon_profile_edit":"Muuda profiili","orizon_profile_message":"Kirjuta","orizon_profile_now":"Praegu","orizon_profile_now_hint":"kaovad 12 tunni pärast","orizon_profile_now_empty":"Viimase 12 tunni jooksul pole midagi uut","orizon_profile_now_add":"Lisa lugu või märge","orizon_profile_stories":"Lood","orizon_profile_about":"Kes on","orizon_profile_interests":"Huvid","orizon_profile_tastes":"Maitse","orizon_profile_music":"Muusika","orizon_profile_movies":"Filmid ja sarjad","orizon_profile_books":"Raamatud","orizon_profile_lives_in":"Elab: %1$s","orizon_profile_relationship_single":"Vallaline","orizon_profile_relationship_m":"Suhtes","orizon_profile_relationship_f":"Suhtes","orizon_profile_married_m":"Abielus","orizon_profile_married_f":"Abielus","orizon_profile_visibility_everyone":"Kõik","orizon_profile_visibility_contacts":"Kontaktid","orizon_profile_visibility_only_me":"Ainult mina","orizon_profile_empty_mine":"Räägi midagi endast: kus elad, mida teed, mis sulle meeldib.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"Üks rida sinust","orizon_profile_link":"Link","orizon_profile_relationship":"Suhtestaatus","orizon_profile_relationship_none":"Ei ütle","orizon_profile_city":"Linn","orizon_profile_school":"Kool","orizon_profile_school_detail_hint":"Kus ja millal, nt Rooma · 2011–2016","orizon_profile_work":"Töö","orizon_profile_work_detail_hint":"Mis ajast, mida enne tegid","orizon_profile_interests_hint":"Komadega eraldatud, nt Fotograafia, Meri","orizon_profile_who_sees":"Kes näeb","orizon_profile_visibility_note":"Kontaktid on inimesed, kellega sul on vestlus: nad näevad neid osi otspunktkrüpteerituna. Kes su lugusid ei näe, ei näe ka neid.","orizon_profile_save_error":"Profiili ei õnnestunud salvestada. Proovi uuesti.","orizon_profile_view":"Vaata profiili","orizon_profile_tab":"Profiil","orizon_profile_groups_in_common":{"one":"%1$d ühine grupp","other":"%1$d ühist gruppi"},"orizon_profile_cover":"Kaanepilt","orizon_profile_cover_add":"Lisa kaanepilt","orizon_profile_cover_remove":"Eemalda kaanepilt","orizon_profile_known_by_both_two":"Te mõlemad tunnete inimesi %1$s ja %2$s","orizon_profile_known_by_both":"Te mõlemad tunnete inimest %1$s","orizon_profile_highlights":"Esiletõstetud","orizon_profile_highlight_new":"Uus","orizon_profile_highlight_new_title":"Uus esiletõstetud lugu","orizon_profile_highlight_no_stories":"Esile saab tõsta ainult viimase 12 tunni lugusid. Avalda kõigepealt lugu.","orizon_profile_highlight_pick":"Vali hoitavad lood järjekorras","orizon_profile_highlight_title_hint":"Pealkiri, nt Meri","orizon_profile_highlight_remove":"Kas eemaldada „%1$s“ esiletõstetutest?","orizon_profile_gallery":"Galerii","orizon_profile_gallery_add":"Lisa foto","orizon_profile_gallery_remove":"Kas eemaldada see foto galeriist?","orizon_profile_add_story":"Lugu","orizon_profile_qr_title":"Kasutaja %1$s profiil","orizon_profile_qr_hint":"Lase tal see telefoni kaameraga skannida","orizon_profile_share_link":"Jaga linki","orizon_profile_tab_contents":"Sisu","orizon_profile_contents_empty_hint":"Lood ja postitused kaovad 12 tunni pärast","orizon_profile_pinned_folgore":"Kinnitatud postitus","orizon_profile_pin":"Kinnita","orizon_profile_pinned":"Kinnitatud","orizon_profile_unpin":"Vabasta","orizon_profile_interests_empty":"Huvisid veel pole","orizon_profile_about_empty":"Siin pole veel midagi","orizon_profile_add_from_edit":"Lisa need jaotises „Muuda profiili“","orizon_profile_birthday":"Sünnipäev","orizon_profile_birthday_on":"Sünnipäev: %1$s","orizon_profile_birthday_today":"Täna on sünnipäev! 🎂","orizon_profile_birthday_day":"Päev","orizon_profile_birthday_month":"Kuu","orizon_profile_birthday_year":"Aasta (valikuline)","orizon_profile_languages":"Keeled","orizon_profile_labels":"Sildid","orizon_profile_labels_hint":"Kuni 3, komadega eraldatud, nt 📷 Fotograaf","orizon_profile_links_hint":"Üks rea kohta: veebileht, Instagram, YouTube…","orizon_profile_song":"Minu lugu","orizon_profile_song_title":"Pealkiri","orizon_profile_song_artist":"Esitaja","orizon_profile_media_note":"Fotod ja esiletõstetud lood krüpteeritakse sinu telefonis: võti on ainult neil, kes tohivad neid näha.","orizon_profile_image_too_big":"Foto on liiga suur: vali alla 10 MB foto.","orizon_profile_cover_change":"Muuda kaanepilti","orizon_profile_birthday_wrong":"Sellist kuupäeva pole","orizon_profile_birthdays_today":"Tänased sünnipäevad","orizon_profile_birthday_wish":"Õnnitle","orizon_profile_birthday_of_one":"Täna on kasutaja %1$s sünnipäev 🎂","orizon_profile_birthday_of_two":"Täna on kasutajate %1$s ja %2$s sünnipäev 🎂","orizon_profile_add":"Lisa","orizon_profile_done":"Valmis","orizon_profile_group_you":"Sinust","orizon_profile_edit_tap_hint":"Puuduta fotot või kaanepilti, et neid muuta","orizon_profile_avatar_change":"Muuda fotot","orizon_profile_cover_choose":"Vali foto","orizon_profile_added_from_profile":"Lisatakse sinu profiilist, vahekaardilt Sisu. Siin valid, kes seda näeb.","orizon_profile_cover_use":"Kasuta","orizon_profile_cover_move":"Liiguta ja suurenda kahe sõrmega","orizon_profile_cover_circle":"Ringis on sinu profiilipilt: jäta see koht vabaks.","orizon_profile_known_by_both_others":{"one":"Te mõlemad tunnete inimest %1$s ja veel ühte","other":"Te mõlemad tunnete inimest %1$s ja veel %2$d inimest"},"orizon_profile_birthday_of_others":{"one":"Täna on kasutaja %1$s ja veel ühe inimese sünnipäev 🎂","other":"Täna on kasutaja %1$s ja veel %2$d inimese sünnipäev 🎂"},"orizon_profile_highlights_count":{"one":"%d esiletõstetud lugu","other":"%d esiletõstetud lugu"},"orizon_profile_gallery_count":{"one":"%d foto","other":"%d fotot"},"screen_orizon_name_emoji_title":"Emoji nime kõrval","screen_orizon_name_emoji_preview_hint":"Nii näevad sind teised","screen_orizon_name_emoji_tab_animated":"Animeeritud","screen_orizon_name_emoji_tab_flags":"Lipud","screen_orizon_name_emoji_tab_search":"Otsi","screen_orizon_name_emoji_search_placeholder":"Otsi riiki või emojit","screen_orizon_name_emoji_search_empty":"Tulemusi pole","screen_orizon_name_emoji_none":"Puudub","screen_orizon_name_emoji_use":"Kasuta","screen_orizon_name_emoji_error":"Salvestamine ebaõnnestus. Proovi uuesti.","screen_orizon_name_emoji_credit":"Animeeritud emojid: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Lisa nime kõrvale emoji","ozp_previous":"Eelmine","ozp_uploading":"Üleslaadimine…","ozp_cover_move":"Lohista liigutamiseks, suumi hiire rattaga","ozp_folgori":"Folgori","ozp_back":"Tagasi","ozp_settings":"Seadistused","ozp_close":"Sulge","ozp_cancel":"Loobu","ozp_remove":"Eemalda","ozp_next":"Edasi","ozp_copied":"Link on kopeeritud lõikelauale"},"el":{"orizon_profile_edit":"Επεξεργασία προφίλ","orizon_profile_message":"Γράψε","orizon_profile_now":"Τώρα","orizon_profile_now_hint":"εξαφανίζονται μετά από 12 ώρες","orizon_profile_now_empty":"Τίποτα νέο τις τελευταίες 12 ώρες","orizon_profile_now_add":"Πρόσθεσε μια ιστορία ή μια σημείωση","orizon_profile_stories":"Ιστορίες","orizon_profile_about":"Ποιος είναι","orizon_profile_interests":"Ενδιαφέροντα","orizon_profile_tastes":"Προτιμήσεις","orizon_profile_music":"Μουσική","orizon_profile_movies":"Ταινίες και σειρές","orizon_profile_books":"Βιβλία","orizon_profile_lives_in":"Μένει: %1$s","orizon_profile_relationship_single":"Ελεύθερος/η","orizon_profile_relationship_m":"Σε σχέση","orizon_profile_relationship_f":"Σε σχέση","orizon_profile_married_m":"Παντρεμένος","orizon_profile_married_f":"Παντρεμένη","orizon_profile_visibility_everyone":"Όλοι","orizon_profile_visibility_contacts":"Επαφές","orizon_profile_visibility_only_me":"Μόνο εγώ","orizon_profile_empty_mine":"Πες κάτι για σένα: πού μένεις, τι κάνεις, τι σου αρέσει.","orizon_profile_bio":"Βιογραφικό","orizon_profile_bio_hint":"Μια γραμμή για σένα","orizon_profile_link":"Σύνδεσμος","orizon_profile_relationship":"Οικογενειακή κατάσταση","orizon_profile_relationship_none":"Δεν το λέω","orizon_profile_city":"Πόλη","orizon_profile_school":"Σχολείο","orizon_profile_school_detail_hint":"Πού και πότε, π.χ. Ρώμη · 2011–2016","orizon_profile_work":"Δουλειά","orizon_profile_work_detail_hint":"Από πότε, τι έκανες πριν","orizon_profile_interests_hint":"Χωρισμένα με κόμμα, π.χ. Φωτογραφία, Θάλασσα","orizon_profile_who_sees":"Ποιος το βλέπει","orizon_profile_visibility_note":"Επαφές είναι τα άτομα με τα οποία έχεις συνομιλία: βλέπουν αυτά τα μέρη κρυπτογραφημένα από άκρο σε άκρο. Όποιος δεν βλέπει τις ιστορίες σου δεν τα βλέπει.","orizon_profile_save_error":"Δεν ήταν δυνατή η αποθήκευση του προφίλ. Δοκίμασε ξανά.","orizon_profile_view":"Προβολή προφίλ","orizon_profile_tab":"Προφίλ","orizon_profile_groups_in_common":{"one":"%1$d κοινή ομάδα","other":"%1$d κοινές ομάδες"},"orizon_profile_cover":"Εξώφυλλο","orizon_profile_cover_add":"Προσθήκη εξωφύλλου","orizon_profile_cover_remove":"Αφαίρεση εξωφύλλου","orizon_profile_known_by_both_two":"Γνωρίζετε και οι δύο τον/την %1$s και τον/την %2$s","orizon_profile_known_by_both":"Γνωρίζετε και οι δύο τον/την %1$s","orizon_profile_highlights":"Highlights","orizon_profile_highlight_new":"Νέο","orizon_profile_highlight_new_title":"Νέο highlight","orizon_profile_highlight_no_stories":"Μόνο οι ιστορίες των τελευταίων 12 ωρών μπορούν να μπουν στα highlights. Δημοσίευσε πρώτα μια ιστορία.","orizon_profile_highlight_pick":"Διάλεξε τις ιστορίες που θα κρατήσεις, με τη σειρά","orizon_profile_highlight_title_hint":"Τίτλος, π.χ. Θάλασσα","orizon_profile_highlight_remove":"Να αφαιρεθεί το «%1$s» από τα highlights;","orizon_profile_gallery":"Γκαλερί","orizon_profile_gallery_add":"Προσθήκη φωτογραφίας","orizon_profile_gallery_remove":"Να αφαιρεθεί αυτή η φωτογραφία από τη γκαλερί;","orizon_profile_add_story":"Ιστορία","orizon_profile_qr_title":"Το προφίλ του/της %1$s","orizon_profile_qr_hint":"Ζήτα να το σκανάρει με την κάμερα του κινητού","orizon_profile_share_link":"Κοινοποίηση συνδέσμου","orizon_profile_tab_contents":"Περιεχόμενο","orizon_profile_contents_empty_hint":"Οι ιστορίες και οι αναρτήσεις εξαφανίζονται μετά από 12 ώρες","orizon_profile_pinned_folgore":"Καρφιτσωμένη ανάρτηση","orizon_profile_pin":"Καρφίτσωμα","orizon_profile_pinned":"Καρφιτσωμένη","orizon_profile_unpin":"Ξεκαρφίτσωμα","orizon_profile_interests_empty":"Δεν υπάρχουν ακόμα ενδιαφέροντα","orizon_profile_about_empty":"Δεν υπάρχει τίποτα ακόμα εδώ","orizon_profile_add_from_edit":"Πρόσθεσέ τα από την «Επεξεργασία προφίλ»","orizon_profile_birthday":"Γενέθλια","orizon_profile_birthday_on":"Γενέθλια στις %1$s","orizon_profile_birthday_today":"Σήμερα έχει γενέθλια! 🎂","orizon_profile_birthday_day":"Ημέρα","orizon_profile_birthday_month":"Μήνας","orizon_profile_birthday_year":"Έτος (προαιρετικό)","orizon_profile_languages":"Γλώσσες","orizon_profile_labels":"Ετικέτες","orizon_profile_labels_hint":"Έως 3, χωρισμένες με κόμμα, π.χ. 📷 Φωτογράφος","orizon_profile_links_hint":"Ένας ανά γραμμή: ιστότοπος, Instagram, YouTube…","orizon_profile_song":"Το τραγούδι μου","orizon_profile_song_title":"Τίτλος","orizon_profile_song_artist":"Καλλιτέχνης","orizon_profile_media_note":"Οι φωτογραφίες και τα highlights κρυπτογραφούνται στο κινητό σου: το κλειδί το έχουν μόνο όσοι μπορούν να τα δουν.","orizon_profile_image_too_big":"Η φωτογραφία είναι πολύ μεγάλη: διάλεξε μία κάτω από 10 MB.","orizon_profile_cover_change":"Αλλαγή εξωφύλλου","orizon_profile_birthday_wrong":"Αυτή η ημερομηνία δεν υπάρχει","orizon_profile_birthdays_today":"Σημερινά γενέθλια","orizon_profile_birthday_wish":"Δώσε ευχές","orizon_profile_birthday_of_one":"Σήμερα έχει γενέθλια ο/η %1$s 🎂","orizon_profile_birthday_of_two":"Σήμερα έχουν γενέθλια ο/η %1$s και ο/η %2$s 🎂","orizon_profile_add":"Προσθήκη","orizon_profile_done":"Τέλος","orizon_profile_group_you":"Για σένα","orizon_profile_edit_tap_hint":"Πάτα τη φωτογραφία ή το εξώφυλλο για να τα αλλάξεις","orizon_profile_avatar_change":"Αλλαγή φωτογραφίας","orizon_profile_cover_choose":"Επιλογή φωτογραφίας","orizon_profile_added_from_profile":"Προστίθεται από το προφίλ σου, στην καρτέλα Περιεχόμενο. Εδώ διαλέγεις ποιος το βλέπει.","orizon_profile_cover_use":"Χρήση","orizon_profile_cover_move":"Μετακίνησε και μεγέθυνε με δύο δάχτυλα","orizon_profile_cover_circle":"Στον κύκλο μπαίνει η φωτογραφία προφίλ σου: άφησε αυτό το σημείο ελεύθερο.","orizon_profile_known_by_both_others":{"one":"Γνωρίζετε και οι δύο τον/την %1$s και ακόμα ένα άτομο","other":"Γνωρίζετε και οι δύο τον/την %1$s και ακόμα %2$d άτομα"},"orizon_profile_birthday_of_others":{"one":"Σήμερα έχουν γενέθλια ο/η %1$s και ακόμα ένα άτομο 🎂","other":"Σήμερα έχουν γενέθλια ο/η %1$s και ακόμα %2$d άτομα 🎂"},"orizon_profile_highlights_count":{"one":"%d highlight","other":"%d highlights"},"orizon_profile_gallery_count":{"one":"%d φωτογραφία","other":"%d φωτογραφίες"},"screen_orizon_name_emoji_title":"Emoji δίπλα στο όνομα","screen_orizon_name_emoji_preview_hint":"Έτσι σε βλέπουν οι άλλοι","screen_orizon_name_emoji_tab_animated":"Κινούμενα","screen_orizon_name_emoji_tab_flags":"Σημαίες","screen_orizon_name_emoji_tab_search":"Αναζήτηση","screen_orizon_name_emoji_search_placeholder":"Αναζήτησε χώρα ή emoji","screen_orizon_name_emoji_search_empty":"Δεν βρέθηκαν αποτελέσματα","screen_orizon_name_emoji_none":"Κανένα","screen_orizon_name_emoji_use":"Χρήση","screen_orizon_name_emoji_error":"Η αποθήκευση απέτυχε. Δοκίμασε ξανά.","screen_orizon_name_emoji_credit":"Κινούμενα emoji: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Πρόσθεσε ένα emoji δίπλα στο όνομα","ozp_previous":"Προηγούμενο","ozp_uploading":"Μεταφόρτωση…","ozp_cover_move":"Σύρετε για μετακίνηση, ροδέλα για μεγέθυνση","ozp_folgori":"Folgori","ozp_back":"Πίσω","ozp_settings":"Ρυθμίσεις","ozp_close":"Κλείσιμο","ozp_cancel":"Άκυρο","ozp_remove":"Αφαίρεση","ozp_next":"Επόμενο","ozp_copied":"Ο σύνδεσμος αντιγράφηκε στο πρόχειρο"},"hr":{"orizon_profile_edit":"Uredi profil","orizon_profile_message":"Piši","orizon_profile_now":"Sada","orizon_profile_now_hint":"nestaju nakon 12 sati","orizon_profile_now_empty":"Ništa novo u zadnjih 12 sati","orizon_profile_now_add":"Dodaj priču ili bilješku","orizon_profile_stories":"Priče","orizon_profile_about":"Tko je","orizon_profile_interests":"Interesi","orizon_profile_tastes":"Ukusi","orizon_profile_music":"Glazba","orizon_profile_movies":"Filmovi i serije","orizon_profile_books":"Knjige","orizon_profile_lives_in":"Živi u: %1$s","orizon_profile_relationship_single":"Slobodan/na","orizon_profile_relationship_m":"U vezi","orizon_profile_relationship_f":"U vezi","orizon_profile_married_m":"Oženjen","orizon_profile_married_f":"Udana","orizon_profile_visibility_everyone":"Svi","orizon_profile_visibility_contacts":"Kontakti","orizon_profile_visibility_only_me":"Samo ja","orizon_profile_empty_mine":"Reci nešto o sebi: gdje živiš, što radiš, što voliš.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"Jedan redak o tebi","orizon_profile_link":"Poveznica","orizon_profile_relationship":"Status veze","orizon_profile_relationship_none":"Ne reći","orizon_profile_city":"Grad","orizon_profile_school":"Škola","orizon_profile_school_detail_hint":"Gdje i kada, npr. Rim · 2011–2016","orizon_profile_work":"Posao","orizon_profile_work_detail_hint":"Od kada, što si radio prije","orizon_profile_interests_hint":"Odvojeno zarezima, npr. Fotografija, More","orizon_profile_who_sees":"Tko vidi","orizon_profile_visibility_note":"Kontakti su osobe s kojima imaš razgovor: vide ove dijelove šifrirane s kraja na kraj. Tko ne vidi tvoje priče, ne vidi ni njih.","orizon_profile_save_error":"Profil nije bilo moguće spremiti. Pokušaj ponovno.","orizon_profile_view":"Pogledaj profil","orizon_profile_tab":"Profil","orizon_profile_groups_in_common":{"one":"%1$d zajednička grupa","few":"%1$d zajedničke grupe","other":"%1$d zajedničkih grupa"},"orizon_profile_cover":"Naslovna fotografija","orizon_profile_cover_add":"Dodaj naslovnu fotografiju","orizon_profile_cover_remove":"Ukloni naslovnu fotografiju","orizon_profile_known_by_both_two":"Oboje poznajete %1$s i %2$s","orizon_profile_known_by_both":"Oboje poznajete %1$s","orizon_profile_highlights":"Istaknuto","orizon_profile_highlight_new":"Novo","orizon_profile_highlight_new_title":"Nova istaknuta priča","orizon_profile_highlight_no_stories":"Istaknuti se mogu samo priče iz zadnjih 12 sati. Najprije objavi priču.","orizon_profile_highlight_pick":"Odaberi priče koje želiš zadržati, redom","orizon_profile_highlight_title_hint":"Naslov, npr. More","orizon_profile_highlight_remove":"Ukloniti „%1$s” iz istaknutog?","orizon_profile_gallery":"Galerija","orizon_profile_gallery_add":"Dodaj fotografiju","orizon_profile_gallery_remove":"Ukloniti ovu fotografiju iz galerije?","orizon_profile_add_story":"Priča","orizon_profile_qr_title":"Profil korisnika %1$s","orizon_profile_qr_hint":"Neka ga skenira kamerom mobitela","orizon_profile_share_link":"Podijeli poveznicu","orizon_profile_tab_contents":"Sadržaj","orizon_profile_contents_empty_hint":"Priče i objave nestaju nakon 12 sati","orizon_profile_pinned_folgore":"Prikvačena objava","orizon_profile_pin":"Prikvači","orizon_profile_pinned":"Prikvačeno","orizon_profile_unpin":"Otkvači","orizon_profile_interests_empty":"Još nema interesa","orizon_profile_about_empty":"Ovdje još nema ničega","orizon_profile_add_from_edit":"Dodaj ih u „Uredi profil”","orizon_profile_birthday":"Rođendan","orizon_profile_birthday_on":"Rođendan: %1$s","orizon_profile_birthday_today":"Danas ima rođendan! 🎂","orizon_profile_birthday_day":"Dan","orizon_profile_birthday_month":"Mjesec","orizon_profile_birthday_year":"Godina (neobavezno)","orizon_profile_languages":"Jezici","orizon_profile_labels":"Oznake","orizon_profile_labels_hint":"Do 3, odvojene zarezima, npr. 📷 Fotografkinja","orizon_profile_links_hint":"Jedna po retku: web-stranica, Instagram, YouTube…","orizon_profile_song":"Moja pjesma","orizon_profile_song_title":"Naslov","orizon_profile_song_artist":"Izvođač","orizon_profile_media_note":"Fotografije i istaknute priče šifriraju se na tvom mobitelu: ključ imaju samo oni koji ih smiju vidjeti.","orizon_profile_image_too_big":"Fotografija je prevelika: odaberi neku manju od 10 MB.","orizon_profile_cover_change":"Promijeni naslovnu fotografiju","orizon_profile_birthday_wrong":"Taj datum ne postoji","orizon_profile_birthdays_today":"Današnji rođendani","orizon_profile_birthday_wish":"Čestitaj","orizon_profile_birthday_of_one":"Danas rođendan slavi %1$s 🎂","orizon_profile_birthday_of_two":"Danas rođendan slave %1$s i %2$s 🎂","orizon_profile_add":"Dodaj","orizon_profile_done":"Gotovo","orizon_profile_group_you":"O tebi","orizon_profile_edit_tap_hint":"Dodirni fotografiju ili naslovnu da ih promijeniš","orizon_profile_avatar_change":"Promijeni fotografiju","orizon_profile_cover_choose":"Odaberi fotografiju","orizon_profile_added_from_profile":"Dodaje se iz tvog profila, na kartici Sadržaj. Ovdje biraš tko to vidi.","orizon_profile_cover_use":"Koristi","orizon_profile_cover_move":"Pomakni i uvećaj s dva prsta","orizon_profile_cover_circle":"U krugu je tvoja profilna fotografija: ostavi to mjesto slobodnim.","orizon_profile_known_by_both_others":{"one":"Oboje poznajete %1$s i još %2$d osobu","few":"Oboje poznajete %1$s i još %2$d osobe","other":"Oboje poznajete %1$s i još %2$d osoba"},"orizon_profile_birthday_of_others":{"one":"Danas rođendan slave %1$s i još %2$d osoba 🎂","few":"Danas rođendan slave %1$s i još %2$d osobe 🎂","other":"Danas rođendan slave %1$s i još %2$d osoba 🎂"},"orizon_profile_highlights_count":{"one":"%d istaknuta priča","few":"%d istaknute priče","other":"%d istaknutih priča"},"orizon_profile_gallery_count":{"one":"%d fotografija","few":"%d fotografije","other":"%d fotografija"},"screen_orizon_name_emoji_title":"Emoji uz ime","screen_orizon_name_emoji_preview_hint":"Ovako te vide drugi","screen_orizon_name_emoji_tab_animated":"Animirani","screen_orizon_name_emoji_tab_flags":"Zastave","screen_orizon_name_emoji_tab_search":"Traži","screen_orizon_name_emoji_search_placeholder":"Traži državu ili emoji","screen_orizon_name_emoji_search_empty":"Nema rezultata","screen_orizon_name_emoji_none":"Bez emojija","screen_orizon_name_emoji_use":"Koristi","screen_orizon_name_emoji_error":"Spremanje nije uspjelo. Pokušaj ponovno.","screen_orizon_name_emoji_credit":"Animirani emojiji: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Dodaj emoji uz ime","ozp_previous":"Prethodno","ozp_uploading":"Prijenos…","ozp_cover_move":"Povucite za pomicanje, kotačićem povećajte","ozp_folgori":"Folgori","ozp_back":"Natrag","ozp_settings":"Postavke","ozp_close":"Zatvori","ozp_cancel":"Odustani","ozp_remove":"Ukloni","ozp_next":"Dalje","ozp_copied":"Poveznica je kopirana u međuspremnik."},"hu":{"orizon_profile_edit":"Profil szerkesztése","orizon_profile_message":"Írás","orizon_profile_now":"Most","orizon_profile_now_hint":"12 óra után eltűnnek","orizon_profile_now_empty":"Semmi új az elmúlt 12 órában","orizon_profile_now_add":"Adj hozzá egy történetet vagy egy jegyzetet","orizon_profile_stories":"Történetek","orizon_profile_about":"Ki ő","orizon_profile_interests":"Érdeklődés","orizon_profile_tastes":"Ízlés","orizon_profile_music":"Zene","orizon_profile_movies":"Filmek és sorozatok","orizon_profile_books":"Könyvek","orizon_profile_lives_in":"Itt él: %1$s","orizon_profile_relationship_single":"Egyedülálló","orizon_profile_relationship_m":"Párkapcsolatban","orizon_profile_relationship_f":"Párkapcsolatban","orizon_profile_married_m":"Házas","orizon_profile_married_f":"Házas","orizon_profile_visibility_everyone":"Bárki","orizon_profile_visibility_contacts":"Partnerek","orizon_profile_visibility_only_me":"Csak én","orizon_profile_empty_mine":"Mesélj magadról: hol élsz, mit csinálsz, mit szeretsz.","orizon_profile_bio":"Bemutatkozás","orizon_profile_bio_hint":"Egy sor rólad","orizon_profile_link":"Link","orizon_profile_relationship":"Kapcsolati állapot","orizon_profile_relationship_none":"Nem mondom meg","orizon_profile_city":"Város","orizon_profile_school":"Iskola","orizon_profile_school_detail_hint":"Hol és mikor, pl. Róma · 2011–2016","orizon_profile_work":"Munka","orizon_profile_work_detail_hint":"Mióta, mit csináltál előtte","orizon_profile_interests_hint":"Vesszővel elválasztva, pl. Fotózás, Tenger","orizon_profile_who_sees":"Ki látja","orizon_profile_visibility_note":"A partnerek azok, akikkel van csevegésed: ők végponttól végpontig titkosítva látják ezeket a részeket. Aki nem látja a történeteidet, ezeket sem látja.","orizon_profile_save_error":"A profilt nem sikerült menteni. Próbáld újra.","orizon_profile_view":"Profil megtekintése","orizon_profile_tab":"Profil","orizon_profile_groups_in_common":{"one":"%1$d közös csoport","other":"%1$d közös csoport"},"orizon_profile_cover":"Borítókép","orizon_profile_cover_add":"Borítókép hozzáadása","orizon_profile_cover_remove":"Borítókép eltávolítása","orizon_profile_known_by_both_two":"Mindketten ismeritek őket: %1$s és %2$s","orizon_profile_known_by_both":"Mindketten ismeritek: %1$s","orizon_profile_highlights":"Kiemelések","orizon_profile_highlight_new":"Új","orizon_profile_highlight_new_title":"Új kiemelés","orizon_profile_highlight_no_stories":"Csak az elmúlt 12 óra történetei kerülhetnek a kiemelések közé. Előbb tegyél közzé egy történetet.","orizon_profile_highlight_pick":"Válaszd ki a megtartandó történeteket, sorrendben","orizon_profile_highlight_title_hint":"Cím, pl. Tenger","orizon_profile_highlight_remove":"Eltávolítod a(z) „%1$s” kiemelést?","orizon_profile_gallery":"Galéria","orizon_profile_gallery_add":"Fotó hozzáadása","orizon_profile_gallery_remove":"Eltávolítod ezt a fotót a galériából?","orizon_profile_add_story":"Történet","orizon_profile_qr_title":"%1$s profilja","orizon_profile_qr_hint":"Olvastasd be a telefon kamerájával","orizon_profile_share_link":"Link megosztása","orizon_profile_tab_contents":"Tartalmak","orizon_profile_contents_empty_hint":"A történetek és a bejegyzések 12 óra után eltűnnek","orizon_profile_pinned_folgore":"Kitűzött bejegyzés","orizon_profile_pin":"Kitűzés","orizon_profile_pinned":"Kitűzve","orizon_profile_unpin":"Levétel","orizon_profile_interests_empty":"Még nincsenek érdeklődési körök","orizon_profile_about_empty":"Itt még nincs semmi","orizon_profile_add_from_edit":"Add hozzá őket a „Profil szerkesztése” részben","orizon_profile_birthday":"Születésnap","orizon_profile_birthday_on":"Születésnap: %1$s","orizon_profile_birthday_today":"Ma van a születésnapja! 🎂","orizon_profile_birthday_day":"Nap","orizon_profile_birthday_month":"Hónap","orizon_profile_birthday_year":"Év (nem kötelező)","orizon_profile_languages":"Nyelvek","orizon_profile_labels":"Címkék","orizon_profile_labels_hint":"Legfeljebb 3, vesszővel elválasztva, pl. 📷 Fotós","orizon_profile_links_hint":"Soronként egy: weboldal, Instagram, YouTube…","orizon_profile_song":"Az én dalom","orizon_profile_song_title":"Cím","orizon_profile_song_artist":"Előadó","orizon_profile_media_note":"A fotók és a kiemelések a telefonodon titkosítódnak: kulcsa csak annak van, aki láthatja őket.","orizon_profile_image_too_big":"A fotó túl nagy: válassz 10 MB-nál kisebbet.","orizon_profile_cover_change":"Borítókép cseréje","orizon_profile_birthday_wrong":"Ilyen dátum nem létezik","orizon_profile_birthdays_today":"Mai születésnapok","orizon_profile_birthday_wish":"Köszöntés","orizon_profile_birthday_of_one":"Ma van %1$s születésnapja 🎂","orizon_profile_birthday_of_two":"Ma van %1$s és %2$s születésnapja 🎂","orizon_profile_add":"Hozzáadás","orizon_profile_done":"Kész","orizon_profile_group_you":"Rólad","orizon_profile_edit_tap_hint":"Koppints a fotóra vagy a borítóra a cseréjükhöz","orizon_profile_avatar_change":"Fotó cseréje","orizon_profile_cover_choose":"Fotó választása","orizon_profile_added_from_profile":"A profilodban, a Tartalmak lapon adhatod hozzá. Itt azt választod, ki látja.","orizon_profile_cover_use":"Használat","orizon_profile_cover_move":"Mozgasd és nagyítsd két ujjal","orizon_profile_cover_circle":"A körben lesz a profilképed: azt a részt hagyd szabadon.","orizon_profile_known_by_both_others":{"one":"Mindketten ismeritek: %1$s és még egy ember","other":"Mindketten ismeritek: %1$s és még %2$d ember"},"orizon_profile_birthday_of_others":{"one":"Ma van %1$s és még egy ember születésnapja 🎂","other":"Ma van %1$s és még %2$d ember születésnapja 🎂"},"orizon_profile_highlights_count":{"one":"%d kiemelés","other":"%d kiemelés"},"orizon_profile_gallery_count":{"one":"%d fotó","other":"%d fotó"},"screen_orizon_name_emoji_title":"Emoji a neved mellett","screen_orizon_name_emoji_preview_hint":"Így látnak a többiek","screen_orizon_name_emoji_tab_animated":"Animált","screen_orizon_name_emoji_tab_flags":"Zászlók","screen_orizon_name_emoji_tab_search":"Keresés","screen_orizon_name_emoji_search_placeholder":"Keress országot vagy emojit","screen_orizon_name_emoji_search_empty":"Nincs találat","screen_orizon_name_emoji_none":"Nincs","screen_orizon_name_emoji_use":"Használom","screen_orizon_name_emoji_error":"Nem sikerült menteni. Próbáld újra.","screen_orizon_name_emoji_credit":"Animált emojik: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Adj hozzá egy emojit a neved mellé","ozp_previous":"Előző","ozp_uploading":"Feltöltés…","ozp_cover_move":"Húzással mozgathatod, a görgővel nagyíthatod","ozp_folgori":"Folgori","ozp_back":"Vissza","ozp_settings":"Beállítások","ozp_close":"Bezárás","ozp_cancel":"Mégse","ozp_remove":"Eltávolítás","ozp_next":"Következő","ozp_copied":"Hivatkozás a vágólapra másolva"},"lt":{"orizon_profile_edit":"Redaguoti profilį","orizon_profile_message":"Rašyti","orizon_profile_now":"Dabar","orizon_profile_now_hint":"dingsta po 12 valandų","orizon_profile_now_empty":"Per pastarąsias 12 valandų nieko naujo","orizon_profile_now_add":"Pridėk istoriją arba užrašą","orizon_profile_stories":"Istorijos","orizon_profile_about":"Kas tai","orizon_profile_interests":"Pomėgiai","orizon_profile_tastes":"Skonis","orizon_profile_music":"Muzika","orizon_profile_movies":"Filmai ir serialai","orizon_profile_books":"Knygos","orizon_profile_lives_in":"Gyvena: %1$s","orizon_profile_relationship_single":"Laisvas/a","orizon_profile_relationship_m":"Santykiuose","orizon_profile_relationship_f":"Santykiuose","orizon_profile_married_m":"Vedęs","orizon_profile_married_f":"Ištekėjusi","orizon_profile_visibility_everyone":"Visi","orizon_profile_visibility_contacts":"Kontaktai","orizon_profile_visibility_only_me":"Tik aš","orizon_profile_empty_mine":"Papasakok apie save: kur gyveni, ką veiki, kas tau patinka.","orizon_profile_bio":"Apie mane","orizon_profile_bio_hint":"Viena eilutė apie tave","orizon_profile_link":"Nuoroda","orizon_profile_relationship":"Šeiminė padėtis","orizon_profile_relationship_none":"Nesakyti","orizon_profile_city":"Miestas","orizon_profile_school":"Mokykla","orizon_profile_school_detail_hint":"Kur ir kada, pvz. Roma · 2011–2016","orizon_profile_work":"Darbas","orizon_profile_work_detail_hint":"Nuo kada, ką veikei anksčiau","orizon_profile_interests_hint":"Atskirti kableliais, pvz. Fotografija, Jūra","orizon_profile_who_sees":"Kas mato","orizon_profile_visibility_note":"Kontaktai – tai žmonės, su kuriais turi pokalbį: jie mato šias dalis užšifruotas nuo galo iki galo. Kas nemato tavo istorijų, nemato ir jų.","orizon_profile_save_error":"Nepavyko išsaugoti profilio. Bandyk dar kartą.","orizon_profile_view":"Žiūrėti profilį","orizon_profile_tab":"Profilis","orizon_profile_groups_in_common":{"one":"%1$d bendra grupė","few":"%1$d bendros grupės","many":"%1$d bendros grupės","other":"%1$d bendrų grupių"},"orizon_profile_cover":"Viršelis","orizon_profile_cover_add":"Pridėti viršelį","orizon_profile_cover_remove":"Pašalinti viršelį","orizon_profile_known_by_both_two":"Jūs abu pažįstate %1$s ir %2$s","orizon_profile_known_by_both":"Jūs abu pažįstate %1$s","orizon_profile_highlights":"Išskirtiniai","orizon_profile_highlight_new":"Nauja","orizon_profile_highlight_new_title":"Nauja išskirtinė istorija","orizon_profile_highlight_no_stories":"Išskirti galima tik pastarųjų 12 valandų istorijas. Pirma paskelbk istoriją.","orizon_profile_highlight_pick":"Pasirink istorijas, kurias nori palikti, eilės tvarka","orizon_profile_highlight_title_hint":"Pavadinimas, pvz., Jūra","orizon_profile_highlight_remove":"Pašalinti „%1$s“ iš išskirtinių?","orizon_profile_gallery":"Galerija","orizon_profile_gallery_add":"Pridėti nuotrauką","orizon_profile_gallery_remove":"Pašalinti šią nuotrauką iš galerijos?","orizon_profile_add_story":"Istorija","orizon_profile_qr_title":"%1$s profilis","orizon_profile_qr_hint":"Tegul nuskenuoja telefono kamera","orizon_profile_share_link":"Bendrinti nuorodą","orizon_profile_tab_contents":"Turinys","orizon_profile_contents_empty_hint":"Istorijos ir įrašai dingsta po 12 valandų","orizon_profile_pinned_folgore":"Prisegtas įrašas","orizon_profile_pin":"Prisegti","orizon_profile_pinned":"Prisegta","orizon_profile_unpin":"Atsegti","orizon_profile_interests_empty":"Pomėgių dar nėra","orizon_profile_about_empty":"Čia dar nieko nėra","orizon_profile_add_from_edit":"Pridėk juos skiltyje „Redaguoti profilį“","orizon_profile_birthday":"Gimtadienis","orizon_profile_birthday_on":"Gimtadienis: %1$s","orizon_profile_birthday_today":"Šiandien gimtadienis! 🎂","orizon_profile_birthday_day":"Diena","orizon_profile_birthday_month":"Mėnuo","orizon_profile_birthday_year":"Metai (nebūtina)","orizon_profile_languages":"Kalbos","orizon_profile_labels":"Žymos","orizon_profile_labels_hint":"Iki 3, atskirtų kableliais, pvz., 📷 Fotografė","orizon_profile_links_hint":"Po vieną eilutėje: svetainė, Instagram, YouTube…","orizon_profile_song":"Mano daina","orizon_profile_song_title":"Pavadinimas","orizon_profile_song_artist":"Atlikėjas","orizon_profile_media_note":"Nuotraukos ir išskirtinės istorijos šifruojamos tavo telefone: raktą turi tik tie, kas gali jas matyti.","orizon_profile_image_too_big":"Nuotrauka per didelė: pasirink mažesnę nei 10 MB.","orizon_profile_cover_change":"Keisti viršelį","orizon_profile_birthday_wrong":"Tokios datos nėra","orizon_profile_birthdays_today":"Šiandienos gimtadieniai","orizon_profile_birthday_wish":"Pasveikinti","orizon_profile_birthday_of_one":"Šiandien %1$s gimtadienis 🎂","orizon_profile_birthday_of_two":"Šiandien %1$s ir %2$s gimtadienis 🎂","orizon_profile_add":"Pridėti","orizon_profile_done":"Atlikta","orizon_profile_group_you":"Apie tave","orizon_profile_edit_tap_hint":"Paliesk nuotrauką ar viršelį, kad juos pakeistum","orizon_profile_avatar_change":"Keisti nuotrauką","orizon_profile_cover_choose":"Pasirinkti nuotrauką","orizon_profile_added_from_profile":"Pridedama iš tavo profilio, skiltyje „Turinys“. Čia pasirenki, kas tai mato.","orizon_profile_cover_use":"Naudoti","orizon_profile_cover_move":"Perkelk ir priartink dviem pirštais","orizon_profile_cover_circle":"Apskritime bus tavo profilio nuotrauka: palik tą vietą laisvą.","orizon_profile_known_by_both_others":{"one":"Jūs abu pažįstate %1$s ir dar %2$d žmogų","few":"Jūs abu pažįstate %1$s ir dar %2$d žmones","many":"Jūs abu pažįstate %1$s ir dar %2$d žmogaus","other":"Jūs abu pažįstate %1$s ir dar %2$d žmonių"},"orizon_profile_birthday_of_others":{"one":"Šiandien %1$s ir dar %2$d žmogaus gimtadienis 🎂","few":"Šiandien %1$s ir dar %2$d žmonių gimtadienis 🎂","many":"Šiandien %1$s ir dar %2$d žmogaus gimtadienis 🎂","other":"Šiandien %1$s ir dar %2$d žmonių gimtadienis 🎂"},"orizon_profile_highlights_count":{"one":"%d išskirtinė istorija","few":"%d išskirtinės istorijos","many":"%d išskirtinės istorijos","other":"%d išskirtinių istorijų"},"orizon_profile_gallery_count":{"one":"%d nuotrauka","few":"%d nuotraukos","many":"%d nuotraukos","other":"%d nuotraukų"},"screen_orizon_name_emoji_title":"Jaustukas šalia vardo","screen_orizon_name_emoji_preview_hint":"Taip jus mato kiti","screen_orizon_name_emoji_tab_animated":"Animuoti","screen_orizon_name_emoji_tab_flags":"Vėliavos","screen_orizon_name_emoji_tab_search":"Ieškoti","screen_orizon_name_emoji_search_placeholder":"Ieškokite šalies ar jaustuko","screen_orizon_name_emoji_search_empty":"Rezultatų nėra","screen_orizon_name_emoji_none":"Be jaustuko","screen_orizon_name_emoji_use":"Naudoti","screen_orizon_name_emoji_error":"Nepavyko išsaugoti. Bandykite dar kartą.","screen_orizon_name_emoji_credit":"Animuoti jaustukai: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Pridėti jaustuką šalia vardo","ozp_previous":"Ankstesnis","ozp_uploading":"Įkeliama…","ozp_cover_move":"Vilkite, kad perkeltumėte, ratuku priartinkite","ozp_folgori":"Folgori","ozp_back":"Atgal","ozp_settings":"Nustatymai","ozp_close":"Uždaryti","ozp_cancel":"Atšaukti","ozp_remove":"Šalinti","ozp_next":"Tolesnis","ozp_copied":"Nuoroda nukopijuota į iškarpinę"},"ro":{"orizon_profile_edit":"Editează profilul","orizon_profile_message":"Scrie","orizon_profile_now":"Acum","orizon_profile_now_hint":"dispar după 12 ore","orizon_profile_now_empty":"Nimic nou în ultimele 12 ore","orizon_profile_now_add":"Adaugă o poveste sau o notă","orizon_profile_stories":"Povești","orizon_profile_about":"Cine este","orizon_profile_interests":"Interese","orizon_profile_tastes":"Gusturi","orizon_profile_music":"Muzică","orizon_profile_movies":"Filme și seriale","orizon_profile_books":"Cărți","orizon_profile_lives_in":"Locuiește în %1$s","orizon_profile_relationship_single":"Singur/ă","orizon_profile_relationship_m":"Într-o relație","orizon_profile_relationship_f":"Într-o relație","orizon_profile_married_m":"Căsătorit","orizon_profile_married_f":"Căsătorită","orizon_profile_visibility_everyone":"Toată lumea","orizon_profile_visibility_contacts":"Contacte","orizon_profile_visibility_only_me":"Doar eu","orizon_profile_empty_mine":"Spune ceva despre tine: unde locuiești, ce faci, ce îți place.","orizon_profile_bio":"Bio","orizon_profile_bio_hint":"Un rând despre tine","orizon_profile_link":"Link","orizon_profile_relationship":"Situația sentimentală","orizon_profile_relationship_none":"Nu spun","orizon_profile_city":"Oraș","orizon_profile_school":"Școală","orizon_profile_school_detail_hint":"Unde și când, ex. Roma · 2011–2016","orizon_profile_work":"Muncă","orizon_profile_work_detail_hint":"De când, ce făceai înainte","orizon_profile_interests_hint":"Separate prin virgule, ex. Fotografie, Mare","orizon_profile_who_sees":"Cine vede","orizon_profile_visibility_note":"Contactele sunt persoanele cu care ai o conversație: ele văd aceste părți criptate integral. Cine nu îți vede poveștile nu le vede.","orizon_profile_save_error":"Profilul nu a putut fi salvat. Încearcă din nou.","orizon_profile_view":"Vezi profilul","orizon_profile_tab":"Profil","orizon_profile_groups_in_common":{"one":"%1$d grup în comun","few":"%1$d grupuri în comun","other":"%1$d de grupuri în comun"},"orizon_profile_cover":"Copertă","orizon_profile_cover_add":"Adaugă o copertă","orizon_profile_cover_remove":"Elimină coperta","orizon_profile_known_by_both_two":"Îi cunoașteți amândoi pe %1$s și %2$s","orizon_profile_known_by_both":"Îl/o cunoașteți amândoi pe %1$s","orizon_profile_highlights":"Evidențiate","orizon_profile_highlight_new":"Nouă","orizon_profile_highlight_new_title":"Poveste evidențiată nouă","orizon_profile_highlight_no_stories":"Doar poveștile din ultimele 12 ore pot fi evidențiate. Publică mai întâi o poveste.","orizon_profile_highlight_pick":"Alege poveștile de păstrat, în ordine","orizon_profile_highlight_title_hint":"Titlu, de ex. Mare","orizon_profile_highlight_remove":"Elimini „%1$s” din evidențiate?","orizon_profile_gallery":"Galerie","orizon_profile_gallery_add":"Adaugă o fotografie","orizon_profile_gallery_remove":"Elimini această fotografie din galerie?","orizon_profile_add_story":"Poveste","orizon_profile_qr_title":"Profilul lui %1$s","orizon_profile_qr_hint":"Roagă-l să-l scaneze cu camera telefonului","orizon_profile_share_link":"Distribuie linkul","orizon_profile_tab_contents":"Conținut","orizon_profile_contents_empty_hint":"Poveștile și postările dispar după 12 ore","orizon_profile_pinned_folgore":"Postare fixată","orizon_profile_pin":"Fixează","orizon_profile_pinned":"Fixată","orizon_profile_unpin":"Anulează fixarea","orizon_profile_interests_empty":"Încă nu există interese","orizon_profile_about_empty":"Încă nu e nimic aici","orizon_profile_add_from_edit":"Adaugă-le din „Editează profilul”","orizon_profile_birthday":"Zi de naștere","orizon_profile_birthday_on":"Ziua de naștere: %1$s","orizon_profile_birthday_today":"Azi își serbează ziua! 🎂","orizon_profile_birthday_day":"Zi","orizon_profile_birthday_month":"Lună","orizon_profile_birthday_year":"An (opțional)","orizon_profile_languages":"Limbi","orizon_profile_labels":"Etichete","orizon_profile_labels_hint":"Până la 3, separate prin virgulă, de ex. 📷 Fotografă","orizon_profile_links_hint":"Câte unul pe rând: site, Instagram, YouTube…","orizon_profile_song":"Melodia mea","orizon_profile_song_title":"Titlu","orizon_profile_song_artist":"Artist","orizon_profile_media_note":"Fotografiile și poveștile evidențiate sunt criptate pe telefonul tău: cheia o au doar cei care le pot vedea.","orizon_profile_image_too_big":"Fotografia este prea mare: alege una sub 10 MB.","orizon_profile_cover_change":"Schimbă coperta","orizon_profile_birthday_wrong":"Această dată nu există","orizon_profile_birthdays_today":"Zilele de naștere de azi","orizon_profile_birthday_wish":"Urează-i la mulți ani","orizon_profile_birthday_of_one":"Azi e ziua lui %1$s 🎂","orizon_profile_birthday_of_two":"Azi e ziua lui %1$s și a lui %2$s 🎂","orizon_profile_add":"Adaugă","orizon_profile_done":"Gata","orizon_profile_group_you":"Despre tine","orizon_profile_edit_tap_hint":"Atinge fotografia sau coperta ca să le schimbi","orizon_profile_avatar_change":"Schimbă fotografia","orizon_profile_cover_choose":"Alege o fotografie","orizon_profile_added_from_profile":"Se adaugă din profilul tău, în fila Conținut. Aici alegi cine îl vede.","orizon_profile_cover_use":"Folosește","orizon_profile_cover_move":"Mută și mărește cu două degete","orizon_profile_cover_circle":"În cerc va fi fotografia ta de profil: lasă acel loc liber.","orizon_profile_known_by_both_others":{"one":"Îi cunoașteți amândoi pe %1$s și încă o persoană","few":"Îi cunoașteți amândoi pe %1$s și încă %2$d persoane","other":"Îi cunoașteți amândoi pe %1$s și încă %2$d de persoane"},"orizon_profile_birthday_of_others":{"one":"Azi e ziua lui %1$s și a încă unei persoane 🎂","few":"Azi e ziua lui %1$s și a încă %2$d persoane 🎂","other":"Azi e ziua lui %1$s și a încă %2$d de persoane 🎂"},"orizon_profile_highlights_count":{"one":"%d poveste evidențiată","few":"%d povești evidențiate","other":"%d de povești evidențiate"},"orizon_profile_gallery_count":{"one":"%d fotografie","few":"%d fotografii","other":"%d de fotografii"},"screen_orizon_name_emoji_title":"Emoji lângă nume","screen_orizon_name_emoji_preview_hint":"Așa te văd ceilalți","screen_orizon_name_emoji_tab_animated":"Animate","screen_orizon_name_emoji_tab_flags":"Steaguri","screen_orizon_name_emoji_tab_search":"Caută","screen_orizon_name_emoji_search_placeholder":"Caută o țară sau un emoji","screen_orizon_name_emoji_search_empty":"Niciun rezultat","screen_orizon_name_emoji_none":"Fără emoji","screen_orizon_name_emoji_use":"Folosește","screen_orizon_name_emoji_error":"Nu s-a putut salva. Încearcă din nou.","screen_orizon_name_emoji_credit":"Emoji animate: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Adaugă un emoji lângă nume","ozp_previous":"Anterior","ozp_uploading":"Se încarcă…","ozp_cover_move":"Trage ca s-o muți, folosește rotița ca s-o mărești","ozp_folgori":"Folgori","ozp_back":"Înapoi","ozp_settings":"Setări","ozp_close":"Închideți","ozp_cancel":"Anulați","ozp_remove":"Indepărtați","ozp_next":"Următorul","ozp_copied":"Linkul a fost copiat în clipboard"}};
+  var KEY = 'eu.4orizon.profile';
+  function lingua() {
+    var l = (document.documentElement.lang || 'it').toLowerCase();
+    if (l === 'pt-br' && DIZ['pt-rBR']) return 'pt-rBR';
+    return DIZ[l.slice(0, 2)] ? l.slice(0, 2) : 'en';
+  }
+  function t(k, a, b) {
+    var d = DIZ[lingua()] || {}, s = d[k] != null ? d[k] : (DIZ.en || {})[k];
+    if (s == null) return k;
+    if (typeof s === 'object') s = s.other;
+    return String(s).replace('%1$s', a == null ? '' : a).replace('%2$s', b == null ? '' : b).replace('%1$d', a == null ? '' : a);
+  }
+  var regole = {};
+  function tn(k, n, a) {
+    var d = DIZ[lingua()] || {}, s = d[k] != null ? d[k] : (DIZ.en || {})[k];
+    if (s == null) return k;
+    if (typeof s === 'object') {
+      var l = lingua();
+      if (!regole[l]) { try { regole[l] = new Intl.PluralRules(l === 'pt-rBR' ? 'pt-BR' : l); } catch (e) { regole[l] = new Intl.PluralRules('en'); } }
+      var cat = regole[l].select(n);
+      s = s[cat] != null ? s[cat] : s.other;
+    }
+    return String(s).replace('%1$d', n).replace('%d', n).replace('%1$s', a == null ? n : a);
+  }
+
+  function X() { return window.__ozSocial || null; }
+  function cli() { try { return window.mxMatrixClientPeg && window.mxMatrixClientPeg.get(); } catch (e) { return null; } }
+  function io() { var c = cli(); return c ? c.getUserId() : null; }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function h(tag, attrs, kids) { return X().h(tag, attrs, kids); }
+  function avviso(s) { X().avviso(s); }
+  function enc(s) { return encodeURIComponent(s); }
+
+  /* ---------- le icone in più (Lucide, come l'app) ---------- */
+  var PI = {
+    matita: '<path d="M21.17 6.81a1 1 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/>',
+    qr: '<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/>',
+    ingranaggio: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    mondo: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>',
+    persone: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    lucchetto: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    musica: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    cuore: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    luogo: '<path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+    scuola: '<path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+    lavoro: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+    torta: '<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01"/>',
+    lingue: '<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>',
+    stelline: '<path d="M9.94 14.06 4 20M12 2l1.8 4.9L18.7 8.7l-4.9 1.8L12 15.4l-1.8-4.9L5.3 8.7l4.9-1.8zM20 3v4M22 5h-4M4 17v2M5 18H3"/>',
+    film: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18M3 7.5h4M3 12h18M3 16.5h4M17 3v18M17 7.5h4M17 16.5h4"/>',
+    libro: '<path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    puntina: '<path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+    galleria: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+    orologio: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    utente: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    etichetta: '<path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+    testo: '<path d="M17 6.1H3M21 12.1H3M15.1 18H3"/>',
+    fotocamera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+    destra: '<path d="m9 18 6-6-6-6"/>',
+    sinistra: '<path d="m15 18-6-6 6-6"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    piu: '<path d="M5 12h14M12 5v14"/>',
+    chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    condividi: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>',
+    cestino: '<path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+    folgore: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+    storie: '<path d="M8 4.5V4a2.5 2.5 0 0 1 2.5-2.5h7A2.5 2.5 0 0 1 20 4v12a2.5 2.5 0 0 1-2.5 2.5H17"/><rect x="4" y="5.5" width="12" height="17" rx="2.5"/>',
+    play: '<path d="M6 3.5v17a.5.5 0 0 0 .77.42l13.4-8.5a.5.5 0 0 0 0-.84L6.77 3.08A.5.5 0 0 0 6 3.5z"/>',
+    nuvoletta: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    faccinaPiu: '<path d="M22 11v1a10 10 0 1 1-9-10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01M16 5h6M19 2v6"/>'
+  };
+  function svg(n, s, pieno) {
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + (pieno ? 'currentColor' : 'none') +
+      '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PI[n] + '</svg>';
+  }
+  function ic(n, s, pieno) { return h('span', { class: 'ozpr-ic', 'aria-hidden': 'true', html: svg(n, s || 16, pieno) }); }
+
+  /* ================================================================
+     i dati: le stesse regole di OrizonProfileJson
+     ================================================================ */
+  var CAMPI = ['bio', 'links', 'labels', 'cover', 'song', 'relationship', 'city', 'school', 'work', 'birthday', 'languages',
+    'interests', 'tastes', 'pinned_folgore', 'highlights', 'gallery'];
+  var VIS_BASE = { bio: 'everyone', links: 'everyone', labels: 'everyone', cover: 'everyone', song: 'everyone', relationship: 'contacts',
+    city: 'contacts', school: 'contacts', work: 'contacts', birthday: 'contacts', languages: 'everyone', interests: 'everyone',
+    tastes: 'contacts', pinned_folgore: 'everyone', highlights: 'contacts', gallery: 'contacts' };
+  var MAX = { bio: 160, link: 100, links: 4, label: 24, labels: 3, corto: 60, lungo: 120, interests: 10, interest: 30, languages: 8,
+    pinned: 280, highlights: 8, highlightItems: 10, highlightTitle: 16, gallery: 12 };
+  var RELAZIONI = ['single', 'relationship_m', 'relationship_f', 'married_m', 'married_f'];
+
+  function taglia(s, max) {
+    s = String(s == null ? '' : s).trim().replace(/\s+/g, ' ');
+    var a = Array.from(s);
+    return a.length <= max ? s : a.slice(0, max).join('').trim();
+  }
+  function lista(arr, maxN, maxL) {
+    var out = [];
+    (Array.isArray(arr) ? arr : []).forEach(function (x) { var v = taglia(x, maxL); if (v && out.indexOf(v) < 0) out.push(v); });
+    return out.slice(0, maxN);
+  }
+  function compleannoValido(b) {
+    if (!b) return false;
+    var giorni = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return b.month >= 1 && b.month <= 12 && b.day >= 1 && b.day <= giorni[b.month - 1] && (b.year == null || (b.year >= 1900 && b.year <= 2100));
+  }
+  function mediaValido(m) { return m && typeof m.url === 'string' && typeof m.key === 'string' && typeof m.iv === 'string' && typeof m.sha256 === 'string'; }
+  /* il profilo pulito, ogni parte tagliata alla sua lunghezza (clean) */
+  function pulisci(p) {
+    p = p || {};
+    var song = p.song && p.song.title ? { title: taglia(p.song.title, MAX.corto), artist: taglia(p.song.artist, MAX.corto) } : null;
+    var b = p.birthday && compleannoValido({ day: +p.birthday.day, month: +p.birthday.month, year: p.birthday.year == null ? null : +p.birthday.year })
+      ? { day: +p.birthday.day, month: +p.birthday.month, year: p.birthday.year == null ? null : +p.birthday.year } : null;
+    var lingue = [];
+    (Array.isArray(p.languages) ? p.languages : []).forEach(function (l) { l = String(l || '').trim().toLowerCase(); if (l.length >= 2 && l.length <= 3 && lingue.indexOf(l) < 0) lingue.push(l); });
+    return {
+      bio: taglia(p.bio, MAX.bio),
+      links: lista(p.links, MAX.links, MAX.link),
+      labels: lista(p.labels, MAX.labels, MAX.label),
+      cover: mediaValido(p.cover) ? p.cover : null,
+      song: song && song.title ? song : null,
+      relationship: RELAZIONI.indexOf(p.relationship) >= 0 ? p.relationship : null,
+      city: taglia(p.city, MAX.corto),
+      school: taglia(p.school, MAX.corto), school_detail: taglia(p.school_detail, MAX.corto),
+      work: taglia(p.work, MAX.corto), work_detail: taglia(p.work_detail, MAX.corto),
+      birthday: b,
+      languages: lingue.slice(0, MAX.languages),
+      interests: lista(p.interests, MAX.interests, MAX.interest),
+      music: taglia(p.music, MAX.lungo), movies: taglia(p.movies, MAX.lungo), books: taglia(p.books, MAX.lungo),
+      pinned_folgore: p.pinned_folgore && typeof p.pinned_folgore.ts === 'number'
+        ? { text: Array.from(String(p.pinned_folgore.text || '').trim()).slice(0, MAX.pinned).join(''), media: mediaValido(p.pinned_folgore.media) ? p.pinned_folgore.media : null, ts: p.pinned_folgore.ts } : null,
+      highlights: (Array.isArray(p.highlights) ? p.highlights : []).map(function (x) {
+        return { id: String(x.id || ''), title: taglia(x.title, MAX.highlightTitle), items: (Array.isArray(x.items) ? x.items : []).filter(mediaValido).slice(0, MAX.highlightItems) };
+      }).filter(function (x) { return x.items.length && x.id; }).slice(0, MAX.highlights),
+      gallery: (Array.isArray(p.gallery) ? p.gallery : []).filter(mediaValido).slice(0, MAX.gallery)
+    };
+  }
+  function ha(p, f) {
+    switch (f) {
+      case 'bio': return !!p.bio;
+      case 'links': return p.links.length > 0;
+      case 'labels': return p.labels.length > 0;
+      case 'cover': return !!p.cover;
+      case 'song': return !!p.song;
+      case 'relationship': return !!p.relationship;
+      case 'city': return !!p.city;
+      case 'school': return !!p.school;
+      case 'work': return !!p.work;
+      case 'birthday': return !!p.birthday;
+      case 'languages': return p.languages.length > 0;
+      case 'interests': return p.interests.length > 0;
+      case 'tastes': return !!(p.music || p.movies || p.books);
+      case 'pinned_folgore': return !!p.pinned_folgore;
+      case 'highlights': return p.highlights.length > 0;
+      case 'gallery': return p.gallery.length > 0;
+    }
+    return false;
+  }
+  /* solo le parti in «campi», come si scrivono sul server (toJson) */
+  function inJson(p, campi) {
+    var o = {}, dentro = function (f) { return campi.indexOf(f) >= 0 && ha(p, f); };
+    if (dentro('bio')) o.bio = p.bio;
+    if (dentro('links')) o.links = p.links.slice();
+    if (dentro('labels')) o.labels = p.labels.slice();
+    if (dentro('cover')) o.cover = p.cover;
+    if (dentro('song')) { o.song = { title: p.song.title }; if (p.song.artist) o.song.artist = p.song.artist; }
+    if (dentro('relationship')) o.relationship = p.relationship;
+    if (dentro('city')) o.city = p.city;
+    if (dentro('school')) { o.school = p.school; if (p.school_detail) o.school_detail = p.school_detail; }
+    if (dentro('work')) { o.work = p.work; if (p.work_detail) o.work_detail = p.work_detail; }
+    if (dentro('birthday')) { o.birthday = { day: p.birthday.day, month: p.birthday.month }; if (p.birthday.year != null) o.birthday.year = p.birthday.year; }
+    if (dentro('languages')) o.languages = p.languages.slice();
+    if (dentro('interests')) o.interests = p.interests.slice();
+    if (dentro('tastes')) { if (p.music) o.music = p.music; if (p.movies) o.movies = p.movies; if (p.books) o.books = p.books; }
+    if (dentro('pinned_folgore')) { o.pinned_folgore = { text: p.pinned_folgore.text, ts: p.pinned_folgore.ts }; if (p.pinned_folgore.media) o.pinned_folgore.media = p.pinned_folgore.media; }
+    if (dentro('highlights')) o.highlights = p.highlights;
+    if (dentro('gallery')) o.gallery = p.gallery;
+    return o;
+  }
+  function daJson(j) {
+    j = j && typeof j === 'object' ? j : {};
+    var x = {};
+    Object.keys(j).forEach(function (k) { x[k] = j[k]; });
+    /* la prima versione aveva un link solo */
+    if (!Array.isArray(x.links) && typeof x.link === 'string') x.links = [x.link];
+    return pulisci(x);
+  }
+  function visibilita(stored) {
+    var v = {}, d = (stored && stored.visibility) || {};
+    CAMPI.forEach(function (f) {
+      var k = f === 'links' && !d.links && d.link ? d.link : d[f];
+      v[f] = k === 'everyone' || k === 'contacts' || k === 'only_me' ? k : VIS_BASE[f];
+    });
+    return v;
+  }
+  /* le parti per tutti e quelle per i contatti (split) */
+  function dividi(p, vis) {
+    var tutti = CAMPI.filter(function (f) { return vis[f] === 'everyone'; });
+    var cont = CAMPI.filter(function (f) { return vis[f] === 'contacts'; });
+    return [inJson(p, tutti), inJson(p, cont)];
+  }
+  function vuoto(o) { return !o || !Object.keys(o).length; }
+  function uguali(a, b) { return JSON.stringify(a || {}) === JSON.stringify(b || {}); }
+  /* quello che vede un contatto: le parti per tutti, poi quelle della scheda (merge) */
+  function unisci(pub, card) {
+    var p = pub || {}, c = card || {}, o = {};
+    ['bio', 'labels', 'cover', 'song', 'relationship', 'city', 'school', 'work', 'birthday', 'languages', 'interests', 'music', 'movies', 'books', 'pinned_folgore', 'highlights', 'gallery']
+      .forEach(function (k) { if (p[k] != null) o[k] = p[k]; else if (c[k] != null) o[k] = c[k]; });
+    o.links = p.links || (p.link ? [p.link] : null) || c.links || (c.link ? [c.link] : null) || undefined;
+    if (p.school != null) { if (p.school_detail != null) o.school_detail = p.school_detail; } else if (c.school_detail != null) o.school_detail = c.school_detail;
+    if (p.work != null) { if (p.work_detail != null) o.work_detail = p.work_detail; } else if (c.work_detail != null) o.work_detail = c.work_detail;
+    return o;
+  }
+  /* un file del profilo come lo legge Matrix (il «file» di un messaggio cifrato) */
+  function sorgente(m) {
+    if (!m) return null;
+    return { file: { v: 'v2', url: m.url, key: { kty: 'oct', key_ops: ['encrypt', 'decrypt'], alg: 'A256CTR', k: m.key, ext: true }, iv: m.iv, hashes: { sha256: m.sha256 } },
+      tipo: m.mimetype || 'image/jpeg' };
+  }
+  function anteprima(m) { return sorgente(m && m.thumb ? m.thumb : m); }
+  function eVideo(m) { return !!(m && (m.mimetype || '').indexOf('video/') === 0); }
+
+  /* ================================================================
+     il proprio profilo: letto dall'account, salvato in tre posti (send)
+     ================================================================ */
+  var MIO = { stored: null, letto: false, inviati: null, card: undefined, coda: null, salvando: false, ancora: false };
+  function http(metodo, percorso, corpo, prefisso) {
+    var c = cli();
+    return c.http.authedRequest(metodo, percorso, undefined, corpo, prefisso ? { prefix: prefisso } : undefined);
+  }
+  function leggiMio() {
+    var c = cli(); if (!c) return Promise.resolve(null);
+    var ev = c.getAccountData(KEY);
+    var locale = ev && ev.getContent();
+    var prendi = locale && Object.keys(locale).length ? Promise.resolve(locale)
+      : http('GET', '/user/' + enc(io()) + '/account_data/' + enc(KEY)).catch(function (e) { if (e && (e.httpStatus === 404 || e.errcode === 'M_NOT_FOUND')) return {}; throw e; });
+    return prendi.then(function (d) {
+      d = d || {};
+      if (!MIO.salvando && !MIO.ancora) {
+        MIO.stored = { profile: d.profile || {}, visibility: d.visibility || {}, card_room_id: d.card_room_id || null, card_event_id: d.card_event_id || null, card_members: Array.isArray(d.card_members) ? d.card_members : [] };
+        var div = dividi(daJson(MIO.stored.profile), visibilita(MIO.stored));
+        MIO.inviati = div[0];
+        MIO.card = vuoto(div[1]) || MIO.stored.card_event_id ? div[1] : undefined;
+      }
+      MIO.letto = true;
+      return mioProfilo();
+    });
+  }
+  function mioProfilo() { return MIO.stored ? daJson(MIO.stored.profile) : pulisci({}); }
+  function miaVisibilita() { return visibilita(MIO.stored); }
+  /* salva subito qui, poi in sottofondo sul server */
+  function salvaMio(p, vis) {
+    p = pulisci(p);
+    var v = {};
+    CAMPI.forEach(function (f) { v[f] = vis[f] || VIS_BASE[f]; });
+    var prima = MIO.stored || { profile: {}, visibility: {}, card_room_id: null, card_event_id: null, card_members: [] };
+    MIO.stored = { profile: inJson(p, CAMPI), visibility: v, card_room_id: prima.card_room_id, card_event_id: prima.card_event_id, card_members: prima.card_members };
+    PROF[io()] = { profilo: p, letto: Date.now() };
+    ridisegna();
+    return invia();
+  }
+  function invia() {
+    if (MIO.salvando) { MIO.ancora = true; return MIO.coda; }
+    MIO.salvando = true;
+    var attese = [0, 5000, 20000, 60000], tentativo = 0;
+    MIO.coda = new Promise(function (ok, no) {
+      (function prova() {
+        mandaOra().then(function () {
+          MIO.salvando = false;
+          if (MIO.ancora) { MIO.ancora = false; invia().then(ok, no); } else ok();
+        }, function (e) {
+          if (window.console) console.warn('orizon profilo', e);
+          tentativo++;
+          if (tentativo >= attese.length) { MIO.salvando = false; MIO.ancora = false; avviso(t('orizon_profile_save_error')); no(e); return; }
+          setTimeout(prova, attese[tentativo]);
+        });
+      })();
+    });
+    return MIO.coda;
+  }
+  function mandaOra() {
+    var c = cli(), st = MIO.stored;
+    if (!c || !st) return Promise.resolve();
+    var div = dividi(daJson(st.profile), visibilita(st)), tutti = div[0], cont = div[1];
+    var conto = c.setAccountData(KEY, st);
+    var pub = uguali(tutti, MIO.inviati) && MIO.inviati != null ? Promise.resolve()
+      : (vuoto(tutti)
+        ? http('DELETE', '/profile/' + enc(io()) + '/' + enc(KEY)).catch(function (e) { if (e && e.httpStatus === 404) return; throw e; })
+        : http('PUT', '/profile/' + enc(io()) + '/' + enc(KEY), (function () { var b = {}; b[KEY] = tutti; return b; })()))
+        .then(function () { MIO.inviati = tutti; });
+    var scheda = MIO.card !== undefined && uguali(cont, MIO.card) ? Promise.resolve(null)
+      : pubblicaScheda(st, cont).then(function (posto) { MIO.card = cont; return posto; });
+    return Promise.all([conto, pub, scheda]).then(function (r) {
+      var posto = r[2];
+      if (!posto) return null;
+      MIO.stored.card_room_id = posto.room_id; MIO.stored.card_event_id = posto.event_id; MIO.stored.card_members = posto.members;
+      return c.setAccountData(KEY, MIO.stored);
+    });
+  }
+  /* la scheda per i contatti nella stanza delle storie, al posto della precedente (o solo tolta) */
+  function pubblicaScheda(st, cont) {
+    var c = cli(), primaId = st.card_event_id, primaStanza = st.card_room_id;
+    if (vuoto(cont)) {
+      return (primaId && primaStanza ? togliScheda(primaStanza, primaId) : Promise.resolve()).then(function () { return { room_id: null, event_id: null, members: [] }; });
+    }
+    return X().stanzaMieStorie().then(function (room) {
+      var membri = room.getJoinedMembers().map(function (m) { return m.userId; }).sort();
+      var nonce = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+      return c.sendEvent(room.roomId, KEY, { profile: cont, nonce: nonce }).then(function (r) {
+        var id = r && r.event_id;
+        var qui = primaStanza === room.roomId ? primaId : null;
+        return fissa(room, id, qui).then(function () {
+          if (primaId && primaStanza && primaStanza !== room.roomId) return togliScheda(primaStanza, primaId);
+        }).then(function () { return { room_id: room.roomId, event_id: id || null, members: membri }; });
+      });
+    });
+  }
+  function fissati(room) {
+    var e = room && room.currentState.getStateEvents('m.room.pinned_events', '');
+    var p = e && e.getContent() && e.getContent().pinned;
+    return Array.isArray(p) ? p.slice() : [];
+  }
+  function fissa(room, id, prima) {
+    var c = cli(), p = fissati(room).filter(function (x) { return x !== id && x !== prima; });
+    if (id) p.unshift(id);
+    return c.sendStateEvent(room.roomId, 'm.room.pinned_events', { pinned: p }, '').catch(function (e) { if (window.console) console.warn('orizon profilo: fissa', e); })
+      .then(function () { if (prima && prima !== id) return c.redactEvent(room.roomId, prima).catch(function () {}); });
+  }
+  function togliScheda(stanza, id) {
+    var c = cli(), room = c.getRoom(stanza);
+    if (!room || room.getMyMembership() !== 'join') return Promise.resolve();
+    var p = fissati(room).filter(function (x) { return x !== id; });
+    return c.sendStateEvent(stanza, 'm.room.pinned_events', { pinned: p }, '').catch(function () {})
+      .then(function () { return c.redactEvent(stanza, id).catch(function () {}); });
+  }
+  /* i contatti entrati dopo nella stanza delle storie non possono leggere la scheda di prima: la si manda di nuovo */
+  var tRimanda = 0;
+  function rimandaSePerve() {
+    clearTimeout(tRimanda);
+    tRimanda = setTimeout(function () {
+      var st = MIO.stored; if (!st || MIO.salvando) return;
+      var cont = dividi(daJson(st.profile), visibilita(st))[1];
+      if (vuoto(cont)) return;
+      X().stanzaMieStorie().then(function (room) {
+        var nuovi = room.getJoinedMembers().map(function (m) { return m.userId; })
+          .filter(function (u) { return u !== io() && (st.card_members || []).indexOf(u) < 0; });
+        if (st.card_room_id === room.roomId && !nuovi.length) return;
+        MIO.card = undefined;
+        invia();
+      }).catch(function () {});
+    }, 30000);
+  }
+
+  /* ================================================================
+     il profilo delle altre persone
+     ================================================================ */
+  var PROF = {};
+  /* le stanze delle storie (per tutti) di una persona: di solito una, la più recente prima */
+  function stanzeStorieDi(uid) {
+    var c = cli(), S = X();
+    return c.getRooms().filter(function (r) {
+      return r.getMyMembership() === 'join' && S.eStorie(r) && !amiciStretti(r) && S.creatore(r) === uid;
+    }).sort(function (a, b) { return (b.getLastActiveTimestamp() || 0) - (a.getLastActiveTimestamp() || 0); });
+  }
+  function stanzaStorieDi(uid) { return stanzeStorieDi(uid)[0] || null; }
+  function amiciStretti(room) { var a = X().argomento(room) || ''; return a.indexOf('eu.4orizon.close_friends') >= 0; }
+  function schedaDa(ev, uid) {
+    if (!ev || ev.getType() !== KEY || ev.getSender() !== uid || ev.isRedacted()) return null;
+    var ct = ev.getContent() || {};
+    return ct.profile && typeof ct.profile === 'object' ? { card: ct.profile, ts: ev.getTs() } : null;
+  }
+  function leggiScheda(uid) {
+    /* in ogni stanza delle storie della persona (di solito una): la scheda più recente */
+    return Promise.all(stanzeStorieDi(uid).slice(0, 3).map(function (room) { return schedaInStanza(room, uid).catch(function () { return null; }); }))
+      .then(function (tutte) {
+        var m = null;
+        tutte.forEach(function (s) { if (s && (!m || s.ts > m.ts)) m = s; });
+        return m ? m.card : null;
+      });
+  }
+  function schedaInStanza(room, uid) {
+    var c = cli();
+    /* prima quella fissata, poi tra gli ultimi eventi */
+    var ids = fissati(room);
+    var daFissati = ids.length ? Promise.all(ids.slice(0, 5).map(function (id) {
+      var giaQui = room.findEventById && room.findEventById(id);
+      var p = giaQui ? Promise.resolve(giaQui) : c.fetchRoomEvent(room.roomId, id).then(function (raw) { return c.getEventMapper()(raw); });
+      return p.then(function (ev) { return c.decryptEventIfNeeded(ev).then(function () { return ev; }); }).catch(function () { return null; });
+    })) : Promise.resolve([]);
+    return daFissati.then(function (evs) {
+      var migliore = null;
+      evs.concat(room.getLiveTimeline().getEvents()).forEach(function (ev) { var s = schedaDa(ev, uid); if (s && (!migliore || s.ts > migliore.ts)) migliore = s; });
+      return migliore;
+    });
+  }
+  function leggiAltro(uid) {
+    var pub = http('GET', '/profile/' + enc(uid) + '/' + enc(KEY)).then(function (r) { return r && r[KEY]; }, function (e) {
+      if (e && (e.httpStatus === 404 || e.errcode === 'M_NOT_FOUND')) return null;
+      throw e;
+    });
+    var card = leggiScheda(uid).catch(function () { return null; });
+    return Promise.all([pub.then(function (x) { return { ok: true, v: x }; }, function (e) { return { ok: false, e: e }; }), card]).then(function (r) {
+      if (!r[0].ok && !r[1]) throw r[0].e;
+      return daJson(unisci(r[0].ok ? r[0].v : null, r[1]));
+    });
+  }
+  function carica(uid, forza) {
+    var cur = PROF[uid];
+    if (cur && (cur.inCorso || (!forza && cur.letto && Date.now() - cur.letto < 60000))) return;
+    PROF[uid] = { profilo: cur && cur.profilo, letto: cur && cur.letto, inCorso: true };
+    var p = uid === io() ? leggiMio() : leggiAltro(uid);
+    p.then(function (prof) {
+      PROF[uid] = { profilo: prof, letto: Date.now() };
+      ridisegna();
+    }, function (e) {
+      if (window.console) console.warn('orizon profilo', uid, e);
+      PROF[uid] = { profilo: cur && cur.profilo, letto: Date.now(), errore: true };
+      ridisegna();
+    });
+    caricaComuni(uid);
+  }
+  /* gruppi e contatti in comune (getGroupsInCommon, getContactsInCommon) */
+  var COMUNI = {};
+  function caricaComuni(uid) {
+    if (uid === io() || (COMUNI[uid] && Date.now() - COMUNI[uid].t < 120000)) return;
+    COMUNI[uid] = { t: Date.now(), gruppi: [], contatti: [], quanti: 0 };
+    var c = cli(), S = X();
+    http('GET', '/user/mutual_rooms', undefined, '/_matrix/client/v1').catch(function () { return null; });
+    var q = '?user_id=' + enc(uid);
+    var prova = function (pref) { return c.http.authedRequest('GET', '/user/mutual_rooms', { user_id: uid }, undefined, { prefix: pref }); };
+    prova('/_matrix/client/v1').catch(function () { return prova('/_matrix/client/unstable/uk.half-shot.msc2666'); }).then(function (r) {
+      var ids = (r && (r.joined || r.joined_rooms)) || [];
+      COMUNI[uid].gruppi = ids.map(function (id) { return c.getRoom(id); }).filter(function (room) {
+        if (!room || room.getMyMembership() !== 'join' || S.eStorie(room) || S.eFolgore(room)) return false;
+        var dm = false; try { var d = (c.getAccountData('m.direct') || { getContent: function () { return {}; } }).getContent() || {}; Object.keys(d).forEach(function (u) { if ((d[u] || []).indexOf(room.roomId) >= 0) dm = true; }); } catch (e) { /* niente */ }
+        if (dm) return false;
+        try { if (room.isSpaceRoom()) return false; } catch (e) { /* niente */ }
+        return !!room.name;
+      }).map(function (room) { return { id: room.roomId, nome: room.name, mxc: room.getMxcAvatarUrl && room.getMxcAvatarUrl() }; })
+        .sort(function (a, b) { return a.nome.toLowerCase() < b.nome.toLowerCase() ? -1 : 1; });
+      ridisegna();
+    }, function () {});
+    void q;
+    /* i membri della stanza delle storie di una persona sono i suoi contatti */
+    var loro = stanzaStorieDi(uid);
+    S.stanzaMieStorie && Promise.resolve(loro).then(function (lr) {
+      if (!lr) return;
+      var mia = c.getRooms().filter(function (r) { return r.getMyMembership() === 'join' && S.eStorie(r) && !amiciStretti(r) && S.creatore(r) === io(); })[0];
+      if (!mia) return;
+      var miei = {};
+      mia.getJoinedMembers().forEach(function (m) { miei[m.userId] = true; });
+      var comuni = lr.getJoinedMembers().filter(function (m) { return miei[m.userId] && m.userId !== io() && m.userId !== uid; })
+        .map(function (m) { return { id: m.userId, nome: m.name || m.userId, mxc: m.getMxcAvatarUrl && m.getMxcAvatarUrl() }; })
+        .sort(function (a, b) { return a.nome.toLowerCase() < b.nome.toLowerCase() ? -1 : 1; });
+      COMUNI[uid].contatti = comuni.slice(0, 3); COMUNI[uid].quanti = comuni.length;
+      ridisegna();
+    });
+  }
+
+  /* ================================================================
+     disegnare: dove sta la pagina (scheda Profilo, o sopra la chat)
+     ================================================================ */
+  var VISTA = { uid: null, scheda: 'contenuti', sopra: null, versione: 0 };
+  var tRid = 0;
+  function ridisegna() {
+    if (tRid) return;
+    tRid = requestAnimationFrame(function () {
+      tRid = 0;
+      VISTA.versione++;
+      var S = X(); if (!S) return;
+      if (VISTA.sopra && VISTA.sopra.isConnected) { disegnaSopra(); return; }
+      if (S.S.scheda && /^pr-/.test(S.S.centro || '')) { S.S.dati = Object.assign({}, S.S.dati || {}, { chiave: 'pr' + VISTA.versione }); S.cambia(); }
+      else if (S.S.scheda === 'profilo') S.cambia();
+    });
+  }
+  /* apre il profilo di una persona da dove si è (window.__ozApriProfilo) */
+  function apri(uid) {
+    if (!uid) return;
+    var S = X(); if (!S) return;
+    VISTA.uid = uid;
+    VISTA.scheda = 'contenuti';
+    carica(uid, true);
+    if (window.__ozEmoji) window.__ozEmoji.aggiorna(uid);
+    if (S.S.scheda) { S.vai(uid === io() && S.S.scheda === 'profilo' ? 'pr-mio' : 'pr-altro', { uid: uid, chiave: 'pr' + (++VISTA.versione) }); return; }
+    apriSopra(uid);
+  }
+  function apriSopra(uid) {
+    chiudiSopra();
+    var el = h('div', { id: 'ozpr-sopra', class: 'ozs', role: 'dialog', 'aria-modal': 'false' });
+    X().fermaTasti(el);
+    VISTA.sopra = el;
+    document.body.appendChild(el);
+    posizionaSopra();
+    disegnaSopra();
+    document.addEventListener('keydown', escSopra, true);
+  }
+  function escSopra(e) { if (e.key === 'Escape' && VISTA.sopra && !$('.ozpr-modale')) { e.stopPropagation(); chiudiSopra(); } }
+  function chiudiSopra() {
+    if (VISTA.sopra) { VISTA.sopra.remove(); VISTA.sopra = null; }
+    document.removeEventListener('keydown', escSopra, true);
+  }
+  function posizionaSopra() {
+    var lp = $('.mx_LeftPanel') || $('.mx_RoomListPanel');
+    if (VISTA.sopra && lp) VISTA.sopra.style.left = Math.round(lp.getBoundingClientRect().right) + 'px';
+  }
+  function disegnaSopra() {
+    var el = VISTA.sopra; if (!el) return;
+    var y = el.scrollTop;
+    el.textContent = '';
+    el.appendChild(VISTA.modifica ? paginaModifica(chiudiModifica) : pagina(VISTA.uid, chiudiSopra));
+    el.scrollTop = y;
+  }
+  window.addEventListener('resize', posizionaSopra);
+  /* aperta un'altra chat o un'altra scheda, il profilo sopra si chiude */
+  window.addEventListener('hashchange', function () { chiudiSopra(); });
+
+  /* ---------- pezzi ---------- */
+  function nomeDi(uid) {
+    var c = cli(), u = null;
+    try { u = c.getUser(uid); } catch (e) { /* niente */ }
+    var n = u && u.displayName;
+    if (!n) { c.getRooms().some(function (r) { var m = r.getMember(uid); if (m && m.name && m.name !== uid) { n = m.name; return true; } return false; }); }
+    return n || uid.replace(/^@/, '').split(':')[0];
+  }
+  /* chi ha storie adesso: la stanza, e se ce ne sono di nuove */
+  function storieDiPersona(uid) {
+    var sp = X().storiePersone() || {};
+    if (uid === io()) return sp.mie && sp.mie.n ? { room: sp.mie.room, nuove: false } : null;
+    var x = (sp.altre || []).filter(function (a) { return a.autore && a.autore.id === uid; })[0];
+    return x ? { room: x.room, nuove: x.nuove } : null;
+  }
+  function mxcDi(uid) {
+    var c = cli(), u = null;
+    try { u = c.getUser(uid); } catch (e) { /* niente */ }
+    var m = u && u.avatarUrl;
+    if (!m) c.getRooms().some(function (r) { var mm = r.getMember(uid); var x = mm && mm.getMxcAvatarUrl && mm.getMxcAvatarUrl(); if (x) { m = x; return true; } return false; });
+    return m || null;
+  }
+  function visIcona(f, vis) {
+    var v = vis[f], n = v === 'everyone' ? 'mondo' : v === 'contacts' ? 'persone' : 'lucchetto';
+    var tt = t(v === 'everyone' ? 'orizon_profile_visibility_everyone' : v === 'contacts' ? 'orizon_profile_visibility_contacts' : 'orizon_profile_visibility_only_me');
+    return h('span', { class: 'ozpr-vis', title: tt, 'aria-label': tt, html: svg(n, 12) });
+  }
+  function immagine(m, cls, video) {
+    var el = h('span', { class: 'ozpr-img ' + (cls || '') });
+    var s = video ? anteprima(m) : sorgente(m);
+    if (s) X().media(s).then(function (u) { X().sfondo(el, u); }, function () { el.classList.add('rotta'); });
+    if (eVideo(m)) el.appendChild(h('span', { class: 'ozpr-play', html: svg('play', 16, true) }));
+    return el;
+  }
+  function chip(icona, testo, vis, f, cls) {
+    return h('span', { class: 'ozpr-chip ' + (cls || '') }, [icona ? ic(icona, 14) : null, h('span', { class: 'ozpr-chip-t', text: testo }), vis ? visIcona(f, vis) : null]);
+  }
+  function etichetta(icona, testo, dx) {
+    return h('div', { class: 'ozpr-etichetta' }, [h('span', { class: 'ozpr-pastiglia' }, [ic(icona, 13), h('span', { text: testo })]), dx ? h('span', { class: 'ozpr-et-dx', text: dx }) : null]);
+  }
+  function linkVero(s) { return /^https?:\/\//i.test(s) ? s : 'https://' + s; }
+  function linkCorto(s) { return String(s).replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, ''); }
+  function nomeLingua(code) {
+    try { var dn = new Intl.DisplayNames([document.documentElement.lang || 'it'], { type: 'language' }); var n = dn.of(code); return n ? n.charAt(0).toUpperCase() + n.slice(1) : code; } catch (e) { return code; }
+  }
+  var BANDIERE_LINGUA = { it: 'IT', en: 'GB', es: 'ES', fr: 'FR', de: 'DE', pt: 'PT', nl: 'NL', pl: 'PL', uk: 'UA', ru: 'RU', bg: 'BG', cs: 'CZ', sk: 'SK', da: 'DK', sv: 'SE', fi: 'FI',
+    et: 'EE', el: 'GR', hr: 'HR', hu: 'HU', lt: 'LT', lv: 'LV', ro: 'RO', sl: 'SI', ar: 'SA', zh: 'CN', ja: 'JP', ko: 'KR', tr: 'TR', hi: 'IN', sq: 'AL', sr: 'RS', no: 'NO', he: 'IL', fa: 'IR', ga: 'IE' };
+  function bandiera(cc) { return cc ? String.fromCodePoint.apply(null, cc.split('').map(function (x) { return 0x1F1E6 + x.charCodeAt(0) - 65; })) : ''; }
+  function dataCompleanno(b) {
+    try {
+      var d = new Date(2000, b.month - 1, b.day);
+      var s = d.toLocaleDateString(document.documentElement.lang || 'it', { day: 'numeric', month: 'long' });
+      return b.year ? s + ' ' + b.year : s;
+    } catch (e) { return b.day + '/' + b.month + (b.year ? '/' + b.year : ''); }
+  }
+  function oggiCompie(b) { var n = new Date(); return b && b.day === n.getDate() && b.month === n.getMonth() + 1; }
+  function relazione(k) {
+    return t({ single: 'orizon_profile_relationship_single', relationship_m: 'orizon_profile_relationship_m', relationship_f: 'orizon_profile_relationship_f',
+      married_m: 'orizon_profile_married_m', married_f: 'orizon_profile_married_f' }[k]);
+  }
+
+  /* ================================================================
+     la pagina del profilo (proprio o di un'altra persona)
+     ================================================================ */
+  function pagina(uid, chiudi) {
+    var S = X(), mio = uid === io();
+    if (!PROF[uid]) carica(uid);
+    var stato = PROF[uid] || {}, p = stato.profilo || pulisci({}), vis = mio ? miaVisibilita() : null;
+    var nome = nomeDi(uid), mxc = mxcDi(uid);
+    var pag = h('div', { class: 'ozpr-pagina' + (mio ? ' ozpr-mio' : '') });
+
+    /* in alto: il titolo, e le impostazioni (proprio) o la chiusura (altri) */
+    var testa = h('div', { class: 'ozpr-testa' }, [
+      chiudi ? h('button', { type: 'button', class: 'ozpr-tondo', 'aria-label': t('ozp_back'), onclick: chiudi, html: svg('sinistra', 20) }) : null,
+      h('h2', { class: 'ozpr-titolo', text: mio ? t('orizon_profile_tab') : nome }),
+      mio ? h('button', { type: 'button', class: 'ozpr-tondo', 'aria-label': t('ozp_settings'), title: t('ozp_settings'), onclick: apriImpostazioni, html: svg('ingranaggio', 19) }) : null
+    ]);
+    pag.appendChild(testa);
+    var col = h('div', { class: 'ozpr-colonna' });
+    pag.appendChild(col);
+
+    /* la copertina */
+    var cop = h('div', { class: 'ozpr-copertina' + (p.cover ? '' : ' vuota') });
+    if (p.cover) cop.appendChild(immagine(p.cover, 'ozpr-cop-img'));
+    if (mio) cop.appendChild(h('button', { type: 'button', class: 'ozpr-tondo ozpr-cop-cambia', 'aria-label': t(p.cover ? 'orizon_profile_cover_change' : 'orizon_profile_cover_add'),
+      title: t(p.cover ? 'orizon_profile_cover_change' : 'orizon_profile_cover_add'), onclick: function () { scegliCopertina(); }, html: svg('fotocamera', 18) }));
+    col.appendChild(cop);
+
+    /* la pillola grande: foto, nome, nota, bio, etichette, link, canzone, pulsanti */
+    var conStorie = storieDiPersona(uid);
+    var foto = h('button', { type: 'button', class: 'ozpr-foto' + (conStorie ? ' ozpr-foto-storie' : ''), 'aria-label': nome, onclick: function () {
+      if (conStorie) S.apriStorie(conStorie.room);
+      else if (mio) scegliFotoProfilo();
+    } }, [conStorie ? S.anello(uid, nome, mxc, 104, conStorie.nuove ? 'nuove' : 'viste') : S.avatar(uid, nome, mxc, 96)]);
+    var pil = h('div', { class: 'ozpr-pillola ozf-isola' });
+    var note = S.notePersone() || {}, nota = mio ? note.mia : (note.altre || []).filter(function (n) { return n.autore && n.autore.id === uid; })[0];
+    var testoNota = nota && nota.testo;
+    pil.appendChild(h('div', { class: 'ozpr-foto-riga' }, [foto, testoNota ? h('span', { class: 'ozpr-nota' }, [ic('nuvoletta', 13), h('span', { text: testoNota })]) : null]));
+    var nomeRiga = h('div', { class: 'ozpr-nome-riga' }, [S.nome(nome, uid, 'ozpr-nome')]);
+    /* nel proprio profilo, un tocco sul nome sceglie l'emoji accanto (come sull'app) */
+    if (mio && window.__ozEmoji) {
+      var EM = window.__ozEmoji, nn = nomeRiga.firstChild;
+      nn.classList.add('ozpr-nome-tocca'); nn.setAttribute('role', 'button'); nn.setAttribute('tabindex', '0'); nn.setAttribute('title', t('screen_orizon_name_emoji_title'));
+      nn.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.oz-sp')) return; EM.apriScelta(nome); });
+      nn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); EM.apriScelta(nome); } });
+      if (!EM.mia()) nomeRiga.appendChild(h('button', { type: 'button', class: 'ozpr-aggiungi-em', 'aria-label': t('screen_orizon_name_emoji_add'), title: t('screen_orizon_name_emoji_add'),
+        onclick: function () { EM.apriScelta(nome); }, html: svg('faccinaPiu', 17) }));
+    }
+    pil.appendChild(nomeRiga);
+    pil.appendChild(h('div', { class: 'ozpr-id', text: uid }));
+    if (p.birthday && oggiCompie(p.birthday)) pil.appendChild(h('div', { class: 'ozpr-auguri', text: t('orizon_profile_birthday_today') }));
+    if (p.bio) pil.appendChild(h('div', { class: 'ozpr-bio' }, [h('span', { text: p.bio }), mio ? visIcona('bio', vis) : null]));
+    var chips = h('div', { class: 'ozpr-chips' });
+    p.labels.forEach(function (l) { chips.appendChild(chip(null, l, mio ? vis : null, 'labels')); });
+    p.links.forEach(function (l) {
+      var a = h('a', { class: 'ozpr-chip ozpr-chip-link', href: linkVero(l), target: '_blank', rel: 'noreferrer noopener' }, [ic('link', 14), h('span', { class: 'ozpr-chip-t', text: linkCorto(l) }), mio ? visIcona('links', vis) : null]);
+      chips.appendChild(a);
+    });
+    if (p.song) chips.appendChild(chip('musica', p.song.title + (p.song.artist ? ' · ' + p.song.artist : ''), mio ? vis : null, 'song'));
+    if (chips.childNodes.length) pil.appendChild(chips);
+    if (mio && p.bio === '' && !chips.childNodes.length && !p.cover) pil.appendChild(h('p', { class: 'ozpr-vuoto', text: t('orizon_profile_empty_mine') }));
+    var tasti = h('div', { class: 'ozpr-tasti' });
+    if (mio) {
+      tasti.appendChild(h('button', { type: 'button', class: 'ozpr-tasto', onclick: apriModifica }, [ic('matita', 16), h('span', { text: t('orizon_profile_edit') })]));
+      tasti.appendChild(h('button', { type: 'button', class: 'ozpr-tondo ozpr-qr', 'aria-label': t('orizon_profile_qr_title', nome), title: t('orizon_profile_qr_title', nome), onclick: function () { mostraQr(uid, nome); }, html: svg('qr', 18) }));
+    } else {
+      tasti.appendChild(h('button', { type: 'button', class: 'ozpr-tasto ozpr-pieno', onclick: function () { scrivi(uid); } }, [ic('chat', 16), h('span', { text: t('orizon_profile_message') })]));
+      tasti.appendChild(h('button', { type: 'button', class: 'ozpr-tondo ozpr-qr', 'aria-label': t('orizon_profile_qr_title', nome), title: t('orizon_profile_qr_title', nome), onclick: function () { mostraQr(uid, nome); }, html: svg('qr', 18) }));
+    }
+    pil.appendChild(tasti);
+    col.appendChild(pil);
+    if (stato.inCorso && !stato.profilo) col.appendChild(h('div', { class: 'ozpr-carica', 'aria-hidden': 'true' }));
+
+    /* in evidenza */
+    if (p.highlights.length || mio) {
+      col.appendChild(etichetta('orologio', t('orizon_profile_highlights'), mio ? null : null));
+      var fila = h('div', { class: 'ozpr-evidenza' });
+      if (mio) fila.appendChild(h('button', { type: 'button', class: 'ozpr-ev ozpr-ev-nuova', onclick: nuovaEvidenza }, [h('span', { class: 'ozpr-ev-cerchio', html: svg('piu', 22) }), h('span', { class: 'ozpr-ev-t', text: t('orizon_profile_highlight_new') })]));
+      p.highlights.forEach(function (x) {
+        var c = h('span', { class: 'ozpr-ev-cerchio' }, [immagine(x.items[0], 'ozpr-ev-img', true)]);
+        fila.appendChild(h('button', { type: 'button', class: 'ozpr-ev', title: x.title, onclick: function () { guardaEvidenza(x, mio); } }, [c, h('span', { class: 'ozpr-ev-t', text: x.title || '·' })]));
+      });
+      col.appendChild(fila);
+    }
+
+    /* le schede: Contenuti · Interessi · Chi è */
+    var schede = [['contenuti', 'orizon_profile_tab_contents'], ['interessi', 'orizon_profile_interests'], ['chi', 'orizon_profile_about']];
+    var pill = h('div', { class: 'ozpr-schede ozf-isola', role: 'tablist' });
+    schede.forEach(function (s) {
+      var on = VISTA.scheda === s[0];
+      pill.appendChild(h('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'ozpr-scheda' + (on ? ' on' : ''), text: t(s[1]),
+        onclick: function () { VISTA.scheda = s[0]; ridisegna(); } }));
+    });
+    col.appendChild(pill);
+    if (VISTA.scheda === 'contenuti') contenuti(col, uid, p, mio, vis);
+    else if (VISTA.scheda === 'interessi') interessi(col, p, mio, vis);
+    else chiE(col, uid, p, mio, vis);
+    col.appendChild(h('div', { class: 'ozpr-fondo' }));
+    return pag;
+  }
+
+  function contenuti(col, uid, p, mio, vis) {
+    var S = X();
+    if (p.pinned_folgore) {
+      col.appendChild(etichetta('puntina', t('orizon_profile_pinned_folgore')));
+      var pf = p.pinned_folgore;
+      var card = h('div', { class: 'ozpr-card ozf-isola ozpr-fissata' }, [
+        h('div', { class: 'ozpr-fissata-t' }, [h('p', { text: pf.text }), h('span', { class: 'ozpr-quando', text: S.fa(pf.ts) })]),
+        pf.media ? immagine(pf.media, 'ozpr-fissata-img', true) : null,
+        mio ? h('div', { class: 'ozpr-fissata-az' }, [visIcona('pinned_folgore', vis), h('button', { type: 'button', class: 'ozpr-mini', onclick: togliFissata }, [ic('puntina', 13), h('span', { text: t('orizon_profile_unpin') })])]) : null
+      ]);
+      col.appendChild(card);
+    }
+    /* le storie di adesso */
+    var cs = storieDiPersona(uid), storie = cs ? S.storieDi(cs.room, uid) : [];
+    if (storie.length || mio) {
+      col.appendChild(etichetta('storie', t('orizon_profile_stories'), t('orizon_profile_contents_empty_hint')));
+      var fila = h('div', { class: 'ozpr-storie' });
+      storie.forEach(function (ev) {
+        var src = S.sorgenteDi(ev);
+        var el = h('button', { type: 'button', class: 'ozpr-storia', onclick: function () { S.apriStorie(cs.room); } }, [h('span', { class: 'ozpr-quando', text: S.fa(ev.getTs(), true) })]);
+        S.media(src.video ? (src.miniatura || src) : src).then(function (u) { if (!src.video || src.miniatura) S.sfondo(el, u); }, function () {});
+        fila.appendChild(el);
+      });
+      if (mio) fila.appendChild(h('button', { type: 'button', class: 'ozpr-storia ozpr-storia-nuova', onclick: function () { S.vai('st-nuova'); } }, [h('span', { html: svg('piu', 22) }), h('span', { text: t('orizon_profile_add_story') })]));
+      col.appendChild(fila);
+    }
+    /* le folgori delle ultime 12 ore */
+    var posts = [];
+    try { posts = (S.postFolgore() || []).filter(function (x) { return x.ev && x.ev.getSender() === uid; }); } catch (e) { /* niente */ }
+    if (posts.length) {
+      col.appendChild(etichetta('folgore', t('ozp_folgori')));
+      posts.forEach(function (x) {
+        var fissata = p.pinned_folgore && p.pinned_folgore.ts === x.ts;
+        col.appendChild(h('div', { class: 'ozpr-card ozf-isola ozpr-post' }, [
+          h('div', { class: 'ozpr-post-testa' }, [h('span', { class: 'ozpr-quando', text: S.fa(x.ts) }), h('span', { class: 'ozpr-restano' }, [ic('orologio', 12), h('span', { text: S.restano(x.ts) })])]),
+          x.testo ? h('p', { text: x.testo }) : null,
+          h('div', { class: 'ozpr-post-az' }, [
+            h('span', { class: 'ozpr-mini ozpr-cuori' }, [ic('cuore', 13), h('span', { text: String(x.cuori || 0) })]),
+            mio ? h('button', { type: 'button', class: 'ozpr-mini' + (fissata ? ' on' : ''), onclick: function () { if (fissata) togliFissata(); else fissaPost(x); } }, [ic('puntina', 13), h('span', { text: t(fissata ? 'orizon_profile_pinned' : 'orizon_profile_pin') })]) : null
+          ])
+        ]));
+      });
+    }
+    /* la galleria */
+    if (p.gallery.length || mio) {
+      col.appendChild(etichetta('galleria', t('orizon_profile_gallery'), p.gallery.length ? tn('orizon_profile_gallery_count', p.gallery.length) : null));
+      var g = h('div', { class: 'ozpr-galleria' });
+      if (mio && p.gallery.length < MAX.gallery) g.appendChild(h('button', { type: 'button', class: 'ozpr-g ozpr-g-nuova', 'aria-label': t('orizon_profile_gallery_add'), title: t('orizon_profile_gallery_add'), onclick: aggiungiGalleria, html: svg('piu', 24) }));
+      p.gallery.forEach(function (m, i) {
+        g.appendChild(h('button', { type: 'button', class: 'ozpr-g', onclick: function () { guardaFoto(p.gallery, i, mio ? function () { togliGalleria(i); } : null); } }, [immagine(m, 'ozpr-g-img', true)]));
+      });
+      col.appendChild(g);
+    }
+    if (!mio && !p.pinned_folgore && !storie.length && !posts.length && !p.gallery.length) col.appendChild(h('p', { class: 'ozpr-vuoto', text: t('orizon_profile_contents_empty_hint') }));
+  }
+
+  function interessi(col, p, mio, vis) {
+    if (!p.interests.length && !ha(p, 'tastes')) {
+      col.appendChild(h('p', { class: 'ozpr-vuoto', text: t('orizon_profile_interests_empty') + (mio ? ' · ' + t('orizon_profile_add_from_edit') : '') }));
+      return;
+    }
+    if (p.interests.length) {
+      col.appendChild(etichetta('stelline', t('orizon_profile_interests'), null));
+      var ch = h('div', { class: 'ozpr-chips ozpr-chips-fuori' });
+      p.interests.forEach(function (x) { ch.appendChild(chip(null, x)); });
+      if (mio) ch.appendChild(visIcona('interests', vis));
+      col.appendChild(ch);
+    }
+    if (ha(p, 'tastes')) {
+      col.appendChild(etichetta('cuore', t('orizon_profile_tastes')));
+      [['musica', 'orizon_profile_music', p.music], ['film', 'orizon_profile_movies', p.movies], ['libro', 'orizon_profile_books', p.books]].forEach(function (r) {
+        if (r[2]) col.appendChild(riga(r[0], r[2], t(r[1]), mio ? visIcona('tastes', vis) : null));
+      });
+    }
+  }
+  function riga(icona, titolo, sotto, dx) {
+    return h('div', { class: 'ozpr-riga ozf-isola' }, [h('span', { class: 'ozpr-riga-ic' }, [ic(icona, 18)]),
+      h('span', { class: 'ozpr-riga-t' }, [h('span', { class: 'ozpr-riga-sotto', text: sotto }), h('span', { class: 'ozpr-riga-titolo', text: titolo })]), dx || null]);
+  }
+  function chiE(col, uid, p, mio, vis) {
+    var vuota = !p.relationship && !p.city && !p.school && !p.work && !p.birthday && !p.languages.length;
+    if (vuota) col.appendChild(h('p', { class: 'ozpr-vuoto', text: t('orizon_profile_about_empty') + (mio ? ' · ' + t('orizon_profile_add_from_edit') : '') }));
+    else col.appendChild(etichetta('utente', t('orizon_profile_about')));
+    var V = function (f) { return mio ? visIcona(f, vis) : null; };
+    if (p.birthday) col.appendChild(riga('torta', oggiCompie(p.birthday) ? t('orizon_profile_birthday_today') : t('orizon_profile_birthday_on', dataCompleanno(p.birthday)), t('orizon_profile_birthday'), V('birthday')));
+    if (p.languages.length) col.appendChild(riga('lingue', p.languages.map(function (l) { return (bandiera(BANDIERE_LINGUA[l]) + ' ' + nomeLingua(l)).trim(); }).join(' · '), t('orizon_profile_languages'), V('languages')));
+    if (p.relationship) col.appendChild(riga('cuore', relazione(p.relationship), t('orizon_profile_relationship'), V('relationship')));
+    if (p.city) col.appendChild(riga('luogo', t('orizon_profile_lives_in', p.city), t('orizon_profile_city'), V('city')));
+    if (p.school) col.appendChild(riga('scuola', p.school + (p.school_detail ? ' · ' + p.school_detail : ''), t('orizon_profile_school'), V('school')));
+    if (p.work) col.appendChild(riga('lavoro', p.work + (p.work_detail ? ' · ' + p.work_detail : ''), t('orizon_profile_work'), V('work')));
+    if (!mio) {
+      var cm = COMUNI[uid] || {};
+      if (cm.quanti) {
+        var nomi = cm.contatti.map(function (x) { return x.nome; });
+        var frase = cm.quanti === 1 ? t('orizon_profile_known_by_both', nomi[0]) : cm.quanti === 2 ? t('orizon_profile_known_by_both_two', nomi[0], nomi[1]) : tn('orizon_profile_known_by_both_others', cm.quanti - 1, nomi[0]);
+        col.appendChild(h('div', { class: 'ozpr-comuni' }, [h('span', { class: 'ozpr-comuni-foto' }, cm.contatti.map(function (x) { return X().avatar(x.id, x.nome, x.mxc, 24); })), h('span', { text: frase })]));
+      }
+      if (cm.gruppi && cm.gruppi.length) {
+        col.appendChild(etichetta('persone', tn('orizon_profile_groups_in_common', cm.gruppi.length)));
+        var g = h('div', { class: 'ozpr-chips ozpr-chips-fuori' });
+        cm.gruppi.forEach(function (x) { g.appendChild(h('button', { type: 'button', class: 'ozpr-chip ozpr-chip-gruppo', onclick: function () { chiudiSopra(); X().apriChat(x.id); } }, [X().avatar(x.id, x.nome, x.mxc, 20), h('span', { class: 'ozpr-chip-t', text: x.nome })])); });
+        col.appendChild(g);
+      }
+    }
+  }
+
+  /* ---------- azioni ---------- */
+  function scrivi(uid) {
+    var S = X(), rid = S.trovaChat(uid);
+    chiudiSopra();
+    if (rid) S.apriChat(rid);
+    else S.dispatch({ action: 'view_start_chat_or_reuse', user_id: uid });
+  }
+  function apriImpostazioni() { X().dispatch({ action: 'view_user_settings' }); }
+  function permalink(uid) { return 'https://matrix.to/#/' + uid; }
+  function mostraQr(uid, nome) {
+    var K = window.__orizonKit || {}, link = permalink(uid);
+    var corpo = h('div', { class: 'ozpr-qr-corpo' }, [
+      h('div', { class: 'ozpr-qr-codice', html: K.qrSvg ? K.qrSvg(link, 220) : '' }),
+      h('p', { class: 'ozpr-piccolo', text: t('orizon_profile_qr_hint') }),
+      h('button', { type: 'button', class: 'ozpr-tasto', onclick: function () {
+        if (navigator.share) navigator.share({ url: link }).catch(function () {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { avviso(t('ozp_copied')); });
+      } }, [ic('condividi', 16), h('span', { text: t('orizon_profile_share_link') })])
+    ]);
+    modale(t('orizon_profile_qr_title', nome), corpo);
+  }
+
+  /* ---------- finestre (vetro, come i fogli del telefono) ---------- */
+  function modale(titolo, corpo, piede, largo) {
+    chiudiModale();
+    var fondo = h('div', { class: 'ozpr-modale', role: 'dialog', 'aria-modal': 'true', 'aria-label': titolo });
+    var box = h('div', { class: 'ozpr-modale-box ozs' + (largo ? ' largo' : '') }, [
+      h('div', { class: 'ozpr-modale-testa' }, [h('h3', { text: titolo }), h('button', { type: 'button', class: 'ozpr-tondo', 'aria-label': t('ozp_close'), onclick: chiudiModale, html: svg('x', 18) })]),
+      h('div', { class: 'ozpr-modale-corpo' }, [corpo]), piede || null
+    ]);
+    fondo.appendChild(box);
+    fondo.addEventListener('mousedown', function (e) { if (e.target === fondo) chiudiModale(); });
+    X().fermaTasti(fondo);
+    fondo.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); chiudiModale(); } });
+    document.body.appendChild(fondo);
+    setTimeout(function () { var f = $('input, textarea, select', box); if (f) f.focus(); }, 30);
+    return box;
+  }
+  function chiudiModale() { var m = $('.ozpr-modale'); if (m) m.remove(); }
+
+  /* ---------- foto: profilo, copertina, galleria (cifrate come sull'app) ---------- */
+  function scegliImmagine(cb) { X().scegliFile('image/*', function (f) { if (f.size > 10 * 1024 * 1024) { avviso(t('orizon_profile_image_too_big')); return; } cb(f); }); }
+  /* una foto rimpicciolita a «lato» px e salvata come JPEG 85 (o la GIF com'è) */
+  function preparaImmagine(file, lato) {
+    var tipo = (file.type || '').toLowerCase();
+    return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () { return createImageBitmap(file); }).then(function (bmp) {
+      if (tipo === 'image/gif') return { blob: file, tipo: tipo, w: bmp.width, h: bmp.height };
+      var f = Math.min(1, lato / Math.max(bmp.width, bmp.height)), W = Math.round(bmp.width * f), H = Math.round(bmp.height * f);
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(bmp, 0, 0, W, H);
+      return new Promise(function (ok) { cv.toBlob(function (b) { ok({ blob: b, tipo: 'image/jpeg', w: W, h: H }); }, 'image/jpeg', 0.85); });
+    });
+  }
+  /* cifra e carica: il file come lo scrive il profilo (MediaJson) */
+  function caricaCifrato(blob, tipo, w, hh) {
+    return X().carica(blob, tipo, 'orizon', true).then(function (r) {
+      var f = r.file, m = { url: f.url, key: f.key.k, iv: f.iv, sha256: f.hashes.sha256, mimetype: tipo };
+      if (w) m.w = w; if (hh) m.h = hh;
+      return m;
+    });
+  }
+  function scegliFotoProfilo() {
+    scegliImmagine(function (f) {
+      preparaImmagine(f, 1024).then(function (x) {
+        return cli().uploadContent(x.blob, { type: x.tipo, includeFilename: false }).then(function (r) { return cli().setAvatarUrl(r.content_uri); });
+      }).then(function () { ridisegna(); }, function () { avviso(t('orizon_profile_save_error')); });
+    });
+  }
+  function scegliCopertina() {
+    scegliImmagine(function (f) { sistemaCopertina(f); });
+  }
+  /* lo schermo per sistemare la copertina nel riquadro: si sposta trascinando e si ingrandisce con la rotella */
+  function sistemaCopertina(file) {
+    var url = URL.createObjectURL(file), img = new Image();
+    var cornice = h('div', { class: 'ozpr-sistema' }), dentro = h('img', { class: 'ozpr-sistema-img', alt: '', draggable: 'false' });
+    var cerchio = h('span', { class: 'ozpr-sistema-cerchio', 'aria-hidden': 'true' });
+    cornice.appendChild(dentro); cornice.appendChild(cerchio);
+    var st = { s: 1, x: 0, y: 0, min: 1 };
+    var W = 560, H = Math.round(560 * 9 / 16);
+    function metti() { dentro.style.transform = 'translate(' + st.x + 'px,' + st.y + 'px) scale(' + st.s + ')'; }
+    function limita() {
+      var w = img.naturalWidth * st.s, hh = img.naturalHeight * st.s;
+      st.x = Math.min(0, Math.max(W - w, st.x)); st.y = Math.min(0, Math.max(H - hh, st.y));
+    }
+    img.onload = function () {
+      st.min = Math.max(W / img.naturalWidth, H / img.naturalHeight); st.s = st.min;
+      st.x = (W - img.naturalWidth * st.s) / 2; st.y = (H - img.naturalHeight * st.s) / 2;
+      dentro.src = url; metti();
+    };
+    img.src = url;
+    var trasc = null;
+    cornice.addEventListener('pointerdown', function (e) { trasc = { x: e.clientX, y: e.clientY, sx: st.x, sy: st.y }; cornice.setPointerCapture(e.pointerId); });
+    cornice.addEventListener('pointermove', function (e) { if (!trasc) return; st.x = trasc.sx + e.clientX - trasc.x; st.y = trasc.sy + e.clientY - trasc.y; limita(); metti(); });
+    cornice.addEventListener('pointerup', function () { trasc = null; });
+    cornice.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var r = cornice.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+      var ns = Math.max(st.min, Math.min(st.min * 4, st.s * (e.deltaY < 0 ? 1.08 : 1 / 1.08)));
+      st.x = px - (px - st.x) * ns / st.s; st.y = py - (py - st.y) * ns / st.s; st.s = ns; limita(); metti();
+    }, { passive: false });
+    var corpo = h('div', {}, [cornice, h('p', { class: 'ozpr-piccolo', text: t('ozp_cover_move') }), h('p', { class: 'ozpr-piccolo', text: t('orizon_profile_cover_circle') })]);
+    var piede = h('div', { class: 'ozpr-modale-piede' }, [
+      h('button', { type: 'button', class: 'ozpr-tasto', onclick: function () { chiudiModale(); URL.revokeObjectURL(url); } }, [h('span', { text: t('ozp_cancel') })]),
+      h('button', { type: 'button', class: 'ozpr-tasto ozpr-pieno', onclick: function (ev) {
+        var b = ev.currentTarget; b.disabled = true;
+        var out = document.createElement('canvas'); out.width = 1600; out.height = 900;
+        var k = 1600 / W;
+        out.getContext('2d').drawImage(img, st.x * k, st.y * k, img.naturalWidth * st.s * k, img.naturalHeight * st.s * k);
+        out.toBlob(function (blob) {
+          caricaCifrato(blob, 'image/jpeg', 1600, 900).then(function (m) {
+            URL.revokeObjectURL(url); chiudiModale();
+            var p = mioProfilo(); p.cover = m; salvaMio(p, miaVisibilita());
+          }, function () { b.disabled = false; avviso(t('orizon_profile_save_error')); });
+        }, 'image/jpeg', 0.85);
+      } }, [h('span', { text: t('orizon_profile_cover_use') })])
+    ]);
+    modale(t('orizon_profile_cover'), corpo, piede, true);
+  }
+  function aggiungiGalleria() {
+    scegliImmagine(function (f) {
+      avviso(t('ozp_uploading'));
+      preparaImmagine(f, 1600).then(function (x) { return caricaCifrato(x.blob, x.tipo, x.w, x.h); }).then(function (m) {
+        var p = mioProfilo(); p.gallery = [m].concat(p.gallery).slice(0, MAX.gallery); salvaMio(p, miaVisibilita());
+      }, function () { avviso(t('orizon_profile_save_error')); });
+    });
+  }
+  function togliGalleria(i) {
+    conferma(t('orizon_profile_gallery_remove'), function () { var p = mioProfilo(); p.gallery.splice(i, 1); salvaMio(p, miaVisibilita()); chiudiModale(); });
+  }
+  function conferma(testo, si) {
+    var piede = h('div', { class: 'ozpr-modale-piede' }, [
+      h('button', { type: 'button', class: 'ozpr-tasto', onclick: chiudiModale }, [h('span', { text: t('ozp_cancel') })]),
+      h('button', { type: 'button', class: 'ozpr-tasto ozpr-rosso', onclick: si }, [h('span', { text: t('ozp_remove') })])
+    ]);
+    modale(testo, h('div'), piede);
+  }
+  /* una foto o un video grande, con le frecce per le altre */
+  function guardaFoto(lista, i, togli) {
+    var m = lista[i];
+    var vista = h('div', { class: 'ozpr-lente' });
+    X().media(sorgente(m)).then(function (u) {
+      vista.appendChild(eVideo(m) ? h('video', { src: u, controls: true, autoplay: true, playsinline: true }) : h('img', { src: u, alt: '' }));
+    }, function () {});
+    var piede = h('div', { class: 'ozpr-modale-piede' }, [
+      lista.length > 1 ? h('button', { type: 'button', class: 'ozpr-tondo', 'aria-label': t('ozp_previous'), onclick: function () { guardaFoto(lista, (i - 1 + lista.length) % lista.length, togli); }, html: svg('sinistra', 18) }) : null,
+      h('span', { class: 'ozpr-piccolo', text: (i + 1) + ' / ' + lista.length }),
+      lista.length > 1 ? h('button', { type: 'button', class: 'ozpr-tondo', 'aria-label': t('ozp_next'), onclick: function () { guardaFoto(lista, (i + 1) % lista.length, togli); }, html: svg('destra', 18) }) : null,
+      togli ? h('button', { type: 'button', class: 'ozpr-tasto ozpr-rosso', onclick: togli }, [ic('cestino', 15), h('span', { text: t('ozp_remove') })]) : null
+    ]);
+    modale(t('orizon_profile_gallery'), vista, piede, true);
+  }
+  function guardaEvidenza(x, mio) {
+    var i = 0, vista = h('div', { class: 'ozpr-lente ozpr-lente-storia' });
+    var barre = h('div', { class: 'ozpr-barre' }, x.items.map(function () { return h('span'); }));
+    var tm = 0;
+    function mostra() {
+      clearTimeout(tm);
+      vista.textContent = ''; vista.appendChild(barre);
+      Array.prototype.forEach.call(barre.children, function (b, k) { b.className = k < i ? 'fatta' : k === i ? 'ora' : ''; });
+      var m = x.items[i];
+      X().media(sorgente(m)).then(function (u) {
+        var el = eVideo(m) ? h('video', { src: u, autoplay: true, playsinline: true }) : h('img', { src: u, alt: '' });
+        vista.appendChild(el);
+        if (eVideo(m)) el.addEventListener('ended', avanti); else tm = setTimeout(avanti, 5000);
+      }, function () { tm = setTimeout(avanti, 1500); });
+    }
+    function avanti() { if (!vista.isConnected) return; if (i < x.items.length - 1) { i++; mostra(); } else chiudiModale(); }
+    vista.addEventListener('click', function (e) { var r = vista.getBoundingClientRect(); if (e.clientX - r.left < r.width / 3) { i = Math.max(0, i - 1); mostra(); } else avanti(); });
+    var piede = mio ? h('div', { class: 'ozpr-modale-piede' }, [h('button', { type: 'button', class: 'ozpr-tasto ozpr-rosso', onclick: function () {
+      conferma(t('orizon_profile_highlight_remove', x.title), function () {
+        var p = mioProfilo(); p.highlights = p.highlights.filter(function (y) { return y.id !== x.id; }); salvaMio(p, miaVisibilita()); chiudiModale();
+      });
+    } }, [ic('cestino', 15), h('span', { text: t('ozp_remove') })])]) : null;
+    modale(x.title || t('orizon_profile_highlights'), vista, piede, true);
+    mostra();
+  }
+  /* una storia nuova in evidenza: si scelgono, in ordine, tra le proprie storie delle ultime 12 ore (si copiano: le storie spariscono) */
+  function nuovaEvidenza() {
+    var S = X(), sp = S.storiePersone() || {}, mie = sp.mie && sp.mie.room ? S.storieDi(sp.mie.room, io()) : [];
+    if (!mie.length) { modale(t('orizon_profile_highlight_new_title'), h('p', { class: 'ozpr-piccolo', text: t('orizon_profile_highlight_no_stories') })); return; }
+    var scelte = [], titolo = h('input', { type: 'text', class: 'ozpr-campo', maxlength: '40', placeholder: t('orizon_profile_highlight_title_hint') });
+    var griglia = h('div', { class: 'ozpr-scegli' });
+    mie.forEach(function (ev) {
+      var src = S.sorgenteDi(ev), el = h('button', { type: 'button', class: 'ozpr-scegli-st' }, [h('span', { class: 'ozpr-numero' })]);
+      if (!src.video || src.miniatura) S.media(src.video ? src.miniatura : src).then(function (u) { S.sfondo(el, u); }, function () {});
+      el.onclick = function () {
+        var k = scelte.indexOf(ev);
+        if (k >= 0) scelte.splice(k, 1); else if (scelte.length < MAX.highlightItems) scelte.push(ev);
+        Array.prototype.forEach.call(griglia.children, function (b, j) { var n = scelte.indexOf(mie[j]); b.classList.toggle('on', n >= 0); b.firstChild.textContent = n >= 0 ? String(n + 1) : ''; });
+      };
+      griglia.appendChild(el);
+    });
+    var corpo = h('div', {}, [h('p', { class: 'ozpr-piccolo', text: t('orizon_profile_highlight_pick') }), griglia, titolo]);
+    var piede = h('div', { class: 'ozpr-modale-piede' }, [h('button', { type: 'button', class: 'ozpr-tasto ozpr-pieno', onclick: function (e) {
+      if (!scelte.length) return;
+      var b = e.currentTarget; b.disabled = true;
+      Promise.all(scelte.map(copiaStoria)).then(function (items) {
+        var p = mioProfilo();
+        p.highlights = p.highlights.concat([{ id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), title: taglia(titolo.value, MAX.highlightTitle), items: items }]).slice(0, MAX.highlights);
+        salvaMio(p, miaVisibilita()); chiudiModale();
+      }, function () { b.disabled = false; avviso(t('orizon_profile_save_error')); });
+    } }, [h('span', { text: t('orizon_profile_add') })])]);
+    modale(t('orizon_profile_highlight_new_title'), corpo, piede, true);
+  }
+  /* copia un file di una storia in un file nuovo del profilo (copyMedia) */
+  function copiaFile(src, tipo) {
+    return X().media(src).then(function (u) { return fetch(u).then(function (r) { return r.blob(); }); }).then(function (b) {
+      return caricaCifrato(new Blob([b], { type: tipo }), tipo);
+    });
+  }
+  function copiaStoria(ev) {
+    var S = X(), src = S.sorgenteDi(ev), ct = ev.getContent() || {}, inf = ct.info || {}, tipo = src.tipo;
+    return copiaFile(src, tipo).then(function (m) {
+      if (inf.w) m.w = inf.w; if (inf.h) m.h = inf.h;
+      if (src.miniatura && src.video) return copiaFile(src.miniatura, 'image/jpeg').then(function (th) { m.thumb = th; return m; }, function () { return m; });
+      return m;
+    });
+  }
+  function fissaPost(x) {
+    var S = X(), fatto = function (media) {
+      var p = mioProfilo(); p.pinned_folgore = { text: Array.from(x.testo || '').slice(0, MAX.pinned).join(''), media: media || null, ts: x.ts }; salvaMio(p, miaVisibilita());
+    };
+    var f = x.foto;
+    if (f && (f.url || f.file)) {
+      copiaFile({ url: f.url, file: f.file, tipo: f.tipo }, f.tipo).then(function (m) {
+        if (f.w) m.w = f.w; if (f.h) m.h = f.h;
+        if (f.video && f.mini) return copiaFile(f.mini, 'image/jpeg').then(function (th) { m.thumb = th; return m; }, function () { return m; });
+        return m;
+      }).then(fatto, function () { fatto(null); });
+    } else fatto(null);
+    void S;
+  }
+  function togliFissata() { var p = mioProfilo(); p.pinned_folgore = null; salvaMio(p, miaVisibilita()); }
+
+  /* ================================================================
+     Modifica profilo: righe divise in gruppi, ognuna col suo foglio (come OrizonEditProfileView)
+     ================================================================ */
+  var VOCI = {
+    bio: { icona: 'testo', titolo: 'orizon_profile_bio' },
+    labels: { icona: 'etichetta', titolo: 'orizon_profile_labels' },
+    links: { icona: 'link', titolo: 'orizon_profile_link' },
+    song: { icona: 'musica', titolo: 'orizon_profile_song' },
+    relationship: { icona: 'cuore', titolo: 'orizon_profile_relationship' },
+    city: { icona: 'luogo', titolo: 'orizon_profile_city' },
+    school: { icona: 'scuola', titolo: 'orizon_profile_school' },
+    work: { icona: 'lavoro', titolo: 'orizon_profile_work' },
+    birthday: { icona: 'torta', titolo: 'orizon_profile_birthday' },
+    languages: { icona: 'lingue', titolo: 'orizon_profile_languages' },
+    interests: { icona: 'stelline', titolo: 'orizon_profile_interests' },
+    tastes: { icona: 'cuore', titolo: 'orizon_profile_tastes' },
+    pinned_folgore: { icona: 'puntina', titolo: 'orizon_profile_pinned_folgore' },
+    highlights: { icona: 'orologio', titolo: 'orizon_profile_highlights' },
+    gallery: { icona: 'galleria', titolo: 'orizon_profile_gallery' },
+    cover: { icona: 'fotocamera', titolo: 'orizon_profile_cover' }
+  };
+  var GRUPPI = [['orizon_profile_group_you', ['bio', 'labels', 'links', 'song']], ['orizon_profile_about', ['relationship', 'city', 'school', 'work', 'birthday', 'languages']],
+    ['orizon_profile_interests', ['interests', 'tastes']], ['orizon_profile_tab_contents', ['pinned_folgore', 'highlights', 'gallery']]];
+  function valoreBreve(p, f) {
+    switch (f) {
+      case 'bio': return p.bio;
+      case 'labels': return p.labels.join(' · ');
+      case 'links': return p.links.map(linkCorto).join(' · ');
+      case 'song': return p.song ? p.song.title + (p.song.artist ? ' · ' + p.song.artist : '') : '';
+      case 'relationship': return p.relationship ? relazione(p.relationship) : '';
+      case 'city': return p.city;
+      case 'school': return p.school + (p.school_detail ? ' · ' + p.school_detail : '');
+      case 'work': return p.work + (p.work_detail ? ' · ' + p.work_detail : '');
+      case 'birthday': return p.birthday ? dataCompleanno(p.birthday) : '';
+      case 'languages': return p.languages.map(nomeLingua).join(' · ');
+      case 'interests': return p.interests.join(' · ');
+      case 'tastes': return [p.music, p.movies, p.books].filter(Boolean).join(' · ');
+      case 'pinned_folgore': return p.pinned_folgore ? p.pinned_folgore.text : '';
+      case 'highlights': return p.highlights.length ? tn('orizon_profile_highlights_count', p.highlights.length) : '';
+      case 'gallery': return p.gallery.length ? tn('orizon_profile_gallery_count', p.gallery.length) : '';
+      case 'cover': return p.cover ? '✓' : '';
+    }
+    return '';
+  }
+  function apriModifica() {
+    var S = X();
+    if (VISTA.sopra) { VISTA.modifica = true; disegnaSopra(); return; }
+    S.vai('pr-modifica', { chiave: 'pr' + (++VISTA.versione) });
+  }
+  function chiudiModifica() {
+    var S = X();
+    if (VISTA.sopra) { VISTA.modifica = false; disegnaSopra(); return; }
+    S.vai(S.S.scheda === 'profilo' ? 'pr-mio' : 'pr-altro', { uid: io(), chiave: 'pr' + (++VISTA.versione) });
+  }
+  function paginaModifica(indietro) {
+    var p = mioProfilo(), vis = miaVisibilita(), me = io(), nome = nomeDi(me);
+    var pag = h('div', { class: 'ozpr-pagina ozpr-modifica' });
+    pag.appendChild(h('div', { class: 'ozpr-testa' }, [
+      h('button', { type: 'button', class: 'ozpr-tondo', 'aria-label': t('ozp_back'), onclick: indietro, html: svg('sinistra', 20) }),
+      h('h2', { class: 'ozpr-titolo', text: t('orizon_profile_edit') })
+    ]));
+    var col = h('div', { class: 'ozpr-colonna' });
+    pag.appendChild(col);
+    /* copertina e foto: si cambiano toccandole */
+    var cop = h('button', { type: 'button', class: 'ozpr-copertina ozpr-cop-tocca' + (p.cover ? '' : ' vuota'), 'aria-label': t('orizon_profile_cover_change'), onclick: scegliCopertina }, [p.cover ? immagine(p.cover, 'ozpr-cop-img') : null, h('span', { class: 'ozpr-cop-segno', html: svg('fotocamera', 20) })]);
+    col.appendChild(cop);
+    col.appendChild(h('div', { class: 'ozpr-mod-foto' }, [
+      h('button', { type: 'button', class: 'ozpr-foto ozpr-foto-tocca', 'aria-label': t('orizon_profile_avatar_change'), onclick: scegliFotoProfilo }, [X().avatar(me, nome, mxcDi(me), 88), h('span', { class: 'ozpr-cop-segno', html: svg('fotocamera', 16) })]),
+      h('p', { class: 'ozpr-piccolo', text: t('orizon_profile_edit_tap_hint') })
+    ]));
+    GRUPPI.forEach(function (g, gi) {
+      col.appendChild(h('div', { class: 'ozpr-gruppo-titolo', text: t(g[0]) }));
+      var isola = h('div', { class: 'ozpr-isola-righe ozf-isola' });
+      /* l'emoji accanto al nome, in cima al primo gruppo (la sceglie il suo foglio, parte 16) */
+      if (gi === 0 && window.__ozEmoji) isola.appendChild(window.__ozEmoji.rigaModifica(nome));
+      g[1].forEach(function (f) {
+        var v = valoreBreve(p, f), voce = VOCI[f];
+        isola.appendChild(h('button', { type: 'button', class: 'ozpr-mod-riga', onclick: function () { foglio(f); } }, [
+          h('span', { class: 'ozpr-riga-ic' }, [ic(voce.icona, 18)]),
+          h('span', { class: 'ozpr-riga-t' }, [h('span', { class: 'ozpr-riga-sotto', text: t(voce.titolo) }), h('span', { class: 'ozpr-riga-titolo' + (v ? '' : ' vuoto'), text: v || t('orizon_profile_add') })]),
+          visIcona(f, vis), h('span', { class: 'ozpr-chevron', html: svg('destra', 16) })
+        ]));
+      });
+      col.appendChild(isola);
+    });
+    col.appendChild(h('p', { class: 'ozpr-piccolo ozpr-nota-vis', text: t('orizon_profile_visibility_note') }));
+    col.appendChild(h('p', { class: 'ozpr-piccolo ozpr-nota-vis', text: t('orizon_profile_media_note') }));
+    col.appendChild(h('div', { class: 'ozpr-fondo' }));
+    return pag;
+  }
+  function campo(valore, segnaposto, max, area) {
+    return h(area ? 'textarea' : 'input', { class: 'ozpr-campo', type: area ? null : 'text', value: area ? null : valore, text: area ? valore : null, placeholder: segnaposto || '', maxlength: max ? String(max * 2) : null, rows: area ? '3' : null });
+  }
+  /* il foglio di una voce: cosa si scrive o si sceglie, chi lo vede, e «Fatto» */
+  function foglio(f) {
+    var p = mioProfilo(), vis = miaVisibilita(), corpo = h('div', { class: 'ozpr-foglio' }), leggi = null;
+    if (f === 'bio') { var a = campo(p.bio, t('orizon_profile_bio_hint'), MAX.bio, true); corpo.appendChild(a); leggi = function () { p.bio = a.value; }; }
+    else if (f === 'labels') { var l = campo(p.labels.join(', '), t('orizon_profile_labels_hint')); corpo.appendChild(l); leggi = function () { p.labels = l.value.split(','); }; }
+    else if (f === 'links') { var k = campo(p.links.join('\n'), t('orizon_profile_links_hint'), 400, true); corpo.appendChild(k); leggi = function () { p.links = k.value.split('\n'); }; }
+    else if (f === 'song') {
+      var s1 = campo(p.song ? p.song.title : '', t('orizon_profile_song_title'), MAX.corto), s2 = campo(p.song ? p.song.artist : '', t('orizon_profile_song_artist'), MAX.corto);
+      corpo.appendChild(s1); corpo.appendChild(s2); leggi = function () { p.song = { title: s1.value, artist: s2.value }; };
+    } else if (f === 'relationship') {
+      var scelta = p.relationship, sc = h('div', { class: 'ozpr-scelte' });
+      [null].concat(RELAZIONI).forEach(function (r) {
+        var b = h('button', { type: 'button', class: 'ozpr-scelta' + (scelta === r ? ' on' : ''), text: r ? relazione(r) : t('orizon_profile_relationship_none') });
+        b.onclick = function () { scelta = r; Array.prototype.forEach.call(sc.children, function (x) { x.classList.toggle('on', x === b); }); };
+        sc.appendChild(b);
+      });
+      corpo.appendChild(sc); leggi = function () { p.relationship = scelta; };
+    } else if (f === 'city') { var ci = campo(p.city, 'Roma', MAX.corto); corpo.appendChild(ci); leggi = function () { p.city = ci.value; }; }
+    else if (f === 'school') {
+      var sc1 = campo(p.school, t('orizon_profile_school'), MAX.corto), sc2 = campo(p.school_detail, t('orizon_profile_school_detail_hint'), MAX.corto);
+      corpo.appendChild(sc1); corpo.appendChild(sc2); leggi = function () { p.school = sc1.value; p.school_detail = sc2.value; };
+    } else if (f === 'work') {
+      var w1 = campo(p.work, t('orizon_profile_work'), MAX.corto), w2 = campo(p.work_detail, t('orizon_profile_work_detail_hint'), MAX.corto);
+      corpo.appendChild(w1); corpo.appendChild(w2); leggi = function () { p.work = w1.value; p.work_detail = w2.value; };
+    } else if (f === 'birthday') {
+      var b0 = p.birthday || {}, d = h('input', { type: 'number', class: 'ozpr-campo', min: '1', max: '31', value: b0.day || '', placeholder: t('orizon_profile_birthday_day') });
+      var mese = h('select', { class: 'ozpr-campo' });
+      mese.appendChild(h('option', { value: '', text: t('orizon_profile_birthday_month') }));
+      for (var mi = 1; mi <= 12; mi++) {
+        var nm = new Date(2000, mi - 1, 1).toLocaleDateString(document.documentElement.lang || 'it', { month: 'long' });
+        mese.appendChild(h('option', { value: String(mi), text: nm, selected: b0.month === mi ? true : null }));
+      }
+      var y = h('input', { type: 'number', class: 'ozpr-campo', min: '1900', max: '2100', value: b0.year || '', placeholder: t('orizon_profile_birthday_year') });
+      var errore = h('p', { class: 'ozpr-errore', hidden: true, text: t('orizon_profile_birthday_wrong') });
+      corpo.appendChild(h('div', { class: 'ozpr-tre' }, [d, mese, y])); corpo.appendChild(errore);
+      leggi = function () {
+        if (!d.value && !mese.value) { p.birthday = null; return true; }
+        var nb = { day: +d.value, month: +mese.value, year: y.value ? +y.value : null };
+        if (!compleannoValido(nb)) { errore.hidden = false; return false; }
+        p.birthday = nb; return true;
+      };
+    } else if (f === 'languages') {
+      var tutte = ['it', 'en', 'es', 'fr', 'de', 'pt', 'uk', 'ru', 'pl', 'ro', 'nl', 'el', 'bg', 'cs', 'sk', 'hr', 'sl', 'hu', 'da', 'sv', 'fi', 'et', 'lv', 'lt', 'sq', 'sr', 'tr', 'ar', 'zh', 'ja', 'ko', 'hi'];
+      var sel = p.languages.slice(), cl = h('div', { class: 'ozpr-scelte ozpr-scelte-lingue' });
+      tutte.forEach(function (lc) {
+        var b = h('button', { type: 'button', class: 'ozpr-scelta' + (sel.indexOf(lc) >= 0 ? ' on' : ''), text: (bandiera(BANDIERE_LINGUA[lc]) + ' ' + nomeLingua(lc)).trim() });
+        b.onclick = function () { var i = sel.indexOf(lc); if (i >= 0) sel.splice(i, 1); else if (sel.length < MAX.languages) sel.push(lc); b.classList.toggle('on', sel.indexOf(lc) >= 0); };
+        cl.appendChild(b);
+      });
+      corpo.appendChild(cl); leggi = function () { p.languages = sel; };
+    } else if (f === 'interests') { var it = campo(p.interests.join(', '), t('orizon_profile_interests_hint'), 400, true); corpo.appendChild(it); leggi = function () { p.interests = it.value.split(','); }; }
+    else if (f === 'tastes') {
+      var m1 = campo(p.music, t('orizon_profile_music'), MAX.lungo), m2 = campo(p.movies, t('orizon_profile_movies'), MAX.lungo), m3 = campo(p.books, t('orizon_profile_books'), MAX.lungo);
+      corpo.appendChild(m1); corpo.appendChild(m2); corpo.appendChild(m3); leggi = function () { p.music = m1.value; p.movies = m2.value; p.books = m3.value; };
+    } else {
+      corpo.appendChild(h('p', { class: 'ozpr-piccolo', text: t('orizon_profile_added_from_profile') }));
+    }
+    /* chi lo vede */
+    var v = vis[f], vs = h('div', { class: 'ozpr-scelte ozpr-chi' });
+    [['everyone', 'mondo', 'orizon_profile_visibility_everyone'], ['contacts', 'persone', 'orizon_profile_visibility_contacts'], ['only_me', 'lucchetto', 'orizon_profile_visibility_only_me']].forEach(function (o) {
+      var b = h('button', { type: 'button', class: 'ozpr-scelta' + (v === o[0] ? ' on' : '') }, [ic(o[1], 14), h('span', { text: t(o[2]) })]);
+      b.onclick = function () { v = o[0]; Array.prototype.forEach.call(vs.children, function (x) { x.classList.toggle('on', x === b); }); };
+      vs.appendChild(b);
+    });
+    corpo.appendChild(h('div', { class: 'ozpr-gruppo-titolo', text: t('orizon_profile_who_sees') }));
+    corpo.appendChild(vs);
+    var piede = h('div', { class: 'ozpr-modale-piede' }, [h('button', { type: 'button', class: 'ozpr-tasto ozpr-pieno', onclick: function () {
+      if (leggi && leggi() === false) return;
+      vis[f] = v;
+      salvaMio(p, vis);
+      chiudiModale();
+    } }, [h('span', { text: t('orizon_profile_done') })])]);
+    modale(t(VOCI[f].titolo), corpo, piede);
+  }
+
+  /* ================================================================
+     la colonna di sinistra della scheda Profilo
+     ================================================================ */
+  function colonna() {
+    var S = X(), me = io(), nome = nomeDi(me), p = (PROF[me] && PROF[me].profilo) || mioProfilo();
+    if (!PROF[me]) carica(me);
+    var card = h('button', { type: 'button', class: 'ozpr-sx-card ozf-isola', onclick: function () { S.vai('pr-mio', { uid: me, chiave: 'pr' + (++VISTA.versione) }); } }, [
+      S.avatar(me, nome, mxcDi(me), 52),
+      h('span', { class: 'ozpr-sx-t' }, [S.nome(nome, me, 'ozpr-sx-nome'), h('span', { class: 'ozpr-sx-id', text: me }), p.bio ? h('span', { class: 'ozpr-sx-bio', text: p.bio }) : null])
+    ]);
+    var voci = h('div', { class: 'ozf-isola ozpr-sx-voci' }, [
+      h('button', { type: 'button', class: 'ozf-riga', onclick: apriModifica }, [ic('matita', 18), h('span', { class: 'ozf-tx' }, [h('span', { class: 'ozf-nome', text: t('orizon_profile_edit') })])]),
+      h('button', { type: 'button', class: 'ozf-riga', onclick: function () { mostraQr(me, nome); } }, [ic('qr', 18), h('span', { class: 'ozf-tx' }, [h('span', { class: 'ozf-nome', text: t('orizon_profile_qr_title', nome) })])]),
+      h('button', { type: 'button', class: 'ozf-riga', onclick: apriImpostazioni }, [ic('ingranaggio', 18), h('span', { class: 'ozf-tx' }, [h('span', { class: 'ozf-nome', text: t('ozp_settings') })])])
+    ]);
+    return [card, voci, h('p', { class: 'ozpr-piccolo ozpr-sx-nota', text: t('orizon_profile_visibility_note') })];
+  }
+  /* il centro: la pagina scelta */
+  function centro(v, dati) {
+    if (v === 'pr-modifica') return paginaModifica(chiudiModifica);
+    var uid = (dati && dati.uid) || (v === 'pr-mio' ? io() : VISTA.uid) || io();
+    var S = X();
+    var torna = v === 'pr-altro' ? function () {
+      var sc = S.S.scheda;
+      S.vai(sc === 'folgore' ? 'fo-scrivi' : sc === 'storie' ? 'st-vuoto' : 'pr-mio', sc === 'profilo' ? { uid: io(), chiave: 'pr' + (++VISTA.versione) } : undefined);
+    } : null;
+    return pagina(uid, torna);
+  }
+
+  /* ================================================================
+     da dove si apre: foto e nomi nelle chat, nelle intestazioni, nei membri
+     ================================================================ */
+  function uidDaElemento(el) {
+    var x = el.closest('[data-oz-sp-uid]');
+    if (x && /^@/.test(x.getAttribute('data-oz-sp-uid'))) return x.getAttribute('data-oz-sp-uid');
+    return null;
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    if (!el || !el.closest || e.button !== 0 || e.ctrlKey || e.metaKey) return;
+    /* nella chat: la foto di chi ha scritto */
+    var av = el.closest('.mx_EventTile_avatar, .mx_DisambiguatedProfile');
+    if (av) {
+      var tile = av.closest('.mx_EventTile'), uid = tile && tile.getAttribute('data-oz-mittente');
+      if (!uid) { var img = $('[data-testid="avatar-img"]', av) || av; uid = img && img.getAttribute && (img.getAttribute('title') || '').match(/^@\S+:\S+$/) ? img.getAttribute('title') : null; }
+      if (uid) { e.preventDefault(); e.stopPropagation(); apri(uid); }
+      return;
+    }
+    /* Storie, Folgore e note: i nomi e le foto con l'account */
+    /* non dove la riga intera fa già altro: le liste da spuntare, le persone delle storie, la propria storia */
+    if (el.closest('#ozs-colonna, #ozs-centro') && !el.closest('.ozpr-pagina, .ozpr-sx-card, .ozs-contatto, .ozs-persona, .ozs-mia, [role="checkbox"], [role="radio"]') &&
+      el.closest('.ozs-nome, .ozs-autore, .ozs-chi')) {
+      var u = uidDaElemento(el);
+      if (u) { e.preventDefault(); e.stopPropagation(); apri(u); }
+    }
+  }, true);
+  /* chi ha scritto ogni messaggio: lo segno sulla riga, così la foto sa di chi è */
+  function segnaMittenti() {
+    var c = cli(); if (!c) return;
+    document.querySelectorAll('.mx_EventTile[data-event-id]:not([data-oz-mittente])').forEach(function (tile) {
+      var id = tile.getAttribute('data-event-id'), room = null;
+      try { room = c.getRoom((location.hash.match(/#\/room\/([^/?]+)/) || [])[1]); } catch (e) { /* niente */ }
+      var ev = room && room.findEventById && room.findEventById(id);
+      if (ev) tile.setAttribute('data-oz-mittente', ev.getSender());
+    });
+  }
+  new MutationObserver(function () { segnaMittenti(); }).observe(document.body, { childList: true, subtree: true });
+
+  /* ---------- avvio ---------- */
+  (function aspettaEmoji() {
+    if (!window.__ozEmoji || !io()) { setTimeout(aspettaEmoji, 1000); return; }
+    window.__ozEmoji.ascolta(io(), ridisegna);
+  })();
+  window.__ozProfilo = { colonna: colonna, centro: centro, apri: apri, mio: function () { return mioProfilo(); }, ridisegna: ridisegna };
+  window.__ozApriProfilo = apri;
+  var avviato = false;
+  function avvia() {
+    var c = cli();
+    if (!c || !X() || avviato) return avviato;
+    var st = c.getSyncState && c.getSyncState();
+    if (st !== 'SYNCING' && st !== 'PREPARED') return false;
+    avviato = true;
+    var tentativi = [0, 5000, 15000, 30000, 60000, 120000], k = 0;
+    (function leggi() {
+      leggiMio().then(function () { ridisegna(); rimandaSePerve(); }, function () { if (++k < tentativi.length) setTimeout(leggi, tentativi[k]); });
+    })();
+    c.on('accountData', function (ev) { if (ev.getType() === KEY && !MIO.salvando) leggiMio().then(ridisegna); });
+    c.on('RoomMember.membership', function (ev, m) {
+      var room = c.getRoom(m.roomId);
+      if (room && X().eStorie(room) && X().creatore(room) === io()) rimandaSePerve();
+    });
+    c.on('Room.timeline', function (ev) { if (ev.getType() === KEY && ev.getSender() !== io()) { delete PROF[ev.getSender()]; ridisegna(); } });
+    return true;
+  }
+  (function prova() { if (!avvia()) setTimeout(prova, 1000); })();
+})();
+/* ================================================================
+   16. EMOJI ACCANTO AL NOME — come l'app Android (OrizonNameEmoji, DefaultOrizonNameEmojis)
+   Ognuno sceglie un'emoji da mettere accanto al nome: una bandiera che sventola (Onda 3D) o una delle 30 emoji
+   animate di Google (Noto Emoji Animation, CC BY 4.0, in brand/emoji/). Si tiene nel campo "eu.4orizon.emoji"
+   del profilo Matrix (una stringa JSON), così la vedono tutti, sul telefono e sul computer.
+   Misure uguali ovunque: riquadro alto 1,2 volte il testo del nome (la bandiera 1,1 volte più larga), centrato
+   sulle maiuscole, 0,3 del testo dopo il nome o dopo la spunta; l'onda non esce mai dal riquadro.
+   La parte 10 (spunte) chiama window.__ozEmojiMetti per ogni nome che trova.
+   ================================================================ */
+(function () {
+  'use strict';
+  if (window.__orizonEmoji) return;
+  window.__orizonEmoji = true;
+
+  var DIZ = {"en":{"screen_orizon_name_emoji_title":"Emoji next to your name","screen_orizon_name_emoji_preview_hint":"This is how others see you","screen_orizon_name_emoji_tab_animated":"Animated","screen_orizon_name_emoji_tab_flags":"Flags","screen_orizon_name_emoji_tab_search":"Search","screen_orizon_name_emoji_search_placeholder":"Search for a country or an emoji","screen_orizon_name_emoji_search_empty":"No results","screen_orizon_name_emoji_none":"None","screen_orizon_name_emoji_use":"Use","screen_orizon_name_emoji_error":"Couldn't save it. Try again.","screen_orizon_name_emoji_credit":"Animated emoji: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Add an emoji next to your name","ozp_close":"Close"},"it":{"screen_orizon_name_emoji_title":"Emoji accanto al nome","screen_orizon_name_emoji_preview_hint":"Così ti vedono gli altri","screen_orizon_name_emoji_tab_animated":"Animate","screen_orizon_name_emoji_tab_flags":"Bandiere","screen_orizon_name_emoji_tab_search":"Cerca","screen_orizon_name_emoji_search_placeholder":"Cerca un paese o un'emoji","screen_orizon_name_emoji_search_empty":"Nessun risultato","screen_orizon_name_emoji_none":"Nessuna","screen_orizon_name_emoji_use":"Usa","screen_orizon_name_emoji_error":"Non è stato possibile salvare. Riprova.","screen_orizon_name_emoji_credit":"Emoji animate: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Aggiungi un'emoji accanto al nome","ozp_close":"Chiudi"},"es":{"screen_orizon_name_emoji_title":"Emoji junto a tu nombre","screen_orizon_name_emoji_preview_hint":"Así te ven los demás","screen_orizon_name_emoji_tab_animated":"Animados","screen_orizon_name_emoji_tab_flags":"Banderas","screen_orizon_name_emoji_tab_search":"Buscar","screen_orizon_name_emoji_search_placeholder":"Busca un país o un emoji","screen_orizon_name_emoji_search_empty":"Sin resultados","screen_orizon_name_emoji_none":"Ninguno","screen_orizon_name_emoji_use":"Usar","screen_orizon_name_emoji_error":"No se ha podido guardar. Inténtalo de nuevo.","screen_orizon_name_emoji_credit":"Emojis animados: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Añade un emoji junto a tu nombre","ozp_close":"Cerrar"},"fr":{"screen_orizon_name_emoji_title":"Emoji à côté de votre nom","screen_orizon_name_emoji_preview_hint":"Voici comment les autres vous voient","screen_orizon_name_emoji_tab_animated":"Animés","screen_orizon_name_emoji_tab_flags":"Drapeaux","screen_orizon_name_emoji_tab_search":"Rechercher","screen_orizon_name_emoji_search_placeholder":"Rechercher un pays ou un emoji","screen_orizon_name_emoji_search_empty":"Aucun résultat","screen_orizon_name_emoji_none":"Aucun","screen_orizon_name_emoji_use":"Utiliser","screen_orizon_name_emoji_error":"Impossible d'enregistrer. Réessayez.","screen_orizon_name_emoji_credit":"Emojis animés : Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Ajouter un emoji à côté de votre nom","ozp_close":"Fermer"},"de":{"screen_orizon_name_emoji_title":"Emoji neben deinem Namen","screen_orizon_name_emoji_preview_hint":"So sehen dich die anderen","screen_orizon_name_emoji_tab_animated":"Animiert","screen_orizon_name_emoji_tab_flags":"Flaggen","screen_orizon_name_emoji_tab_search":"Suchen","screen_orizon_name_emoji_search_placeholder":"Suche ein Land oder ein Emoji","screen_orizon_name_emoji_search_empty":"Keine Ergebnisse","screen_orizon_name_emoji_none":"Keins","screen_orizon_name_emoji_use":"Verwenden","screen_orizon_name_emoji_error":"Speichern fehlgeschlagen. Versuche es erneut.","screen_orizon_name_emoji_credit":"Animierte Emojis: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Füge ein Emoji neben deinem Namen hinzu","ozp_close":"Schließen"},"pt":{"screen_orizon_name_emoji_title":"Emoji junto ao nome","screen_orizon_name_emoji_preview_hint":"É assim que os outros o veem","screen_orizon_name_emoji_tab_animated":"Animados","screen_orizon_name_emoji_tab_flags":"Bandeiras","screen_orizon_name_emoji_tab_search":"Pesquisar","screen_orizon_name_emoji_search_placeholder":"Pesquise um país ou um emoji","screen_orizon_name_emoji_search_empty":"Sem resultados","screen_orizon_name_emoji_none":"Nenhum","screen_orizon_name_emoji_use":"Usar","screen_orizon_name_emoji_error":"Não foi possível guardar. Tente novamente.","screen_orizon_name_emoji_credit":"Emojis animados: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Adicionar um emoji junto ao nome","ozp_close":"Fechar"},"pt-rBR":{"screen_orizon_name_emoji_title":"Emoji ao lado do nome","screen_orizon_name_emoji_preview_hint":"É assim que os outros veem você","screen_orizon_name_emoji_tab_animated":"Animados","screen_orizon_name_emoji_tab_flags":"Bandeiras","screen_orizon_name_emoji_tab_search":"Buscar","screen_orizon_name_emoji_search_placeholder":"Busque um país ou um emoji","screen_orizon_name_emoji_search_empty":"Nenhum resultado","screen_orizon_name_emoji_none":"Nenhum","screen_orizon_name_emoji_use":"Usar","screen_orizon_name_emoji_error":"Não foi possível salvar. Tente de novo.","screen_orizon_name_emoji_credit":"Emojis animados: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Adicionar um emoji ao lado do nome","ozp_close":"Fechar"},"nl":{"screen_orizon_name_emoji_title":"Emoji naast je naam","screen_orizon_name_emoji_preview_hint":"Zo zien anderen je","screen_orizon_name_emoji_tab_animated":"Geanimeerd","screen_orizon_name_emoji_tab_flags":"Vlaggen","screen_orizon_name_emoji_tab_search":"Zoeken","screen_orizon_name_emoji_search_placeholder":"Zoek een land of een emoji","screen_orizon_name_emoji_search_empty":"Geen resultaten","screen_orizon_name_emoji_none":"Geen","screen_orizon_name_emoji_use":"Gebruiken","screen_orizon_name_emoji_error":"Opslaan is niet gelukt. Probeer het opnieuw.","screen_orizon_name_emoji_credit":"Geanimeerde emoji: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Voeg een emoji toe naast je naam","ozp_close":"Sluiten"},"pl":{"screen_orizon_name_emoji_title":"Emoji obok imienia","screen_orizon_name_emoji_preview_hint":"Tak widzą cię inni","screen_orizon_name_emoji_tab_animated":"Animowane","screen_orizon_name_emoji_tab_flags":"Flagi","screen_orizon_name_emoji_tab_search":"Szukaj","screen_orizon_name_emoji_search_placeholder":"Szukaj kraju lub emoji","screen_orizon_name_emoji_search_empty":"Brak wyników","screen_orizon_name_emoji_none":"Bez emoji","screen_orizon_name_emoji_use":"Użyj","screen_orizon_name_emoji_error":"Nie udało się zapisać. Spróbuj ponownie.","screen_orizon_name_emoji_credit":"Animowane emoji: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Dodaj emoji obok imienia","ozp_close":"Zamknij"},"uk":{"screen_orizon_name_emoji_title":"Емодзі біля імені","screen_orizon_name_emoji_preview_hint":"Так вас бачать інші","screen_orizon_name_emoji_tab_animated":"Анімовані","screen_orizon_name_emoji_tab_flags":"Прапори","screen_orizon_name_emoji_tab_search":"Пошук","screen_orizon_name_emoji_search_placeholder":"Шукайте країну або емодзі","screen_orizon_name_emoji_search_empty":"Нічого не знайдено","screen_orizon_name_emoji_none":"Без емодзі","screen_orizon_name_emoji_use":"Обрати","screen_orizon_name_emoji_error":"Не вдалося зберегти. Спробуйте ще раз.","screen_orizon_name_emoji_credit":"Анімовані емодзі: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Додати емодзі біля імені","ozp_close":"Закрити"},"bg":{"screen_orizon_name_emoji_title":"Емоджи до името","screen_orizon_name_emoji_preview_hint":"Така те виждат другите","screen_orizon_name_emoji_tab_animated":"Анимирани","screen_orizon_name_emoji_tab_flags":"Знамена","screen_orizon_name_emoji_tab_search":"Търсене","screen_orizon_name_emoji_search_placeholder":"Търси държава или емоджи","screen_orizon_name_emoji_search_empty":"Няма резултати","screen_orizon_name_emoji_none":"Без емоджи","screen_orizon_name_emoji_use":"Използвай","screen_orizon_name_emoji_error":"Неуспешно запазване. Опитай отново.","screen_orizon_name_emoji_credit":"Анимирани емоджи: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Добави емоджи до името","ozp_close":"Затваряне"},"cs":{"screen_orizon_name_emoji_title":"Emoji vedle jména","screen_orizon_name_emoji_preview_hint":"Takhle vás uvidí ostatní","screen_orizon_name_emoji_tab_animated":"Animované","screen_orizon_name_emoji_tab_flags":"Vlajky","screen_orizon_name_emoji_tab_search":"Hledat","screen_orizon_name_emoji_search_placeholder":"Hledejte zemi nebo emoji","screen_orizon_name_emoji_search_empty":"Žádné výsledky","screen_orizon_name_emoji_none":"Bez emoji","screen_orizon_name_emoji_use":"Použít","screen_orizon_name_emoji_error":"Uložení se nepodařilo. Zkuste to znovu.","screen_orizon_name_emoji_credit":"Animované emoji: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Přidat emoji vedle jména","ozp_close":"Zavřít"},"sk":{"screen_orizon_name_emoji_title":"Emoji vedľa mena","screen_orizon_name_emoji_preview_hint":"Takto vás uvidia ostatní","screen_orizon_name_emoji_tab_animated":"Animované","screen_orizon_name_emoji_tab_flags":"Vlajky","screen_orizon_name_emoji_tab_search":"Hľadať","screen_orizon_name_emoji_search_placeholder":"Hľadajte krajinu alebo emoji","screen_orizon_name_emoji_search_empty":"Žiadne výsledky","screen_orizon_name_emoji_none":"Bez emoji","screen_orizon_name_emoji_use":"Použiť","screen_orizon_name_emoji_error":"Uloženie sa nepodarilo. Skúste to znova.","screen_orizon_name_emoji_credit":"Animované emoji: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Pridať emoji vedľa mena","ozp_close":"Zavrieť"},"da":{"screen_orizon_name_emoji_title":"Emoji ved dit navn","screen_orizon_name_emoji_preview_hint":"Sådan ser andre dig","screen_orizon_name_emoji_tab_animated":"Animerede","screen_orizon_name_emoji_tab_flags":"Flag","screen_orizon_name_emoji_tab_search":"Søg","screen_orizon_name_emoji_search_placeholder":"Søg efter et land eller en emoji","screen_orizon_name_emoji_search_empty":"Ingen resultater","screen_orizon_name_emoji_none":"Ingen","screen_orizon_name_emoji_use":"Brug","screen_orizon_name_emoji_error":"Det kunne ikke gemmes. Prøv igen.","screen_orizon_name_emoji_credit":"Animerede emojis: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Tilføj en emoji ved dit navn","ozp_close":"Luk"},"sv":{"screen_orizon_name_emoji_title":"Emoji bredvid ditt namn","screen_orizon_name_emoji_preview_hint":"Så här ser andra dig","screen_orizon_name_emoji_tab_animated":"Animerade","screen_orizon_name_emoji_tab_flags":"Flaggor","screen_orizon_name_emoji_tab_search":"Sök","screen_orizon_name_emoji_search_placeholder":"Sök efter ett land eller en emoji","screen_orizon_name_emoji_search_empty":"Inga resultat","screen_orizon_name_emoji_none":"Ingen","screen_orizon_name_emoji_use":"Använd","screen_orizon_name_emoji_error":"Det gick inte att spara. Försök igen.","screen_orizon_name_emoji_credit":"Animerade emojier: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Lägg till en emoji bredvid ditt namn","ozp_close":"Stäng"},"fi":{"screen_orizon_name_emoji_title":"Emoji nimesi vieressä","screen_orizon_name_emoji_preview_hint":"Näin muut näkevät sinut","screen_orizon_name_emoji_tab_animated":"Animoidut","screen_orizon_name_emoji_tab_flags":"Liput","screen_orizon_name_emoji_tab_search":"Haku","screen_orizon_name_emoji_search_placeholder":"Hae maata tai emojia","screen_orizon_name_emoji_search_empty":"Ei tuloksia","screen_orizon_name_emoji_none":"Ei mitään","screen_orizon_name_emoji_use":"Käytä","screen_orizon_name_emoji_error":"Tallennus ei onnistunut. Yritä uudelleen.","screen_orizon_name_emoji_credit":"Animoidut emojit: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Lisää emoji nimesi viereen","ozp_close":"Sulje"},"et":{"screen_orizon_name_emoji_title":"Emoji nime kõrval","screen_orizon_name_emoji_preview_hint":"Nii näevad sind teised","screen_orizon_name_emoji_tab_animated":"Animeeritud","screen_orizon_name_emoji_tab_flags":"Lipud","screen_orizon_name_emoji_tab_search":"Otsi","screen_orizon_name_emoji_search_placeholder":"Otsi riiki või emojit","screen_orizon_name_emoji_search_empty":"Tulemusi pole","screen_orizon_name_emoji_none":"Puudub","screen_orizon_name_emoji_use":"Kasuta","screen_orizon_name_emoji_error":"Salvestamine ebaõnnestus. Proovi uuesti.","screen_orizon_name_emoji_credit":"Animeeritud emojid: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Lisa nime kõrvale emoji","ozp_close":"Sulge"},"el":{"screen_orizon_name_emoji_title":"Emoji δίπλα στο όνομα","screen_orizon_name_emoji_preview_hint":"Έτσι σε βλέπουν οι άλλοι","screen_orizon_name_emoji_tab_animated":"Κινούμενα","screen_orizon_name_emoji_tab_flags":"Σημαίες","screen_orizon_name_emoji_tab_search":"Αναζήτηση","screen_orizon_name_emoji_search_placeholder":"Αναζήτησε χώρα ή emoji","screen_orizon_name_emoji_search_empty":"Δεν βρέθηκαν αποτελέσματα","screen_orizon_name_emoji_none":"Κανένα","screen_orizon_name_emoji_use":"Χρήση","screen_orizon_name_emoji_error":"Η αποθήκευση απέτυχε. Δοκίμασε ξανά.","screen_orizon_name_emoji_credit":"Κινούμενα emoji: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Πρόσθεσε ένα emoji δίπλα στο όνομα","ozp_close":"Κλείσιμο"},"hr":{"screen_orizon_name_emoji_title":"Emoji uz ime","screen_orizon_name_emoji_preview_hint":"Ovako te vide drugi","screen_orizon_name_emoji_tab_animated":"Animirani","screen_orizon_name_emoji_tab_flags":"Zastave","screen_orizon_name_emoji_tab_search":"Traži","screen_orizon_name_emoji_search_placeholder":"Traži državu ili emoji","screen_orizon_name_emoji_search_empty":"Nema rezultata","screen_orizon_name_emoji_none":"Bez emojija","screen_orizon_name_emoji_use":"Koristi","screen_orizon_name_emoji_error":"Spremanje nije uspjelo. Pokušaj ponovno.","screen_orizon_name_emoji_credit":"Animirani emojiji: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Dodaj emoji uz ime","ozp_close":"Zatvori"},"hu":{"screen_orizon_name_emoji_title":"Emoji a neved mellett","screen_orizon_name_emoji_preview_hint":"Így látnak a többiek","screen_orizon_name_emoji_tab_animated":"Animált","screen_orizon_name_emoji_tab_flags":"Zászlók","screen_orizon_name_emoji_tab_search":"Keresés","screen_orizon_name_emoji_search_placeholder":"Keress országot vagy emojit","screen_orizon_name_emoji_search_empty":"Nincs találat","screen_orizon_name_emoji_none":"Nincs","screen_orizon_name_emoji_use":"Használom","screen_orizon_name_emoji_error":"Nem sikerült menteni. Próbáld újra.","screen_orizon_name_emoji_credit":"Animált emojik: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Adj hozzá egy emojit a neved mellé","ozp_close":"Bezárás"},"lt":{"screen_orizon_name_emoji_title":"Jaustukas šalia vardo","screen_orizon_name_emoji_preview_hint":"Taip jus mato kiti","screen_orizon_name_emoji_tab_animated":"Animuoti","screen_orizon_name_emoji_tab_flags":"Vėliavos","screen_orizon_name_emoji_tab_search":"Ieškoti","screen_orizon_name_emoji_search_placeholder":"Ieškokite šalies ar jaustuko","screen_orizon_name_emoji_search_empty":"Rezultatų nėra","screen_orizon_name_emoji_none":"Be jaustuko","screen_orizon_name_emoji_use":"Naudoti","screen_orizon_name_emoji_error":"Nepavyko išsaugoti. Bandykite dar kartą.","screen_orizon_name_emoji_credit":"Animuoti jaustukai: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Pridėti jaustuką šalia vardo","ozp_close":"Uždaryti"},"ro":{"screen_orizon_name_emoji_title":"Emoji lângă nume","screen_orizon_name_emoji_preview_hint":"Așa te văd ceilalți","screen_orizon_name_emoji_tab_animated":"Animate","screen_orizon_name_emoji_tab_flags":"Steaguri","screen_orizon_name_emoji_tab_search":"Caută","screen_orizon_name_emoji_search_placeholder":"Caută o țară sau un emoji","screen_orizon_name_emoji_search_empty":"Niciun rezultat","screen_orizon_name_emoji_none":"Fără emoji","screen_orizon_name_emoji_use":"Folosește","screen_orizon_name_emoji_error":"Nu s-a putut salva. Încearcă din nou.","screen_orizon_name_emoji_credit":"Emoji animate: Google Noto, CC BY 4.0","screen_orizon_name_emoji_add":"Adaugă un emoji lângă nume","ozp_close":"Închideți"}};
+  var PAESI = ["AD", "AE", "AF", "AG", "AI", "AL", "AM", "AO", "AQ", "AR", "AS", "AT", "AU", "AW", "AX", "AZ", "BA", "BB", "BD", "BE", "BF", "BG", "BH", "BI", "BJ", "BL", "BM", "BN", "BO", "BQ", "BR", "BS", "BT", "BV", "BW", "BY", "BZ", "CA", "CC", "CD", "CF", "CG", "CH", "CI", "CK", "CL", "CM", "CN", "CO", "CR", "CU", "CV", "CW", "CX", "CY", "CZ", "DE", "DJ", "DK", "DM", "DO", "DZ", "EC", "EE", "EG", "EH", "ER", "ES", "ET", "FI", "FJ", "FK", "FM", "FO", "FR", "GA", "GB", "GD", "GE", "GF", "GG", "GH", "GI", "GL", "GM", "GN", "GP", "GQ", "GR", "GS", "GT", "GU", "GW", "GY", "HK", "HM", "HN", "HR", "HT", "HU", "ID", "IE", "IL", "IM", "IN", "IO", "IQ", "IR", "IS", "IT", "JE", "JM", "JO", "JP", "KE", "KG", "KH", "KI", "KM", "KN", "KP", "KR", "KW", "KY", "KZ", "LA", "LB", "LC", "LI", "LK", "LR", "LS", "LT", "LU", "LV", "LY", "MA", "MC", "MD", "ME", "MF", "MG", "MH", "MK", "ML", "MM", "MN", "MO", "MP", "MQ", "MR", "MS", "MT", "MU", "MV", "MW", "MX", "MY", "MZ", "NA", "NC", "NE", "NF", "NG", "NI", "NL", "NO", "NP", "NR", "NU", "NZ", "OM", "PA", "PE", "PF", "PG", "PH", "PK", "PL", "PM", "PN", "PR", "PS", "PT", "PW", "PY", "QA", "RE", "RO", "RS", "RU", "RW", "SA", "SB", "SC", "SD", "SE", "SG", "SH", "SI", "SJ", "SK", "SL", "SM", "SN", "SO", "SR", "SS", "ST", "SV", "SX", "SY", "SZ", "TC", "TD", "TF", "TG", "TH", "TJ", "TK", "TL", "TM", "TN", "TO", "TR", "TT", "TV", "TW", "TZ", "UA", "UG", "UM", "US", "UY", "UZ", "VA", "VC", "VE", "VG", "VI", "VN", "VU", "WF", "WS", "YE", "YT", "ZA", "ZM", "ZW"];
+  var KEY = 'eu.4orizon.emoji';
+  var QUI = (function () {
+    var s = document.currentScript && document.currentScript.src;
+    return s ? s.replace(/[^/]*$/, '') : 'brand/';
+  })();
+  function lingua() {
+    var l = (document.documentElement.lang || 'it').toLowerCase();
+    if (l === 'pt-br' && DIZ['pt-rBR']) return 'pt-rBR';
+    return DIZ[l.slice(0, 2)] ? l.slice(0, 2) : 'en';
+  }
+  function t(k) { var d = DIZ[lingua()] || {}; return d[k] != null ? d[k] : (DIZ.en || {})[k] || k; }
+  function cli() { try { return window.mxMatrixClientPeg && window.mxMatrixClientPeg.get(); } catch (e) { return null; } }
+  function io() { var c = cli(); return c ? c.getUserId() : null; }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function h(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k === 'html') e.innerHTML = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function avviso(s) { var K = window.__orizonKit; if (K && K.avviso) K.avviso(s); }
+
+  /* ================================================================
+     il catalogo (OrizonEmojiCatalog)
+     ================================================================ */
+  function daCodice(code, variazione) {
+    var s = code.split('_').map(function (c) { return String.fromCodePoint(parseInt(c, 16)); }).join('');
+    return variazione ? s + '\uFE0F' : s;
+  }
+  var ANIMATE = [['2764', 'heart love cuore amore', true], ['1f525', 'fire hot fuoco'], ['26bd', 'football soccer ball calcio pallone'],
+    ['1f3c0', 'basketball basket'], ['1f3b8', 'guitar music rock chitarra musica'], ['1f3b6', 'music notes song musica note canzone'],
+    ['2728', 'sparkles stars magic scintille stelline magia'], ['2b50', 'star stella'], ['26a1', 'lightning thunder fulmine folgore'],
+    ['1f48e', 'gem diamond gemma diamante'], ['1f451', 'crown king queen corona re regina'], ['1f389', 'party popper festa coriandoli'],
+    ['1f60e', 'cool sunglasses occhiali da sole'], ['1f602', 'laugh joy tears ridere risata lacrime'], ['1f970', 'love hearts in love innamorato cuori'],
+    ['1f4aa', 'strong muscle gym forte muscoli palestra'], ['1f64f', 'pray thanks please grazie preghiera'], ['1f31b', 'moon night luna notte'],
+    ['1f31e', 'sun summer sole estate'], ['1f308', 'rainbow arcobaleno'], ['1f338', 'flower blossom spring fiore primavera'],
+    ['1f98b', 'butterfly farfalla'], ['1f63a', 'cat gatto'], ['1f415', 'dog cane'], ['1f680', 'rocket space razzo spazio'],
+    ['1f973', 'party birthday festa compleanno'], ['2615', 'coffee tea caffè tè'], ['1f355', 'pizza'], ['1f47b', 'ghost boo fantasma'],
+    ['1f634', 'sleep tired zzz dormire sonno']].map(function (a) { return { emoji: daCodice(a[0], a[2]), code: a[0], words: a[1] }; });
+  var ARCOBALENO = '\uD83C\uDFF3\uFE0F\u200D\uD83C\uDF08';
+  var EUROPA = 'EU';
+  var REG_A = 0x1F1E6;
+  function chiave(s) { return String(s || '').replace(/\uFE0F/g, ''); }
+  var PER_CHIAVE = {};
+  ANIMATE.forEach(function (a) { PER_CHIAVE[chiave(a.emoji)] = a; });
+  var PAESE = {};
+  PAESI.forEach(function (c) { PAESE[c] = true; });
+  function bandieraDi(cc) { return String.fromCodePoint(REG_A + cc.charCodeAt(0) - 65, REG_A + cc.charCodeAt(1) - 65); }
+  function codiceDi(emoji) {
+    var p = Array.from(String(emoji || ''));
+    if (p.length !== 2) return null;
+    var a = p[0].codePointAt(0) - REG_A, b = p[1].codePointAt(0) - REG_A;
+    if (a < 0 || a > 25 || b < 0 || b > 25) return null;
+    var cc = String.fromCharCode(65 + a, 65 + b);
+    return cc === EUROPA || PAESE[cc] ? cc : null;
+  }
+  function eBandiera(e) { return codiceDi(e) != null || chiave(e) === chiave(ARCOBALENO); }
+  function animataDi(e) { return PER_CHIAVE[chiave(e)] || null; }
+  function permessa(e) { return typeof e === 'string' && e.length <= 16 && (eBandiera(e) || !!animataDi(e)); }
+  function nomePaese(cc) {
+    try { return new Intl.DisplayNames([document.documentElement.lang || 'it'], { type: 'region' }).of(cc) || cc; } catch (e) { return cc; }
+  }
+  function nomeInglese(cc) { try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) || cc; } catch (e) { return cc; } }
+  function bandiere() {
+    var l = document.documentElement.lang || 'it', mio = (navigator.language || '').split('-')[1];
+    mio = mio && PAESE[mio.toUpperCase()] ? mio.toUpperCase() : null;
+    var coll = new Intl.Collator(l);
+    var lista = PAESI.filter(function (c) { return c !== mio; }).sort(function (a, b) { return coll.compare(nomePaese(a), nomePaese(b)); });
+    return (mio ? [mio] : []).concat(lista, [EUROPA]).map(bandieraDi).concat([ARCOBALENO]);
+  }
+  function normale(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function cerca(q) {
+    q = normale(q.trim());
+    if (!q) return [];
+    var an = ANIMATE.filter(function (a) { return normale(a.words).indexOf(q) >= 0; }).map(function (a) { return a.emoji; });
+    var fl = bandiere().filter(function (f) {
+      var cc = codiceDi(f), nomi = cc == null ? 'rainbow pride arcobaleno' : cc === EUROPA ? 'europa europe eu ' + nomePaese(cc) : nomePaese(cc) + ' ' + nomeInglese(cc) + ' ' + cc;
+      return normale(nomi).indexOf(q) >= 0;
+    });
+    return an.concat(fl);
+  }
+
+  /* ================================================================
+     chi ha quale emoji: dal profilo di ognuno, tenute anche nel browser (DefaultOrizonNameEmojis)
+     ================================================================ */
+  var VECCHIA = 3 * 60 * 60 * 1000, RIPROVA = 5 * 60 * 1000, INSIEME = 4;
+  var memo = {}, inLettura = {}, coda = [], attive = 0, ascolta = {};
+  var DEPOSITO = 'orizon.emoji.nomi';
+  (function carica() {
+    try { var d = JSON.parse(localStorage.getItem(DEPOSITO) || '{}'); Object.keys(d).forEach(function (u) { memo[u] = { e: d[u][0] || null, t: d[u][1] || 0 }; }); } catch (e) { /* niente */ }
+  })();
+  var tSalva = 0;
+  function salvaDeposito() {
+    clearTimeout(tSalva);
+    tSalva = setTimeout(function () {
+      try {
+        var o = {}, k = Object.keys(memo);
+        if (k.length > 3000) k = k.slice(-3000);
+        k.forEach(function (u) { if (memo[u].t) o[u] = [memo[u].e || '', memo[u].t]; });
+        localStorage.setItem(DEPOSITO, JSON.stringify(o));
+      } catch (e) { /* niente */ }
+    }, 800);
+  }
+  var cambioMio = 0;
+  function emojiDi(uid) {
+    if (!uid || uid.charAt(0) !== '@') return null;
+    var m = memo[uid];
+    if (!m || Date.now() - m.t > VECCHIA) leggi(uid);
+    var e = m && m.e;
+    return permessa(e) ? e : null;
+  }
+  function leggi(uid, subito) {
+    if (inLettura[uid]) return;
+    inLettura[uid] = true;
+    var partita = Date.now();
+    memo[uid] = memo[uid] || { e: null, t: 0 };
+    var lavoro = function () {
+      attive++;
+      var c = cli();
+      var p = c ? c.http.authedRequest('GET', '/profile/' + encodeURIComponent(uid) + '/' + encodeURIComponent(KEY)) : Promise.reject(new Error('no'));
+      p.then(function (r) { return r && r[KEY]; }, function (e) { if (e && (e.httpStatus === 404 || e.errcode === 'M_NOT_FOUND' || e.httpStatus === 403)) return null; throw e; })
+        .then(function (v) {
+          if (uid === io() && cambioMio >= partita) return;
+          var e = typeof v === 'string' && permessa(v) ? v : null;
+          var prima = memo[uid] && memo[uid].e;
+          memo[uid] = { e: e, t: Date.now() };
+          salvaDeposito();
+          if (prima !== e) avvisa(uid);
+        }, function () {
+          memo[uid] = { e: memo[uid] ? memo[uid].e : null, t: Date.now() - VECCHIA + RIPROVA };
+        })
+        .then(function () { attive--; delete inLettura[uid]; prossimo(); });
+    };
+    if (subito) coda.unshift(lavoro); else coda.push(lavoro);
+    prossimo();
+  }
+  function prossimo() { while (attive < INSIEME && coda.length) coda.shift()(); }
+  function avvisa(uid) {
+    (ascolta[uid] || []).slice().forEach(function (f) { try { f(); } catch (e) { /* niente */ } });
+    document.querySelectorAll('[data-oz-em-di="' + CSS.escape(uid) + '"]').forEach(function (d) { if (d.__ozEm) mettiEmoji(d, uid, d.__ozEm.posto, d.__ozEm.dopo); });
+  }
+  function aggiorna(uid) { var m = memo[uid]; if (!m || Date.now() - m.t > 30000) leggi(uid, true); }
+  function mia() { return emojiDi(io()); }
+  function impostaMia(e) {
+    var c = cli(), me = io();
+    if (e != null && !permessa(e)) return Promise.reject(new Error('no'));
+    var prima = memo[me] ? memo[me].e : null;
+    cambioMio = Date.now();
+    memo[me] = { e: e, t: Date.now() };
+    avvisa(me);
+    var p = e == null
+      ? c.http.authedRequest('DELETE', '/profile/' + encodeURIComponent(me) + '/' + encodeURIComponent(KEY)).catch(function (x) { if (x && x.httpStatus === 404) return; throw x; })
+      : c.http.authedRequest('PUT', '/profile/' + encodeURIComponent(me) + '/' + encodeURIComponent(KEY), undefined, (function () { var b = {}; b[KEY] = e; return b; })());
+    return p.then(function () { salvaDeposito(); }, function (x) { memo[me] = { e: prima, t: Date.now() }; avvisa(me); throw x; });
+  }
+
+  /* ================================================================
+     disegnare: la bandiera che sventola (Onda 3D) e le emoji di Google (lottie), circa 30 volte al secondo
+     ================================================================ */
+  var FONT = 'Twemoji, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  var fermo = (function () { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+  var glifi = {};
+  /* l'emoji disegnata col font delle emoji e tagliata a quello che c'è disegnato */
+  function glifo(e, px) {
+    var lato = Math.max(16, Math.min(512, Math.ceil(px * 1.3 / 8) * 8)), k = e + '/' + lato;
+    if (glifi[k] !== undefined) return glifi[k];
+    var pad = Math.ceil(lato * 0.2), W = Math.ceil(lato * 1.6) + pad * 2, H = Math.ceil(lato * 1.4) + pad * 2;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var x = cv.getContext('2d', { willReadFrequently: true });
+    x.font = lato + 'px ' + FONT; x.textBaseline = 'alphabetic';
+    x.fillText(e, pad, pad + lato);
+    var d = x.getImageData(0, 0, W, H).data, l = W, r = -1, tt = H, b = -1;
+    for (var y = 0; y < H; y++) for (var xx = 0; xx < W; xx++) if (d[(y * W + xx) * 4 + 3] > 8) { if (xx < l) l = xx; if (xx > r) r = xx; if (y < tt) tt = y; if (y > b) b = y; }
+    if (r < l) { glifi[k] = null; return null; }
+    var out = document.createElement('canvas'); out.width = r - l + 1; out.height = b - tt + 1;
+    out.getContext('2d').drawImage(cv, l, tt, out.width, out.height, 0, 0, out.width, out.height);
+    glifi[k] = out;
+    return out;
+  }
+  var fontPronto = false;
+  try { document.fonts.load('48px Twemoji', '🇮🇹').then(function () { fontPronto = true; glifi = {}; }, function () { fontPronto = true; }); } catch (e) { fontPronto = true; }
+
+  /* la bandiera a strisce sottili: ognuna sale, scende e si allunga seguendo l'onda; luce e ombra la seguono */
+  function disegnaBandiera(x, g, sec, W, H, box) {
+    var s = Math.min(box * 0.78 / g.height, box * 1.04 / g.width), w = g.width * s, hh = g.height * s;
+    var left = (W - w) / 2, cy = H / 2, fase = sec * Math.PI * 2, n = Math.max(8, Math.ceil(w / 2)), sw = w / n;
+    for (var i = 0; i < n; i++) {
+      var u = (i + 0.5) / n, onda = u * 6.2 - fase;
+      var su = Math.sin(onda) * u * box * 0.05, k = 1 + Math.cos(onda) * u * 0.09, ch = hh * k;
+      var sx = Math.floor(i * g.width / n), sxw = Math.max(1, Math.ceil((i + 1) * g.width / n) - sx);
+      x.drawImage(g, sx, 0, sxw, g.height, left + i * sw, cy + su - ch / 2, sw + 0.75, ch);
+    }
+    var gr = x.createLinearGradient(left, 0, left + w, 0);
+    for (var j = 0; j <= 16; j++) {
+      var uu = j / 16, c = Math.cos(uu * 6.2 - fase) * Math.pow(uu, 0.7);
+      gr.addColorStop(uu, c > 0 ? 'rgba(255,255,255,' + (c * 0.3).toFixed(3) + ')' : 'rgba(0,0,0,' + (-c * 0.4).toFixed(3) + ')');
+    }
+    x.globalCompositeOperation = 'source-atop'; x.fillStyle = gr; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over';
+  }
+  function disegnaFerma(x, g, W, H, box, quanto) {
+    var s = Math.min(box * quanto / g.height, box * (quanto * 1.33) / g.width), w = g.width * s, hh = g.height * s;
+    x.drawImage(g, (W - w) / 2, (H - hh) / 2, w, hh);
+  }
+
+  /* le animazioni di Google: una sola per emoji, disegnata su una tela nascosta e copiata dove serve */
+  var lottieCarica = null, ANIM = {};
+  function lottie() {
+    if (window.lottie) return Promise.resolve(window.lottie);
+    if (!lottieCarica) lottieCarica = new Promise(function (ok, no) {
+      var s = h('script', { src: QUI + 'emoji/lottie_light_canvas.min.js' });
+      s.onload = function () { window.lottie ? ok(window.lottie) : no(new Error('lottie')); };
+      s.onerror = no;
+      document.head.appendChild(s);
+    });
+    return lottieCarica;
+  }
+  var LATO_ANIM = 192;
+  function animazione(a) {
+    var x = ANIM[a.code];
+    if (x) return x;
+    x = ANIM[a.code] = { pronta: false, tela: document.createElement('canvas'), anim: null, fotogrammi: 1, fps: 30, ultimo: -1 };
+    x.tela.width = x.tela.height = LATO_ANIM;
+    Promise.all([lottie(), fetch(QUI + 'emoji/' + a.code + '.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })]).then(function (r) {
+      x.anim = r[0].loadAnimation({ renderer: 'canvas', loop: true, autoplay: false, animationData: r[1],
+        rendererSettings: { context: x.tela.getContext('2d'), clearCanvas: true, preserveAspectRatio: 'xMidYMid meet' } });
+      x.anim.resize && x.anim.resize(LATO_ANIM, LATO_ANIM);
+      x.fotogrammi = Math.max(1, x.anim.totalFrames || r[1].op - r[1].ip || 1);
+      x.fps = x.anim.frameRate || r[1].fr || 30;
+      x.pronta = true;
+    }, function (e) { x.rotta = true; if (window.console) console.warn('orizon emoji', a.code, e); });
+    return x;
+  }
+  function fotogrammaDi(x, sec) {
+    var f = Math.floor((sec * x.fps) % x.fotogrammi);
+    if (f !== x.ultimo) { x.ultimo = f; try { x.anim.goToAndStop(f, true); } catch (e) { /* niente */ } }
+  }
+
+  /* gli elementi da disegnare: solo quelli che si vedono */
+  var VIVI = new Set();
+  var vista = 'IntersectionObserver' in window ? new IntersectionObserver(function (voci) {
+    voci.forEach(function (v) { v.target.__ozVis = v.isIntersecting; });
+  }) : null;
+  /* un'emoji che si muove: una tela grande 1,6 volte il riquadro, così l'onda ha spazio */
+  function elemento(e, opz) {
+    opz = opz || {};
+    var bandiera = eBandiera(e);
+    var span = h('span', { class: 'oz-em' + (bandiera ? ' oz-em-bandiera' : '') + (opz.cls ? ' ' + opz.cls : ''), 'aria-hidden': opz.etichetta ? null : 'true', role: opz.etichetta ? 'img' : null, 'aria-label': opz.etichetta || null });
+    var tela = h('canvas', { class: 'oz-em-tela' });
+    span.appendChild(tela);
+    span.__oz = { e: e, bandiera: bandiera, tela: tela, inizio: Math.random() * 10, lato: 0 };
+    span.__ozVis = !vista;
+    VIVI.add(span);
+    if (vista) vista.observe(span);
+    avvia();
+    return span;
+  }
+  var giro = 0, ultimo = 0;
+  function avvia() { if (!giro) giro = requestAnimationFrame(passo); }
+  function passo(ora) {
+    giro = 0;
+    if (!VIVI.size) return;
+    giro = requestAnimationFrame(passo);
+    if (document.hidden || ora - ultimo < 32) return;
+    ultimo = ora;
+    var sec = ora / 1000, dpr = Math.min(3, window.devicePixelRatio || 1);
+    VIVI.forEach(function (el) {
+      if (!el.isConnected) { VIVI.delete(el); if (vista) vista.unobserve(el); return; }
+      if (!el.__ozVis) return;
+      var d = el.__oz;
+      if (d.fatto && fermo) return;
+      var r = el.getBoundingClientRect(), box = r.height * dpr;
+      if (box < 2) return;
+      var tela = d.tela, W = Math.round(r.width * 1.6 * dpr), H = Math.round(r.height * 1.6 * dpr);
+      if (tela.width !== W || tela.height !== H) { tela.width = W; tela.height = H; }
+      var x = tela.getContext('2d');
+      x.clearRect(0, 0, W, H);
+      if (d.bandiera) {
+        var g = glifo(d.e, box);
+        if (!g) return;
+        if (fermo) { disegnaFerma(x, g, W, H, box, 0.78); d.fatto = true; } else disegnaBandiera(x, g, sec + d.inizio, W, H, box);
+        return;
+      }
+      var a = animataDi(d.e), an = a && !fermo ? animazione(a) : null;
+      if (an && an.pronta) {
+        fotogrammaDi(an, sec + d.inizio);
+        x.drawImage(an.tela, (W - box) / 2, (H - box) / 2, box, box);
+      } else {
+        var gg = glifo(d.e, box);
+        if (gg) disegnaFerma(x, gg, W, H, box, 0.9);
+        if (fermo || (an && an.rotta)) d.fatto = true;
+      }
+    });
+  }
+
+  /* ================================================================
+     accanto ai nomi (la parte 10 chiama window.__ozEmojiMetti)
+     ================================================================ */
+  function mettiEmoji(dove, uid, posto, dopo) {
+    if (!dove) return;
+    var vecchia = null;
+    for (var i = 0; i < dove.children.length; i++) if (dove.children[i].classList.contains('oz-em')) { vecchia = dove.children[i]; break; }
+    var e = uid && uid.charAt(0) === '@' ? emojiDi(uid) : null;
+    if (uid && uid.charAt(0) === '@') { dove.setAttribute('data-oz-em-di', uid); dove.__ozEm = { posto: posto, dopo: dopo }; }
+    else dove.removeAttribute('data-oz-em-di');
+    if (vecchia && vecchia.__oz && vecchia.__oz.e === e) return;
+    if (vecchia) vecchia.remove();
+    if (!e) { dove.classList.remove('oz-em-riga', 'oz-em-elenco'); return; }
+    var el = elemento(e);
+    var fonte = dopo && dopo.parentNode === dove ? dopo : dove;
+    try { el.style.fontSize = getComputedStyle(fonte).fontSize; } catch (x) { /* niente */ }
+    var sp = null;
+    for (var j = 0; j < dove.children.length; j++) if (dove.children[j].classList.contains('oz-sp')) { sp = dove.children[j]; break; }
+    if (posto === 'inizio') dove.insertBefore(el, dove.firstChild);
+    else if (sp) dove.insertBefore(el, sp.nextSibling);
+    else if (dopo && dopo.parentNode === dove) dove.insertBefore(el, dopo.nextSibling);
+    else dove.appendChild(el);
+    if (posto !== 'testo') dove.classList.add('oz-em-riga');
+    if (posto === 'elenco') dove.classList.add('oz-em-elenco');
+  }
+  window.__ozEmojiMetti = mettiEmoji;
+
+  /* ================================================================
+     il foglio per scegliere la propria emoji (il «Foglio dal basso» scelto per Orizon)
+     ================================================================ */
+  var ICONE = {
+    stelline: '<path d="M9.94 14.06 4 20M12 2l1.8 4.9L18.7 8.7l-4.9 1.8L12 15.4l-1.8-4.9L5.3 8.7l4.9-1.8zM20 3v4M22 5h-4M4 17v2M5 18H3"/>',
+    bandiera: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
+    cerca: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    spunta: '<path d="M20 6 9 17l-5-5"/>',
+    faccina: '<path d="M22 11v1a10 10 0 1 1-9-10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01M16 5h6M19 2v6"/>'
+  };
+  function svg(n, s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE[n] + '</svg>'; }
+  function apriScelta(nome) {
+    chiudiScelta();
+    var me = io(), corrente = mia(), scelta = corrente, scheda = 'animate', salvando = false;
+    var fondo = h('div', { class: 'ozem-fondo', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('screen_orizon_name_emoji_title') });
+    var foglio = h('div', { class: 'ozem-foglio' });
+    fondo.appendChild(foglio);
+    var anteprima = h('div', { class: 'ozem-anteprima' }), errore = h('p', { class: 'ozem-errore', hidden: true, text: t('screen_orizon_name_emoji_error') });
+    var schede = h('div', { class: 'ozem-schede', role: 'tablist' }), campo = h('input', { type: 'search', class: 'ozem-cerca', placeholder: t('screen_orizon_name_emoji_search_placeholder') });
+    var griglia = h('div', { class: 'ozem-griglia', role: 'radiogroup' }), credito = h('p', { class: 'ozem-credito', text: t('screen_orizon_name_emoji_credit') });
+    var nessuna = h('button', { type: 'button', class: 'ozem-tasto', text: t('screen_orizon_name_emoji_none') });
+    var usa = h('button', { type: 'button', class: 'ozem-tasto ozem-pieno' }, [h('span', { class: 'ozem-ic', html: svg('spunta', 16) }), h('span', { text: t('screen_orizon_name_emoji_use') })]);
+    function disegnaAnteprima() {
+      anteprima.textContent = '';
+      var grande = h('div', { class: 'ozem-grande' });
+      if (scelta) grande.appendChild(elemento(scelta, { cls: 'oz-em-grande' }));
+      else grande.appendChild(h('span', { class: 'ozem-vuota', html: svg('faccina', 26) }));
+      anteprima.appendChild(grande);
+      var riga = h('div', { class: 'ozem-nome' }, [h('span', { class: 'ozem-nome-t', text: nome })]);
+      if (scelta) riga.appendChild(elemento(scelta));
+      anteprima.appendChild(riga);
+      anteprima.appendChild(h('p', { class: 'ozem-suggerimento', text: t('screen_orizon_name_emoji_preview_hint') }));
+      nessuna.disabled = salvando || !corrente;
+      usa.disabled = salvando || !scelta || scelta === corrente;
+    }
+    function disegnaSchede() {
+      schede.textContent = '';
+      [['animate', 'stelline', 'screen_orizon_name_emoji_tab_animated'], ['bandiere', 'bandiera', 'screen_orizon_name_emoji_tab_flags'], ['cerca', 'cerca', 'screen_orizon_name_emoji_tab_search']].forEach(function (s) {
+        var on = scheda === s[0];
+        schede.appendChild(h('button', { type: 'button', role: 'tab', 'aria-selected': on ? 'true' : 'false', class: 'ozem-scheda' + (on ? ' on' : ''), onclick: function () {
+          scheda = s[0]; disegnaSchede(); disegnaGriglia();
+          if (scheda === 'cerca') setTimeout(function () { campo.focus(); }, 30);
+        } }, [h('span', { class: 'ozem-ic', html: svg(s[1], 15) }), h('span', { text: t(s[2]) })]));
+      });
+      campo.hidden = scheda !== 'cerca';
+      credito.hidden = scheda !== 'animate';
+    }
+    function disegnaGriglia() {
+      griglia.textContent = '';
+      var voci = scheda === 'animate' ? ANIMATE.map(function (a) { return a.emoji; }) : scheda === 'bandiere' ? bandiere() : cerca(campo.value);
+      if (scheda === 'cerca' && campo.value.trim() && !voci.length) { griglia.appendChild(h('p', { class: 'ozem-niente', text: t('screen_orizon_name_emoji_search_empty') })); return; }
+      voci.forEach(function (e) {
+        var cc = codiceDi(e), etich = cc ? nomePaese(cc) : e;
+        var b = h('button', { type: 'button', role: 'radio', 'aria-checked': e === scelta ? 'true' : 'false', title: cc ? etich : null, 'aria-label': etich, class: 'ozem-cella' + (e === scelta ? ' on' : ''), onclick: function () {
+          scelta = e; errore.hidden = true;
+          Array.prototype.forEach.call(griglia.children, function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+          disegnaAnteprima();
+        } }, [elemento(e, { cls: 'oz-em-cella' })]);
+        griglia.appendChild(b);
+      });
+    }
+    var tCerca = 0;
+    campo.addEventListener('input', function () { clearTimeout(tCerca); tCerca = setTimeout(disegnaGriglia, 150); });
+    function salva(e) {
+      salvando = true; errore.hidden = true; disegnaAnteprima();
+      impostaMia(e).then(function () { chiudiScelta(); }, function () { salvando = false; errore.hidden = false; disegnaAnteprima(); });
+    }
+    nessuna.onclick = function () { salva(null); };
+    usa.onclick = function () { if (scelta) salva(scelta); };
+    foglio.appendChild(h('div', { class: 'ozem-maniglia' }));
+    foglio.appendChild(h('button', { type: 'button', class: 'ozem-chiudi', 'aria-label': t('ozp_close'), onclick: chiudiScelta, html: svg('x', 18) }));
+    foglio.appendChild(anteprima);
+    foglio.appendChild(schede);
+    foglio.appendChild(campo);
+    foglio.appendChild(griglia);
+    foglio.appendChild(credito);
+    foglio.appendChild(errore);
+    foglio.appendChild(h('div', { class: 'ozem-piede' }, [nessuna, usa]));
+    fondo.addEventListener('mousedown', function (e) { if (e.target === fondo) chiudiScelta(); });
+    ['keydown', 'keyup', 'keypress'].forEach(function (tp) { fondo.addEventListener(tp, function (e) { if (tp === 'keydown' && e.key === 'Escape') chiudiScelta(); e.stopPropagation(); }); });
+    disegnaAnteprima(); disegnaSchede(); disegnaGriglia();
+    document.body.appendChild(fondo);
+    void me;
+  }
+  function chiudiScelta() { var f = $('.ozem-fondo'); if (f) f.remove(); }
+
+  /* la riga di Modifica profilo (parte 15) */
+  function rigaModifica(nome) {
+    var e = mia();
+    var dentro = e ? elemento(e, { cls: 'oz-em-riga-mod' }) : h('span', { class: 'ozpr-riga-titolo vuoto', text: t('screen_orizon_name_emoji_add') });
+    return h('button', { type: 'button', class: 'ozpr-mod-riga', onclick: function () { apriScelta(nome); } }, [
+      h('span', { class: 'ozpr-riga-ic', html: svg('faccina', 18) }),
+      h('span', { class: 'ozpr-riga-t' }, [h('span', { class: 'ozpr-riga-sotto', text: t('screen_orizon_name_emoji_title') }), dentro]),
+      h('span', { class: 'ozpr-chevron', html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>' })
+    ]);
+  }
+
+  window.__ozEmoji = { di: emojiDi, mia: mia, impostaMia: impostaMia, aggiorna: aggiorna, apriScelta: apriScelta, rigaModifica: rigaModifica,
+    elemento: elemento, ascolta: function (uid, f) { (ascolta[uid] = ascolta[uid] || []).push(f); } };
+
+  /* la propria, appena il client è pronto; quando la cambia da un altro dispositivo, al prossimo giro */
+  (function prova() {
+    var c = cli();
+    if (!c || !(c.getSyncState && (c.getSyncState() === 'SYNCING' || c.getSyncState() === 'PREPARED'))) { setTimeout(prova, 1000); return; }
+    var m = memo[c.getUserId()];
+    if (!m || Date.now() - m.t > VECCHIA) leggi(c.getUserId(), true);
+  })();
 })();

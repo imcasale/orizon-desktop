@@ -4,7 +4,7 @@
 Parte dal pacchetto ufficiale di Element Web e ci mette sopra il brand di Orizon,
 uguale a quello di app.4orizon.eu (che lì aggiunge Caddy):
 
-  brand/orizon.css, brand/orizon.js, brand/translations.json, brand/pages/*
+  brand/orizon.css, brand/orizon.js, brand/translations.json, brand/pages/* (con cielo/), brand/emoji/*
   vector-icons/*                      icone
   themes/element/img/logos/*          logo nella pagina di accesso
   img/element-desktop-logo*.svg       logo bianco
@@ -77,6 +77,11 @@ def main():
         shutil.copy2(QUI / f, b / f)
     for f in (QUI / "pages").glob("*.html"):
         shutil.copy2(f, b / "pages" / f.name)
+    # le cartelle delle pagine (il cielo del benvenuto) e le emoji accanto ai nomi (animazioni di Google, lottie-web)
+    for sotto in sorted(p for p in (QUI / "pages").iterdir() if p.is_dir()):
+        shutil.copytree(sotto, b / "pages" / sotto.name, dirs_exist_ok=True)
+    if (QUI / "emoji").is_dir():
+        shutil.copytree(QUI / "emoji", b / "emoji", dirs_exist_ok=True)
     for f in (QUI / "vector-icons").iterdir():
         shutil.copy2(f, WEBAPP / "vector-icons" / f.name)
     for f in (QUI / "logos").iterdir():
@@ -117,6 +122,7 @@ def main():
 
     # 5. controllo
     manca = [p for p in ["brand/orizon.css", "brand/orizon.js", "brand/orizon-chiamata.css", "brand/orizon-chiamata.js", "brand/translations.json", "brand/pages/welcome.html",
+                         "brand/pages/cielo/lontane.webp", "brand/pages/cielo/unbounded.ttf", "brand/emoji/lottie_light_canvas.min.js", "brand/emoji/1f525.json",
                          "vector-icons/512.png", "config.json"] if not (WEBAPP / p).is_file()]
     if manca:
         esci("mancano: " + ", ".join(manca))
