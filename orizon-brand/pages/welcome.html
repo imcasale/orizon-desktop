@@ -295,12 +295,12 @@
   function nuvole(img, sposta, alfa, W, H) {
     var s = H / img.height, lw = img.width * s, inizio = -(((sposta % lw) + lw) % lw);
     x.globalAlpha = alfa;
-    for (var px = inizio; px < W; px += lw) x.drawImage(img, Math.floor(px), 0, Math.ceil(lw) + 1, H);
+    for (var px = inizio; px < W; px += lw) x.drawImage(img, px, 0, lw + 1, H);  /* mezzi pixel compresi: così le nuvole scorrono lisce, senza scatti */
     x.globalAlpha = 1;
   }
   var PARTENZA = 3, inizio = performance.now();
   function disegna(ora) {
-    var dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    var dpr = 1, W = innerWidth, H = innerHeight;  /* nuvole e grana sono morbide: un punto per pixel basta e il computer fa un quarto della fatica */
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     var c = document.body.classList.contains('notte') ? COLORI.notte : COLORI.giorno, t = PARTENZA + (fermo ? 0 : (ora - inizio) / 1000);
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -322,7 +322,7 @@
   var ultimo = 0;
   function giro(ora) {
     requestAnimationFrame(giro);
-    if (document.hidden || ora - ultimo < 25) return;   /* circa 40 volte al secondo bastano per nuvole così lente */
+    if (document.hidden || ora - ultimo < 14) return;   /* ogni fotogramma a 60 Hz (a 120 Hz uno sì e uno no): saltarne uno ogni tre faceva gli scatti */
     ultimo = ora; disegna(ora);
   }
   function disegnaSubito() { disegna(performance.now()); }

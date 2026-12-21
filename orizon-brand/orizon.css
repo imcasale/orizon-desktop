@@ -4264,7 +4264,8 @@ body.cpd-theme-dark .oz-sp-bolla.oz-sp-fondatore .oz-sp-sottile { display: none;
 body.ozs-attivo #ozs-colonna,
 body.ozs-attivo #ozs-centro { display: block; }
 /* la lista delle chat e i filtri lasciano il posto alla colonna; restano il titolo e la pillola in basso */
-body.ozs-attivo .mx_RoomListPanel > :not(#orizon-testa):not(#orizon-basso):not(#ozs-colonna) { display: none !important; }
+body.ozs-attivo .mx_RoomListPanel > :not(#orizon-testa):not(#orizon-basso):not(#ozs-colonna):not(#ozi-colonna) { display: none !important; }
+body.ozi-attivo.ozs-attivo #ozs-colonna, body.ozi-attivo.ozs-attivo #orizon-testa, body.ozi-attivo.ozs-attivo #orizon-basso { display: none !important; }
 #orizon-basso .orizon-tab.on .oz-ic-scheda { fill: currentColor; }
 
 .ozs {
@@ -5546,6 +5547,15 @@ body:not(.cpd-theme-dark) .ozpr-pieno { color: #fff !important; background: #000
 .oz-tab-foto { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; flex: none; box-shadow: 0 0 0 1.5px transparent; }
 .orizon-tab.on .oz-tab-foto { box-shadow: 0 0 0 1.5px currentColor; }
 .oz-tab-foto > * { width: 22px !important; height: 22px !important; font-size: 11px !important; }
+/* 21/12: come sul telefono, una pillola per gruppo (Chi è, Interessi): le righe dentro, divise da una linea sottile */
+.ozpr-isola { margin: 14px 0 4px; padding: 4px 0 !important; border-radius: 24px !important; }
+.ozpr-isola > .ozpr-riga { position: relative; margin: 0; padding: 12px 16px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+.ozpr-isola > .ozpr-riga + .ozpr-riga::before { content: ""; position: absolute; left: 68px; right: 16px; top: 0; height: 1px; background: var(--o-f-line); }
+.ozpr-isola > .ozpr-isola-chips { margin: 0; padding: 12px 14px; }
+.ozpr-isola > .ozpr-isola-chips + .ozpr-riga::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 1px; background: var(--o-f-line); }
+.ozpr-riga > .ozpr-riga-t.ozpr-riga-giu { flex-direction: column; }
+
+.ozpr-isola > .ozpr-isola-chips { align-items: center; }
 /* ================================================================
    16. EMOJI ACCANTO AL NOME — stesse misure dell'app: riquadro 1,2 em (la bandiera 1,32 em), 0,3 em dal nome,
    centrato sulle maiuscole; la tela è 1,6 volte il riquadro, così l'onda non viene mai tagliata
@@ -5555,17 +5565,21 @@ body:not(.cpd-theme-dark) .ozpr-pieno { color: #fff !important; background: #000
   vertical-align: -.24em; pointer-events: none;
 }
 .oz-em.oz-em-bandiera { width: 1.32em; }
+/* fino a 3 emoji: insieme, 0,3 em dopo il nome e 0,12 em tra una e l'altra (come l'app) */
+.oz-ems { flex: none; display: inline-flex; align-items: center; margin-left: .3em; vertical-align: -.24em; pointer-events: none; }
+.oz-ems > .oz-em { margin-left: 0; vertical-align: 0; }
+.oz-ems > .oz-em + .oz-em { margin-left: .12em; }
 .oz-em-tela { position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; display: block; }
 /* in fila col nome (anche dopo la spunta): il nome si taglia con i "…", l'emoji resta */
 .oz-em-riga.oz-em-riga { display: flex !important; align-items: center; min-width: 0; }
-.oz-em-riga > :not(.oz-sp):not(.oz-em) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.oz-sp-riga > .oz-em.oz-em, .oz-em-riga > .oz-em.oz-em { flex: none; min-width: auto; overflow: visible; transform: translateY(-.03em); vertical-align: baseline; }
+.oz-em-riga > :not(.oz-sp):not(.oz-em):not(.oz-ems) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oz-sp-riga > .oz-em.oz-em, .oz-em-riga > .oz-em.oz-em, .oz-sp-riga > .oz-ems.oz-ems, .oz-em-riga > .oz-ems.oz-ems { flex: none; min-width: auto; overflow: visible; transform: translateY(-.03em); vertical-align: baseline; }
 /* nell'elenco delle chat: nome, spunta ed emoji sulla prima riga, l'ultimo messaggio sotto */
 .oz-em-elenco.oz-em-elenco.oz-em-elenco { display: grid !important; grid-template-columns: minmax(0, max-content) auto auto minmax(0, 1fr); align-items: center; }
-.oz-em-elenco.oz-em-elenco > .oz-sp ~ .oz-em { grid-column: auto; }
-.oz-em-elenco.oz-em-elenco > .oz-em ~ * { grid-column: 1 / -1; }
+.oz-em-elenco.oz-em-elenco > .oz-sp ~ .oz-em, .oz-em-elenco.oz-em-elenco > .oz-sp ~ .oz-ems { grid-column: auto; }
+.oz-em-elenco.oz-em-elenco > .oz-em ~ *, .oz-em-elenco.oz-em-elenco > .oz-ems ~ * { grid-column: 1 / -1; }
 /* nel profilo di Element il nome è in fila rovesciata (in cima = a destra) */
-.mx_UserInfo_profile_name > .oz-em { margin-left: .3em; margin-right: 0; }
+.mx_UserInfo_profile_name > .oz-em, .mx_UserInfo_profile_name > .oz-ems { margin-left: .3em; margin-right: 0; }
 .mx_RoomHeader_heading.oz-em-riga { column-gap: 0; }
 
 /* ---------- il foglio per sceglierla ---------- */
@@ -5606,8 +5620,9 @@ body:not(.cpd-theme-dark) .ozpr-pieno { color: #fff !important; background: #000
   display: block; width: 100%; box-sizing: border-box; margin: 0 0 8px; padding: 11px 16px; border: 0; outline: none; border-radius: 20px;
   font: inherit; font-size: 15px; color: var(--o-text); background: var(--o-line);
 }
-.ozem-griglia { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 4px; align-content: start; padding: 4px 2px; scrollbar-width: thin; }
-.ozem-cella { aspect-ratio: 1; display: flex !important; align-items: center; justify-content: center; border-radius: 16px !important; transition: background 160ms; }
+.ozem-griglia { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 2px; scrollbar-width: thin; }
+.ozem-celle { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 4px; align-content: start; }
+.ozem-cella { position: relative; aspect-ratio: 1; display: flex !important; align-items: center; justify-content: center; border-radius: 16px !important; transition: background 160ms; }
 .ozem-cella:hover { background: var(--o-line) !important; }
 .ozem-cella.on { background: var(--o-line) !important; box-shadow: inset 0 0 0 1.5px var(--o-text-2); }
 .oz-em.oz-em-cella { font-size: 28px; margin: 0; vertical-align: middle; }
@@ -5629,3 +5644,51 @@ body:not(.cpd-theme-dark) .ozem-pieno { color: #fff !important; background: #000
 .ozpr-nome-tocca:hover { background: var(--o-line); }
 .ozpr-aggiungi-em { display: inline-flex !important; align-items: center; justify-content: center; width: 30px; height: 30px; margin-left: 8px; border-radius: 50% !important; color: var(--o-text-2) !important; background: var(--o-line) !important; }
 .ozem-foglio [hidden] { display: none !important; }
+
+/* ---------- 26.12.23: fino a 3 emoji, Paesi · Regioni · Province · Comuni ---------- */
+.ozem-anteprima { padding: 14px 16px 12px; }
+.ozem-nome { margin-top: 0; }
+.ozem-nome > .oz-ems { transform: translateY(-.03em); }
+.ozem-vassoio { margin-top: 10px; }
+.ozem-vassoio-testa { display: flex; justify-content: space-between; margin: 0 4px 6px; font-size: 12.5px; font-weight: 600; color: var(--o-text-2); }
+.ozem-posti { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ozem-posto { position: relative; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: var(--o-lq-isle); box-shadow: var(--o-lq-isle-shadow); }
+.ozem-posto.vuoto { background: none; box-shadow: inset 0 0 0 1.5px var(--o-line); }
+.ozem-posto-n { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 600; color: var(--o-text-2); }
+.oz-em.oz-em-posto { font-size: 24px; margin: 0; vertical-align: middle; }
+.ozem-togli { position: absolute !important; right: 6px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; display: flex !important; align-items: center; justify-content: center; border-radius: 50% !important; background: var(--o-line) !important; color: var(--o-text-2) !important; }
+.ozem-togli:hover { color: var(--o-text) !important; }
+.ozem-vassoio-nota { margin: 6px 4px 0; font-size: 12px; color: var(--o-text-2); min-height: 1.3em; }
+.ozem-vassoio.pieno .ozem-vassoio-nota { color: #e5484d; }
+.ozem-generi { display: flex; gap: 6px; margin: 0 0 8px; }
+.ozem-genere { flex: 1; min-width: 0; height: 32px; padding: 0 6px !important; border-radius: 16px !important; font-size: 13px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--o-line) !important; }
+.ozem-genere.on { font-weight: 600 !important; color: var(--o-bg) !important; background: var(--o-text) !important; }
+.ozem-sopra { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.ozem-sopra .ozem-cerca { margin: 0; flex: 1; }
+.ozem-paese { display: inline-flex !important; align-items: center; gap: 6px; height: 40px; padding: 0 8px 0 12px !important; border-radius: 20px !important; box-shadow: inset 0 0 0 1px var(--o-line); white-space: nowrap; }
+.ozem-paese-b { font-size: 19px; line-height: 1; }
+.ozem-paese-n { font-size: 14px; font-weight: 600; }
+.ozem-paesi { position: absolute; z-index: 2; max-height: 320px; width: 260px; overflow-y: auto; padding: 6px; border-radius: 18px; background: var(--o-bg); box-shadow: 0 12px 40px rgba(0, 0, 0, .3), 0 0 0 1px var(--o-line); }
+.ozem-paesi-voce { display: flex !important; width: 100%; justify-content: space-between; gap: 10px; padding: 9px 12px !important; border-radius: 12px !important; font-size: 14px !important; text-align: left; }
+.ozem-paesi-voce:hover, .ozem-paesi-voce.on { background: var(--o-line) !important; }
+.ozem-paesi-n { color: var(--o-text-2); font-size: 12.5px; }
+.ozem-titolo { margin: 12px 6px 6px; font-size: 12.5px; font-weight: 600; color: var(--o-text-2); }
+.ozem-titolo:first-child { margin-top: 4px; }
+.ozem-griglia > .ozem-celle:has(.ozem-nominata) { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.ozem-nominata { position: relative; display: flex !important; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px !important; border-radius: 16px !important; }
+.ozem-nominata:hover { background: var(--o-line) !important; }
+.ozem-nominata.on, .ozem-luogo.on { background: var(--o-line) !important; box-shadow: inset 0 0 0 1.5px var(--o-text-2); }
+.oz-em.oz-em-nominata { font-size: 30px; margin: 0; vertical-align: middle; }
+.ozem-nominata-t { max-width: 100%; font-size: 12px; line-height: 1.25; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ozem-luogo { position: relative; display: flex !important; width: 100%; align-items: center; gap: 12px; padding: 7px 10px !important; border-radius: 14px !important; text-align: left; }
+.ozem-luogo:hover { background: var(--o-line) !important; }
+.oz-em.oz-em-luogo { font-size: 26px; margin: 0 2px 0 4px; vertical-align: middle; }
+.ozem-luogo-t { min-width: 0; display: flex; flex-direction: column; }
+.ozem-luogo-n { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ozem-luogo-d { font-size: 12px; color: var(--o-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ozem-numero { position: absolute; top: 4px; right: 4px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; color: var(--o-bg); background: var(--o-text); }
+.ozem-luogo .ozem-numero { top: 50%; right: 12px; transform: translateY(-50%); }
+.ozem-credito a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.oz-em.oz-em-pigra { display: inline-block; }
+.oz-ems.oz-em-riga-mod { font-size: 18px; margin: 2px 0 0; vertical-align: middle; }
+

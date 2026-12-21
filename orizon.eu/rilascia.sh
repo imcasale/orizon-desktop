@@ -6,6 +6,7 @@
 #   bash ~/dev/orizon-desktop/orizon.eu/rilascia.sh --pagina     solo la pagina di download: versione attuale e data
 # In ordine:
 #   1. versione in package.json, electron-builder.ts e PKGBUILD
+#   1b. l'interfaccia (webapp.asar) rifatta da Element Web e dai file di orizon-brand di adesso
 #   2. compila deb, rpm, pacman, tar.gz e AppImage      (scatola orizon-pacchetti)
 #   3. repository deb e rpm firmato                       (scatola orizon-pacchetti)
 #   4. repository pacman firmato, per Arch e CachyOS     (scatola orizon-arch)
@@ -17,7 +18,7 @@
 #  10. Snap Store: costruzione sui server di Canonical e caricamento sul canale stable
 # Se un passo si ferma, rilancia lo stesso comando: riparte da dove si era fermato.
 # Per saltare dei passi:  SALTA="snap flatpak" bash .../rilascia.sh 1.12.28
-#   (nomi: versione compila repo arch flatpak pubblica sito git github snap)
+#   (nomi: versione webapp compila repo arch flatpak pubblica sito git github snap)
 # Le novità della release su GitHub: dal file orizon.eu/novita/<versione>.md se c'è,
 # altrimenti i titoli dei commit dall'ultimo rilascio.
 # La passphrase della chiave ssh la chiede una volta sola. Si lancia dal PC, FUORI dalle scatole.
@@ -89,11 +90,12 @@ salta snap || command -v snapcraft >/dev/null || mancano="$mancano snapcraft"
 salta github || command -v gh >/dev/null || mancano="$mancano gh"
 [ -z "$mancano" ] || { echo "   mancano:$mancano"; exit 1; }
 cd "$D" 2>/dev/null || { echo "   non trovo $D"; exit 1; }
-for f in package.json electron-builder.ts webapp.asar orizon.eu/release/build.json \
+for f in package.json electron-builder.ts orizon-brand/prepara-webapp.py orizon.eu/release/build.json \
          orizon.eu/repo/prepara-repo.sh orizon.eu/repo/pubblica-repo.sh orizon.eu/repo/prepara-arch.sh orizon.eu/repo/arch/PKGBUILD \
          orizon.eu/flatpak/$APP.yml orizon.eu/flatpak/orizon-avvio.sh orizon.eu/flatpak/$APP.metainfo.xml; do
   [ -f "$f" ] || { echo "   manca $D/$f"; exit 1; }
 done
+! salta webapp || [ -f webapp.asar ] || { echo "   manca $D/webapp.asar (senza il passo webapp serve già pronto)"; exit 1; }
 salta snap || [ -f "$SNAPDIR/snap/snapcraft.yaml" ] || { echo "   manca $SNAPDIR/snap/snapcraft.yaml (si crea con snap-orizon.sh)"; exit 1; }
 scatole=$(distrobox list 2>/dev/null | awk -F'|' 'NR>1{gsub(/ /,"",$2); print $2}')
 for b in "$SCATOLA" "$SCATOLA_ARCH"; do
@@ -173,11 +175,42 @@ passo() {  # passo <nome> <titolo> <funzione>
 nella_scatola() { distrobox enter "$SCATOLA" -- bash -c "set -o pipefail; cd '$D' && $1"; }
 agente() {
   [ -n "$AGENTE" ] && return 0
+  # lanciato da un altro script che ha già la chiave: la passphrase non la richiede
+  if [ "${ORIZON_AGENTE_PRONTO:-}" = 1 ] && ssh-add -l >/dev/null 2>&1; then return 0; fi
   eval "$(ssh-agent -s)" >/dev/null; AGENTE=1
   echo "   passphrase della chiave ssh (una volta sola per tutto il rilascio):"
   ssh-add "$CHIAVE_SSH"
 }
 online() { curl -fsSI --max-time 30 -o /dev/null "$1"; }
+
+# Element Web su cui poggia l'interfaccia (lo stesso del sito app.4orizon.eu); l'impronta è quella del pacchetto ufficiale
+ELEMENT_VER="${ELEMENT_VER:-v1.12.27}"
+ELEMENT_SHA="${ELEMENT_SHA:-0b3a3e3211155dbed31fad1413d09972edd3ce715e778189b1ad460a56e28bb8}"
+ELEMENT_TGZ="$HOME/.cache/orizon-element/element-$ELEMENT_VER.tar.gz"
+asar_impronta() {  # l'impronta di un file dentro webapp.asar
+  nella_scatola "node -e \"const a=require('@electron/asar');process.stdout.write(require('crypto').createHash('sha256').update(a.extractFile('webapp.asar','$1')).digest('hex'))\"" | tail -1 | tr -d '\r'
+}
+p_webapp() {
+  # prima l'interfaccia si prendeva da un webapp.asar già pronto e non si rifaceva mai: così il desktop restava indietro
+  mkdir -p "$(dirname "$ELEMENT_TGZ")"
+  if [ ! -f "$ELEMENT_TGZ" ] || [ "$(sha256sum "$ELEMENT_TGZ" | cut -d' ' -f1)" != "$ELEMENT_SHA" ]; then
+    echo "   scarico Element Web $ELEMENT_VER (circa 40 MB, una volta sola)"
+    curl -fL --retry 3 -o "$ELEMENT_TGZ.tmp" "https://github.com/element-hq/element-web/releases/download/$ELEMENT_VER/element-$ELEMENT_VER.tar.gz"
+    h=$(sha256sum "$ELEMENT_TGZ.tmp" | cut -d' ' -f1)
+    [ "$h" = "$ELEMENT_SHA" ] || { rm -f "$ELEMENT_TGZ.tmp"; echo "   il pacchetto di Element non è quello atteso (impronta $h): mandami questo messaggio"; return 1; }
+    mv "$ELEMENT_TGZ.tmp" "$ELEMENT_TGZ"
+  fi
+  python3 orizon-brand/prepara-webapp.py "$ELEMENT_TGZ" "$ELEMENT_SHA" | sed 's/^/   /'
+  rm -f webapp.asar.nuovo
+  nella_scatola "node -e \"require('@electron/asar').createPackage('webapp','webapp.asar.nuovo').then(()=>console.log('ok'),e=>{console.error(e);process.exit(1)})\"" >/dev/null
+  mv webapp.asar.nuovo webapp.asar
+  # dentro ci deve essere proprio l'interfaccia di adesso
+  local f
+  for f in brand/orizon.js brand/orizon.css brand/pages/welcome.html; do
+    [ "$(asar_impronta "$f")" = "$(sha256sum "orizon-brand/${f#brand/}" | cut -d' ' -f1)" ] || { echo "   in webapp.asar $f non è quello di orizon-brand"; return 1; }
+  done
+  echo "   webapp.asar rifatto ($(du -h webapp.asar | cut -f1)): orizon.js, orizon.css e il benvenuto sono quelli di adesso"
+}
 
 p_versione() {
   if [ $PROVA = 1 ]; then echo "   prova: lascio $VR"; return 0; fi
@@ -585,6 +618,7 @@ PY
 }
 
 passo versione "Versione"                                       p_versione
+passo webapp   "L'interfaccia (webapp.asar) dai file di adesso"  p_webapp
 passo compila  "Compilo deb, rpm, pacman, tar.gz e AppImage"    p_compila
 passo repo     "Repository deb e rpm firmato"                   p_repo
 passo arch     "Repository pacman firmato (Arch, CachyOS)"      p_arch
