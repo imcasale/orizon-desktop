@@ -5668,10 +5668,26 @@ body:not(.cpd-theme-dark) .ozem-pieno { color: #fff !important; background: #000
 .ozem-paese { display: inline-flex !important; align-items: center; gap: 6px; height: 40px; padding: 0 8px 0 12px !important; border-radius: 20px !important; box-shadow: inset 0 0 0 1px var(--o-line); white-space: nowrap; }
 .ozem-paese-b { font-size: 19px; line-height: 1; }
 .ozem-paese-n { font-size: 14px; font-weight: 600; }
-.ozem-paesi { position: absolute; z-index: 2; max-height: 320px; width: 260px; overflow-y: auto; padding: 6px; border-radius: 18px; background: var(--o-bg); box-shadow: 0 12px 40px rgba(0, 0, 0, .3), 0 0 0 1px var(--o-line); }
-.ozem-paesi-voce { display: flex !important; width: 100%; justify-content: space-between; gap: 10px; padding: 9px 12px !important; border-radius: 12px !important; font-size: 14px !important; text-align: left; }
-.ozem-paesi-voce:hover, .ozem-paesi-voce.on { background: var(--o-line) !important; }
-.ozem-paesi-n { color: var(--o-text-2); font-size: 12.5px; }
+/* «Scegli il paese»: una pagina che prende il posto del foglio */
+.ozem-pagina {
+  position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; box-sizing: border-box; padding: 18px 18px 0;
+  border-radius: inherit; background: var(--o-bg); animation: ozem-pagina 220ms cubic-bezier(.2, .8, .3, 1);
+}
+@keyframes ozem-pagina { from { transform: translateX(28px); opacity: 0; } }
+.ozem-sui-paesi { overflow: hidden; }
+.ozem-pagina-testa { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.ozem-indietro { flex: none; display: inline-flex !important; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 20px !important; box-shadow: inset 0 0 0 1px var(--o-line); transition: background 160ms; }
+.ozem-indietro:hover { background: var(--o-line) !important; }
+.ozem-pagina-t { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.25; color: var(--o-text); }
+.ozem-stati { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px 18px; scrollbar-width: thin; }
+.ozem-stato { display: flex !important; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 8px 14px !important; margin: 0 0 2px !important; border-radius: 16px !important; text-align: left; transition: background 140ms; }
+.ozem-stato:hover, .ozem-stato:focus-visible { background: var(--o-line) !important; }
+.ozem-stato.on { background: var(--o-line) !important; box-shadow: inset 0 0 0 1.5px var(--o-text-2); }
+.ozem-stato-b { flex: none; width: 28px; font-size: 23px; line-height: 1; text-align: center; }
+.ozem-stato-t { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ozem-stato-n { flex: none; font-size: 13px; color: var(--o-text-2); font-variant-numeric: tabular-nums; }
+.ozem-stato-ok { flex: none; display: inline-flex; width: 16px; }
+@media (prefers-reduced-motion: reduce) { .ozem-pagina { animation: none; } }
 .ozem-titolo { margin: 12px 6px 6px; font-size: 12.5px; font-weight: 600; color: var(--o-text-2); }
 .ozem-titolo:first-child { margin-top: 4px; }
 .ozem-griglia > .ozem-celle:has(.ozem-nominata) { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
