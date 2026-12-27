@@ -4,7 +4,7 @@
 Parte dal pacchetto ufficiale di Element Web e ci mette sopra il brand di Orizon,
 uguale a quello di app.4orizon.eu (che lì aggiunge Caddy):
 
-  brand/orizon.css, brand/orizon.js, brand/translations.json, brand/pages/* (con cielo/), brand/emoji/*
+  brand/orizon.css, brand/orizon.js, brand/translations.json, brand/pages/* (con cielo/), brand/emoji/*, brand/video/*
   vector-icons/*                      icone
   themes/element/img/logos/*          logo nella pagina di accesso
   img/element-desktop-logo*.svg       logo bianco
@@ -82,6 +82,8 @@ def main():
         shutil.copytree(sotto, b / "pages" / sotto.name, dirs_exist_ok=True)
     if (QUI / "emoji").is_dir():
         shutil.copytree(QUI / "emoji", b / "emoji", dirs_exist_ok=True)
+    # le librerie dei video e delle dirette, con le loro licenze
+    shutil.copytree(QUI / "video", b / "video", dirs_exist_ok=True)
     for f in (QUI / "vector-icons").iterdir():
         shutil.copy2(f, WEBAPP / "vector-icons" / f.name)
     for f in (QUI / "logos").iterdir():

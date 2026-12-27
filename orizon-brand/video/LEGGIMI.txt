@@ -1,0 +1,7 @@
+Librerie usate da Orizon web e desktop per i video e le dirette (parte 18 di orizon.js). Si caricano solo quando servono.
+
+mediabunny.js        mediabunny 1.66.8, licenza MPL-2.0 (LICENSE-mediabunny-MPL-2.0.txt)
+                     Codice sorgente: https://www.npmjs.com/package/mediabunny/v/1.66.8  e  https://github.com/Vanilagy/mediabunny
+                     Non modificata: solo le parti usate, unite in un file con esbuild.
+livekit-client.js    livekit-client 2.26.3, licenza Apache-2.0 (LICENSE-livekit-client-Apache-2.0.txt)
+                     Codice sorgente: https://github.com/livekit/client-sdk-js
