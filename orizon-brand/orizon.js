@@ -11929,3 +11929,54 @@
     return DI[uid].l;
   }
 })();
+
+
+/* Orizon: la pagina della chiamata prende lo stile di Orizon anche dove non è già collegato dentro la pagina (nel desktop
+   lo collega prepara-webapp.py): la pillola dei tasti con la goccia, le impostazioni di vetro e da quanto si parla */
+(function () {
+  'use strict';
+  var QUI = (function () { var s = document.currentScript; try { return new URL('.', s && s.src ? s.src : location.href).href; } catch (e) { return ''; } })();
+  function collega(f) {
+    try {
+      var d = f.contentDocument;
+      if (!QUI || !d || !d.head || !d.body || d.querySelector('[href*="orizon-chiamata.css"], [src*="orizon-chiamata.js"]')) return;
+      var l = d.createElement('link'), s = d.createElement('script');
+      l.rel = 'stylesheet'; l.href = QUI + 'orizon-chiamata.css';
+      s.src = QUI + 'orizon-chiamata.js';
+      d.head.appendChild(l);
+      d.body.appendChild(s);
+    } catch (e) { /* la chiamata resta com'è */ }
+  }
+  /* «load» non risale: lo si prende mentre scende */
+  document.addEventListener('load', function (e) {
+    var f = e.target;
+    if (f && f.tagName === 'IFRAME' && /\/widgets\/element-call\//.test(f.src || '')) collega(f);
+  }, true);
+})();
+
+
+/* Orizon sul sito: chi ha già telefonato può avere nel browser i file della chiamata di prima, che hanno lo stesso nome, e
+   il browser li terrebbe per giorni. Una volta sola li riprende dal server, così la correzione della voce arriva subito */
+(function () {
+  'use strict';
+  if (location.protocol === 'vector:') return; // il desktop ha i suoi file dentro l'app
+  var CHIAVE = 'orizon_chiamata_fresca', QUALE = 'voce-1', PAGINA = 'widgets/element-call/index.html';
+  var QUI = (function () { var s = document.currentScript; try { return new URL('.', s && s.src ? s.src : location.href).href; } catch (e) { return ''; } })();
+  function prendi(u) {
+    return fetch(u, { cache: 'reload' }).then(function (r) { if (!r.ok) throw new Error(u); return r.text(); });
+  }
+  function rinfresca() {
+    var base = new URL(PAGINA, location.href).href;
+    prendi(base).then(function (h) {
+      var m, re = /(?:src|href)="([^"]*(?:\/index-[\w-]+\.js|orizon-chiamata\.(?:js|css)[^"]*))"/g, lista = [];
+      while ((m = re.exec(h))) lista.push(new URL(m[1].replace(/&amp;/g, '&'), base).href);
+      if (QUI && !/orizon-chiamata/.test(h)) lista.push(QUI + 'orizon-chiamata.css', QUI + 'orizon-chiamata.js');
+      return Promise.all(lista.map(prendi));
+    }).then(function (testi) {
+      /* è fatta solo se lo script preso è quello corretto: se no si riprova la prossima volta */
+      if (testi.some(function (t) { return t.indexOf('ozWanted') > 0; })) localStorage.setItem(CHIAVE, QUALE);
+    }).catch(function () { /* si riprova la prossima volta che si apre Orizon */ });
+  }
+  try { if (localStorage.getItem(CHIAVE) === QUALE) return; } catch (e) { return; }
+  setTimeout(rinfresca, 3000);
+})();

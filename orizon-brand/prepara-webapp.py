@@ -9,6 +9,7 @@ uguale a quello di app.4orizon.eu (che lì aggiunge Caddy):
   themes/element/img/logos/*          logo nella pagina di accesso
   img/element-desktop-logo*.svg       logo bianco
   config.json                         orizon.eu/release/config.json
+  widgets/element-call/*              la chiamata: lo stile di Orizon e lo script corretto (orizon-brand/element-call)
 
 e nell'index.html collega orizon.css e orizon.js e mette il titolo Orizon.
 
@@ -29,6 +30,8 @@ QUI = pathlib.Path(__file__).resolve().parent          # orizon-brand/
 REPO = QUI.parent
 WEBAPP = REPO / "webapp"
 CONFIG = REPO / "orizon.eu" / "release" / "config.json"
+# lo script di Element Call 0.23.0 com'è in Element Web 1.12.27 (la copia corretta la fa orizon-brand/element-call/correggi.py)
+ELEMENT_CALL = "da966a3b186d898aca5e85202b22f6090dd86698004b2af980da78561dd08437"
 
 
 def esci(msg):
@@ -115,6 +118,13 @@ def main():
                   .replace("</body>", '<script src="../../brand/orizon-chiamata.js"></script></body>'))
             ec.write_text(h, encoding="utf-8")
         print("chiamata: stile di Orizon collegato a Element Call")
+        # 3c. la voce che non partiva quando il microfono compare tardi: lo script corretto al posto dell'originale
+        corretto = QUI / "element-call" / "index-D9F2Upeh.js"
+        script = ec.parent / "assets" / corretto.name
+        if not script.is_file() or hashlib.sha256(script.read_bytes()).hexdigest() != ELEMENT_CALL:
+            esci("Element Call è cambiato: guarda orizon-brand/element-call/correggi.py (dalla 0.29 la correzione non serve più)")
+        shutil.copy2(corretto, script)
+        print("chiamata: la voce parte anche se il microfono arriva tardi")
     else:
         print("ATTENZIONE: in questo Element Web non c'e' Element Call (widgets/element-call), la chiamata resta com'e'")
 

@@ -670,3 +670,41 @@ html body [class*="_modal_"][class*="_dialog_"][role="dialog"] {
 [role="dialog"] [class*="_body_"]::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+
+/* ---------- da quanto si parla: una pillola piccola dello stesso vetro sopra i tasti (il testo lo scrive orizon-chiamata.js) ----------
+   sta dentro la pillola dei tasti, quindi compare e sparisce con lei. Lì la sfocatura non prende quello che c'è dietro:
+   il vetro è appena più pieno, così si legge anche sopra un video */
+[data-testid="footer-container"] [class*="_buttons_"]::after {
+  content: var(--oz-durata, none);
+  position: absolute;
+  inset-block-end: calc(100% + var(--oz-durata-su, 14px));
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(22, 24, 29, .66);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .3), inset 0 0 0 1px rgba(255, 255, 255, .16), inset 2px 2px 5px -2px rgba(255, 255, 255, .5), inset -2px -2px 5px -2px rgba(255, 255, 255, .26);
+  color: #F2F4F8;
+  font: 600 14px/20px Inter, Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: oz-durata 220ms ease-out;
+}
+body.cpd-theme-light [data-testid="footer-container"] [class*="_buttons_"]::after {
+  background: rgba(250, 250, 252, .82);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .14), inset 0 0 0 1px rgba(0, 0, 0, .07), inset 2px 2px 5px -2px #FFFFFF;
+  color: #111317;
+}
+@keyframes oz-durata { from { opacity: 0; scale: .96; } }
+/* la chiamata nel riquadro piccolo */
+@media (max-height: 420px) {
+  [data-testid="footer-container"] [class*="_buttons_"]::after {
+    inset-block-end: calc(100% + 7px);
+    padding: 3px 10px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+}

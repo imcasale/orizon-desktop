@@ -773,3 +773,63 @@
   P.__ozi = true;
   window.RTCPeerConnection = P;
 })();
+
+
+/* Orizon: da quanto si parla, in una pillola dello stesso vetro sopra i tasti, come sull'app Android. Parte quando nella
+   chiamata c'è anche qualcun altro (non mentre squilla) e compare e sparisce insieme ai tasti, che la portano con sé:
+   è il ::after della pillola dei tasti, qui si scrive solo il testo (--oz-durata). Chi c'è lo sa la finestra principale. */
+(function () {
+  'use strict';
+  if (window.__orizonDurata) return;
+  window.__orizonDurata = true;
+  var TIPO = 'org.matrix.msc3401.call.member', da = 0, scritto = '', alto = '';
+  var stanza = (function () {
+    var m = /[?&#]roomId=([^&#]+)/.exec(location.href);
+    try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; }
+  })();
+  function cliente() {
+    try { var p = window.parent; return p !== window && p.mxMatrixClientPeg ? p.mxMatrixClientPeg.get() : null; } catch (e) { return null; }
+  }
+  /* 0: non sono in chiamata, 1: ci sono da solo, 2: c'è anche qualcun altro */
+  function quanti() {
+    var c = cliente(), r = c && stanza ? c.getRoom(stanza) : null;
+    if (!r) return 0;
+    var io = c.getUserId(), questo = c.getDeviceId(), ora = Date.now(), ci = false, altri = false;
+    (r.currentState.getStateEvents(TIPO) || []).forEach(function (ev) {
+      var x = ev.getContent();
+      if (!x || !x.application) return;
+      if (x.expires && (x.created_ts || ev.getTs()) + x.expires < ora) return;
+      if (ev.getSender() !== io) altri = true; else if (x.device_id === questo) ci = true;
+    });
+    return ci ? (altri ? 2 : 1) : 0;
+  }
+  function due(n) { return (n < 10 ? '0' : '') + n; }
+  function testo(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000)), o = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    return (o ? o + ':' : '') + due(m) + ':' + due(s % 60);
+  }
+  function scrivi(t) {
+    if (t === scritto) return;
+    scritto = t;
+    if (t) document.documentElement.style.setProperty('--oz-durata', '"' + t + '"');
+    else document.documentElement.style.removeProperty('--oz-durata');
+  }
+  /* nella finestra grande sopra i tasti c'è poco posto: la pillola sta tutta dentro il riquadro di chi parla, non a metà del bordo */
+  function sistema() {
+    var f = document.querySelector('[data-testid="footer-container"]'), b = f && f.querySelector('[class*="_buttons_"]');
+    if (!b || window.innerHeight <= 420) return;
+    var spazio = /_overlay_/.test(f.className) ? 0 : Math.round(b.getBoundingClientRect().top - f.getBoundingClientRect().top);
+    var su = (spazio > 0 && spazio < 56 ? spazio + 10 : 14) + 'px';
+    if (su !== alto) { alto = su; document.documentElement.style.setProperty('--oz-durata-su', su); }
+  }
+  function giro() {
+    var n = 0;
+    try { n = quanti(); } catch (e) { /* niente durata, la chiamata va avanti lo stesso */ }
+    if (!n) da = 0; else if (n === 2 && !da) da = Date.now();
+    if (da) sistema();
+    scrivi(da ? testo(Date.now() - da) : '');
+    /* il giro dopo allo scoccare del secondo */
+    setTimeout(giro, da ? 1000 - (Date.now() - da) % 1000 + 5 : 500);
+  }
+  giro();
+})();
