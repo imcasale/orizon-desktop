@@ -6,9 +6,13 @@ una volta sola cosa mandare. Un microfono che il computer elenca un attimo dopo 
 Element Call l'ha corretto nella 0.29 (https://github.com/element-hq/element-call/pull/4485, src/state/MuteStates.ts):
 questa è la stessa correzione, già messa nell'app Android 26.12.30.
 
+La voce di ognuno è cifrata con una chiave, che viaggia con il nome di chi parla. Da Element Call 0.30 (Element X da dicembre 2026)
+quel nome deve essere utente e dispositivo, mentre la 0.23 ne manda uno a caso: chi ha Element X vedeva entrare chi chiama dal
+computer ma non lo sentiva. Qui la chiave parte con il nome che vogliono le versioni nuove; quelle vecchie non lo guardano.
+
 Uso: python3 orizon-brand/element-call/correggi.py <widgets/element-call/assets/index-D9F2Upeh.js di Element Web>
 Il file corretto lo usano il desktop (lo copia prepara-webapp.py) e il sito (Caddy lo dà al posto dell'originale).
-Quando Element Web avrà Element Call 0.29 o più nuovo questa cartella si toglie: prepara-webapp.py si ferma e lo ricorda.
+Quando Element Web avrà Element Call 0.30 o più nuovo questa cartella va riguardata: prepara-webapp.py si ferma e lo ricorda.
 """
 import hashlib
 import pathlib
@@ -32,6 +36,10 @@ CAMBI = [
         "r().catch(e=>{N.error(`MuteState: handler error`,e)}))});"
         "t!==n&&(i.next(!0),r().catch(e=>{N.error(`MuteState: handler error`,e)}));"
         "return()=>{o.unsubscribe(),i.complete()}}),syncing$:i}",
+    ),
+    (
+        "member:{claimed_device_id:r.membership.deviceId,id:r.membership.memberId},session:",
+        "member:{claimed_device_id:r.membership.deviceId,id:`${r.membership.userId}:${r.membership.deviceId}`},session:",
     ),
 ]
 

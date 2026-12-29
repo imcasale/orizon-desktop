@@ -134,7 +134,7 @@ def main():
 
     # 5. controllo
     manca = [p for p in ["brand/orizon.css", "brand/orizon.js", "brand/orizon-chiamata.css", "brand/orizon-chiamata.js", "brand/translations.json", "brand/pages/welcome.html",
-                         "brand/pages/cielo/lontane.webp", "brand/pages/cielo/unbounded.ttf", "brand/emoji/lottie_light_canvas.min.js", "brand/emoji/1f525.json",
+                         "brand/pages/cielo/lontane.webp", "brand/pages/cielo/unbounded.ttf", "brand/pages/cielo/ali.svg", "brand/emoji/lottie_light_canvas.min.js", "brand/emoji/1f525.json",
                          "vector-icons/512.png", "config.json"] if not (WEBAPP / p).is_file()]
     if manca:
         esci("mancano: " + ", ".join(manca))
