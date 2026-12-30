@@ -393,6 +393,12 @@
     if (s.indexOf('%') > 0) r = Math.min(w, h) * r / 100;
     return Math.round(Math.max(0, Math.min(r, w / 2, h / 2)));
   }
+  /* misura e basta: scrivere e misurare a turno faceva rifare i conti di tutta la pagina a ogni vetro */
+  function misuraLente(el, prima) {
+    if (!el.isConnected) return null;
+    var cs = prima ? getComputedStyle(el, '::before') : null, w = prima ? parseFloat(cs.width) : el.offsetWidth, h = prima ? parseFloat(cs.height) : el.offsetHeight;
+    return w > 6 && h > 6 ? { w: w, h: h, r: raggio(cs || getComputedStyle(el), w, h) } : null;
+  }
   /* mette la lente su un elemento (o sul suo ::before): due variabili CSS, il filtro e il filo di luce */
   function applicaLente(el, tipo, prima, w, h, r) {
     if (!LENTE || !el || !el.isConnected) return;
@@ -413,11 +419,13 @@
     el.style.setProperty(prima ? '--o-luce-p' : '--o-luce', 'url("' + f.luce + '")');
   }
   var lenteRO = LENTE ? new ResizeObserver(function (voci) {
+    var fatte = [];
     voci.forEach(function (v) {
-      var el = v.target;
-      if (el.__ozTipo) applicaLente(el, el.__ozTipo, false);
-      if (el.__ozTipoP) applicaLente(el, el.__ozTipoP, true);
+      var el = v.target, m;
+      if (el.__ozTipo && (m = misuraLente(el, false))) fatte.push([el, el.__ozTipo, false, m]);
+      if (el.__ozTipoP && (m = misuraLente(el, true))) fatte.push([el, el.__ozTipoP, true, m]);
     });
+    fatte.forEach(function (f) { applicaLente(f[0], f[1], f[2], f[3].w, f[3].h, f[3].r); });
   }) : null;
   var conLente = [];
   function lente(el, tipo, prima) {
@@ -425,9 +433,11 @@
     var campo = prima ? '__ozTipoP' : '__ozTipo';
     if (el[campo] === tipo) return;
     el[campo] = tipo;
+    var gia = el.__ozOsservata;
+    el.__ozOsservata = true;
     conLente.push(el);
     lenteRO.observe(el, { box: 'border-box' });
-    applicaLente(el, tipo, prima);
+    if (gia) applicaLente(el, tipo, prima);
   }
   /* gli elementi tolti dalla pagina non si osservano più */
   var pulitaLente = 0;
@@ -509,6 +519,11 @@
     var r = this.host.getBoundingClientRect();
     return (r.width && this.host.offsetWidth) ? r.width / this.host.offsetWidth : 1;
   };
+  /* mentre si muove le voci restano dove sono: si rimisurano ogni 6 fotogrammi (e sempre quando la si preme) */
+  Goccia.prototype.voci = function () {
+    if (!this.__voci || !(--this.__voltaVoci > 0)) { this.__voci = this.rects(); this.__voltaVoci = 6; }
+    return this.__voci;
+  };
   Goccia.prototype.rects = function () {
     var host = this.host, hr = host.getBoundingClientRect(), k = this.scale();
     return this.o.items().map(function (el) {
@@ -582,7 +597,7 @@
     else this.tRel = setTimeout(function () { self.isPressed = false; self.kick(); }, MIN_PREMUTA - tenuta);
   };
   Goccia.prototype.step = function (dt) {
-    var it = this.rects(), rest = this.riposo(it);
+    var it = this.voci(), rest = this.riposo(it);
     /* la voce scelta si è spostata (o è cambiata): la selezione ci va con la molla */
     if (rest && (!this.rest || Math.abs(rest.x - this.rest.x) > 0.5 || Math.abs(rest.y - this.rest.y) > 0.5 || Math.abs(rest.w - this.rest.w) > 0.5 || Math.abs(rest.h - this.rest.h) > 0.5)) {
       this.rest = rest;
@@ -791,6 +806,7 @@
     d.style.background = bg; d.style.boxShadow = sh;
   };
   Goccia.prototype.kick = function () {
+    this.__voltaVoci = 0;
     if (this.raf) return;
     var self = this;
     this.last = performance.now();
@@ -798,6 +814,8 @@
       var dt = Math.max(0.001, Math.min(0.032, (now - self.last) / 1000));
       self.last = now;
       var go = self.step(dt);
+      /* prima di fermarsi guarda un'ultima volta dove sono le voci */
+      if (!go && self.__voltaVoci < 6) { self.__voltaVoci = 0; go = self.step(dt); }
       self.draw();
       self.raf = go ? requestAnimationFrame(frame) : 0;
     });
@@ -990,11 +1008,11 @@
     }
     if (tutte.textContent !== t('tutte')) tutte.textContent = t('tutte');
     var on = $('[role="option"][aria-selected="true"]:not(.orizon-tutte)', list);
-    tutte.setAttribute('aria-selected', on ? 'false' : 'true');
+    if (tutte.getAttribute('aria-selected') !== (on ? 'false' : 'true')) tutte.setAttribute('aria-selected', on ? 'false' : 'true');
     var target = on || tutte;
     filtri.hl.to(target.offsetLeft, target.offsetWidth);
     if (wrap) {
-      list.classList.add('orizon-con-goccia');
+      if (!list.classList.contains('orizon-con-goccia')) list.classList.add('orizon-con-goccia');
       var opzioni = function () { return $$('[role="option"]', list); };
       /* come RoomListFiltersView: goccia larga 100 (alta come il filtro più 4+5 sopra e sotto), si afferra tenendo premuto */
       goccia(list, {
@@ -1104,7 +1122,7 @@
       if (mini) { pillola.mini.x = pillola.mini.t = 1; pillola.draw(); }
     } else if (cambiate) { pillola.misura(); pillola.draw(); }
     var tr = pillola.track;
-    tr.classList.add('orizon-con-goccia');
+    if (!tr.classList.contains('orizon-con-goccia')) tr.classList.add('orizon-con-goccia');
     /* la goccia come OrizonBottomPill: larga 84 (62 quando è piccola), alta come la pillola più 5 sopra e sotto;
        il centro resta tra la prima e l'ultima scheda; a riposo è la selezione sotto la scheda scelta */
     goccia(tr, {
@@ -1291,21 +1309,22 @@
     '.mx_SettingsTab form.mx_SetIntegrationManager, .mx_SettingsTab .mx_SettingsSection_newUi:not(.mx_SettingsSection_newUi .mx_SettingsSection_newUi), ' +
     '.mx_SettingsTab .mx_BetaCard, .mx_UserInfo .mx_UserInfo_container:not(.mx_UserInfo_header), .mx_InviteDialog_userSections ul[role="listbox"], ' +
     '.mx_SpaceCreateMenu_wrapper .mx_SpacePillButton';
-  function angolo(el) {
-    var w = el.offsetWidth, h = el.offsetHeight;
+  function angolo(el, w, h) {
+    if (w == null) { w = el.offsetWidth; h = el.offsetHeight; }
     if (!w || !h) return;
     var a = (90 + Math.atan(h / w) * 180 / Math.PI).toFixed(1) + 'deg';
     if (el.__ozAng !== a) { el.__ozAng = a; el.style.setProperty('--oz-ang', a); }
   }
-  var roAngolo = window.ResizeObserver ? new ResizeObserver(function (v) { v.forEach(function (x) { angolo(x.target); }); }) : null;
+  var roAngolo = window.ResizeObserver ? new ResizeObserver(function (v) {
+    v.map(function (x) { return [x.target, x.target.offsetWidth, x.target.offsetHeight]; }).forEach(function (m) { angolo(m[0], m[1], m[2]); });
+  }) : null;
   function isola(el) {
     if (el.__ozIsola) return;
     /* un'isola dentro un'isola no: resta quella fuori */
     if (el.parentElement && el.parentElement.closest('.oz-isola')) return;
     el.__ozIsola = true;
     el.classList.add('oz-isola');
-    angolo(el);
-    if (roAngolo) roAngolo.observe(el);
+    if (roAngolo) roAngolo.observe(el); else angolo(el);
   }
   /* nel pannello delle info Element non mette le voci in un contenitore: l'isola si disegna dietro a ogni gruppo
      di voci una sopra l'altra (tra un gruppo e l'altro c'è uno spazio) */
@@ -1712,6 +1731,7 @@
       settingsTabs();
       if (scheda === SPAZI) posizionaSpazi();
       tutto();
+      guardaParti();
       vetri(VETRI);
       bolle('#orizon-basso .orizon-piu, .ozf-tondo, .orizon-azione-tondo');
       bolle('.mx_MessageComposer_buttonMenu, .mx_Dialog_cancelButton', true);
@@ -1721,9 +1741,20 @@
     }
   }
   function schedule() { if (!queued) { queued = true; requestAnimationFrame(sync); } }
-  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'lang'] });
+  /* una classe riscritta uguale non è un cambiamento: prima faceva ripartire tutto a ogni fotogramma */
+  function cambiato(l) { for (var i = 0; i < l.length; i++) { var m = l[i]; if (m.type === 'childList' || m.target.getAttribute(m.attributeName) !== m.oldValue) return true; } return false; }
+  new MutationObserver(function (l) { if (!queued && cambiato(l)) schedule(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'aria-selected', 'lang'] });
   new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   window.addEventListener('resize', schedule);
+  var roParti = window.ResizeObserver ? new ResizeObserver(schedule) : null;
+  function guardaParti() {
+    if (!roParti) return;
+    $$('.mx_RoomListPanel, .mx_LeftPanel, .mx_RoomView, .mx_RightPanel, [data-testid="primary-filters"], .mx_MessageComposer, .mx_RoomHeader').forEach(function (e) { if (!e.__ozGuardata) { e.__ozGuardata = true; roParti.observe(e); } });
+  }
+  var tFine = 0;
+  document.addEventListener('transitionend', function (e) { if (e.target && e.target.closest && !e.target.closest('.mx_RoomView_timeline')) { clearTimeout(tFine); tFine = setTimeout(schedule, 220); } }, true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  setInterval(function () { if (!document.hidden) { guardaParti(); schedule(); } }, 2000);
   schedule();
 
   /* dalla colonna degli spazi: scelto uno spazio, si torna alla lista */
@@ -2570,7 +2601,7 @@
     var chiave = tipo ? uid + '|' + tipo : '';
     if (vecchia && vecchia.getAttribute('data-oz-sp') === chiave) return;
     if (vecchia) vecchia.remove();
-    if (!tipo) { dove.classList.remove('oz-sp-riga', 'oz-sp-elenco'); return; }
+    if (!tipo) { if (dove.classList.contains('oz-sp-riga') || dove.classList.contains('oz-sp-elenco')) dove.classList.remove('oz-sp-riga', 'oz-sp-elenco'); return; }
     var s = spunta(tipo, uid);
     if (posto === 'inizio') dove.insertBefore(s, dove.firstChild);
     else if (dopo && dopo.parentNode === dove) dove.insertBefore(s, dopo.nextSibling);
@@ -2919,7 +2950,13 @@
   function eFolgore(room) { return !!room && argomento(room).indexOf(FO.segno) >= 0; }
   /* la stanza dove passa la chiave del Drive (parte 20) */
   function eDrive(room) { return String(argomento(room) || '').indexOf('eu.4orizon.drive') >= 0; }
-  function nascosta(room) { return eStorie(room) || eFolgore(room) || eDrive(room); }
+  /* gli spazi e i canali dei server, che Orizon non ha più: il segno sta nell'argomento; negli inviti, dove può mancare, conta chi li ha fatti */
+  function eServer(room) {
+    if (!room) return false;
+    if (String(argomento(room) || '').indexOf('eu.4orizon.server') >= 0) return true;
+    return String(creatore(room) || '').indexOf('@_orizon:') === 0;
+  }
+  function nascosta(room) { return eStorie(room) || eFolgore(room) || eDrive(room) || eServer(room); }
   window.__orizonNascosta = nascosta;
   function creatore(room) { try { return room.getCreator ? room.getCreator() : null; } catch (e) { return null; } }
   function dominio(u) { var i = (u || '').indexOf(':'); return i < 0 ? '' : u.slice(i + 1); }
@@ -2961,7 +2998,14 @@
   }
   (function prova(n) { if (!agganciaElenco() && n < 4800) setTimeout(function () { prova(n + 1); }, 25); })(0);
   /* le stanze arrivate prima dell'aggancio, o riconosciute dopo (l'argomento arriva più tardi), escono dall'elenco */
+  function pulisciSpazi() {
+    agganciaVisibili();
+    var sp = null; try { sp = window.mxSdkContext && window.mxSdkContext.spaceStore; } catch (e) { /* niente */ }
+    if (!sp || typeof sp.rebuildSpaceHierarchy !== 'function') return;
+    try { if ([].concat(sp.spacePanelSpaces || [], sp.invitedSpaces || []).some(eServer)) sp.rebuildSpaceHierarchy(); } catch (e) { /* niente */ }
+  }
   function pulisciElenco() {
+    pulisciSpazi();
     var st = null, c = cli();
     try { st = window.getRoomListStoreV3 && window.getRoomListStoreV3(); } catch (e) { /* niente */ }
     var sl = st && st.roomSkipList;
@@ -3490,6 +3534,7 @@
   function curaStanza(room) {
     var c = cli(); if (!c || !room) return;
     var mia = room.getMyMembership();
+    if (eServer(room)) return;
     if (mia === 'join' && nascosta(room)) { silenzia(room.roomId); return; }
     if (mia !== 'invite' || !eStorie(room) || tentati[room.roomId]) return;
     var me = c.getUserId(), mm = room.getMember(me), chi = null;
@@ -3700,7 +3745,22 @@
     posiziona();
     return true;
   }
+  /* sotto la colonna l'elenco delle chat c'è ancora, invisibile: non si raggiunge con la tastiera né con chi legge lo schermo */
+  function elencoFermo(si) {
+    var p = $('.mx_RoomListPanel'); if (!p) return;
+    [].forEach.call(p.children, function (k) {
+      if (/^(orizon-testa|orizon-basso|ozs-colonna|ozi-colonna)$/.test(k.id)) return;
+      if (si && !k.inert) { k.inert = true; k.__ozFermo = true; } else if (!si && k.__ozFermo) { k.inert = false; k.__ozFermo = false; }
+    });
+  }
+  var roTesta = window.ResizeObserver ? new ResizeObserver(function (v) {
+    var h = v[0].target.offsetHeight + 'px', p = v[0].target.parentNode;
+    if (p && p.style && v[0].target.offsetHeight && p.style.getPropertyValue('--oz-testa-h') !== h) p.style.setProperty('--oz-testa-h', h);
+  }) : null, testaVista = null;
   function posiziona() {
+    var te = document.getElementById('orizon-testa');
+    if (roTesta && te && te !== testaVista) { if (testaVista) roTesta.unobserve(testaVista); testaVista = te; roTesta.observe(te); }
+    elencoFermo(!!S.scheda);
     var lp = $('.mx_LeftPanel') || $('.mx_RoomListPanel');
     if (!lp || !centro) return;
     var x = Math.round(lp.getBoundingClientRect().right) + 'px';
@@ -3723,6 +3783,7 @@
     b.toggle('ozs-in-folgore', S.scheda === 'folgore');
     b.toggle('ozs-in-profilo', S.scheda === 'profilo');
     b.toggle('ozs-in-video', S.scheda === 'video');
+    if (!S.scheda) elencoFermo(false);
     if (S.scheda === prima) return;
     chiudiVisore(); fermaCamera(); chiudiMenu();
     if (S.scheda === 'folgore') { S.centro = 'fo-scrivi'; apriFolgore(); }
@@ -5024,7 +5085,7 @@
     c.on('Room.redaction', function (ev, room) { tocca(room); });
     c.on('Room.receipt', function (ev, room) { if (room && eStorie(room)) cambia(); });
     c.on('Event.decrypted', function (ev) { var r = c.getRoom(ev.getRoomId()); if (r && eStorie(r)) cambia(); });
-    c.on('Room.myMembership', function (room) { if (nascosta(room)) { curaStanza(room); pulisciElenco(); cambia(); } });
+    c.on('Room.myMembership', function (room) { if (nascosta(room)) { curaStanza(room); pulisciElenco(); cambia(); if (eServer(room)) setTimeout(pulisciElenco, 0); } });
     c.on('Room', function (room) { setTimeout(function () { if (nascosta(room)) { curaStanza(room); pulisciElenco(); } }, 0); });
     c.on('RoomState.events', function (ev) { if (ev.getType() === 'm.room.topic' || ev.getType() === 'm.room.create') { var r = c.getRoom(ev.getRoomId()); if (r && nascosta(r)) { curaStanza(r); pulisciElenco(); } } });
     c.on('accountData', function (ev) {
@@ -9955,10 +10016,11 @@
     giro = requestAnimationFrame(passo);
     if (document.hidden || ora - ultimo < 32) return;
     ultimo = ora;
-    var sec = ora / 1000, dpr = Math.min(3, window.devicePixelRatio || 1);
+    var sec = ora / 1000, dpr = Math.min(3, window.devicePixelRatio || 1), coperti = document.body.classList.contains('ozs-attivo');
     VIVI.forEach(function (el) {
       if (!el.isConnected) { VIVI.delete(el); if (vista) vista.unobserve(el); return; }
       if (!el.__ozVis) return;
+      if (coperti) { if (el.__ozSotto == null) el.__ozSotto = !!el.closest('.mx_RoomListPanel, .mx_RoomView') && !el.closest('.ozs, #orizon-testa, #orizon-basso'); if (el.__ozSotto) return; }
       var d = el.__oz;
       if (d.fatto && fermo) return;
       var r = el.getBoundingClientRect(), box = r.height * dpr;
@@ -9994,6 +10056,14 @@
     g.__ozLista = lista.slice();
     return g;
   }
+  var daMisurare = [];
+  function grandezza(el, fonte) {
+    if (daMisurare.push([el, fonte]) > 1) return;
+    Promise.resolve().then(function () {
+      var l = daMisurare; daMisurare = [];
+      l.map(function (x) { try { return getComputedStyle(x[1]).fontSize; } catch (e) { return ''; } }).forEach(function (f, i) { if (f) l[i][0].style.fontSize = f; });
+    });
+  }
   function mettiEmoji(dove, uid, posto, dopo) {
     if (!dove) return;
     var vecchia = null;
@@ -10003,10 +10073,10 @@
     else dove.removeAttribute('data-oz-em-di');
     if (vecchia && uguali(vecchia.__ozLista, l)) return;
     if (vecchia) vecchia.remove();
-    if (!l.length) { dove.classList.remove('oz-em-riga', 'oz-em-elenco'); return; }
+    if (!l.length) { if (dove.classList.contains('oz-em-riga') || dove.classList.contains('oz-em-elenco')) dove.classList.remove('oz-em-riga', 'oz-em-elenco'); return; }
     var el = gruppo(l);
     var fonte = dopo && dopo.parentNode === dove ? dopo : dove;
-    try { el.style.fontSize = getComputedStyle(fonte).fontSize; } catch (x) { /* niente */ }
+    grandezza(el, fonte);
     var sp = null;
     for (var j = 0; j < dove.children.length; j++) if (dove.children[j].classList.contains('oz-sp')) { sp = dove.children[j]; break; }
     if (posto === 'inizio') dove.insertBefore(el, dove.firstChild);

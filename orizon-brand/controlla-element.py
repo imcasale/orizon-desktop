@@ -74,6 +74,7 @@ ELEMENT = [
     ("./src/customisations/RoomList.ts", "Storie e Folgore: le loro stanze non compaiono tra le chat"),
     ("getRoomListStoreV3", "Storie e Folgore: togliere dall'elenco le stanze riconosciute dopo"),
     ("evaluateEvent", "Storie e Folgore: niente notifiche dalle loro stanze"),
+    ("rebuildSpaceHierarchy", "i canali dei vecchi server fuori dalla colonna degli spazi"),
     ("get notifier()", "Storie e Folgore: niente notifiche dalle loro stanze"),
     ("./src/ContentMessages.ts", "Impostazioni avanzate: foto ottimizzate (l'aggancio all'invio dei file)"),
     ("sendContentListToRoom", "Impostazioni avanzate: foto ottimizzate"),
