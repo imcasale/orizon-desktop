@@ -31,8 +31,8 @@ modules:
     buildsystem: simple
     sources:
       - type: file
-        url: https://4orizon.eu/repo/deb/pool/main/orizon-desktop_1.12.42_amd64.deb
-        sha256: 35f03d655fbdf1742bfa1d34229a13fa62dcd5381893cd13e81c712633b6f4a4
+        url: https://4orizon.eu/repo/deb/pool/main/orizon-desktop_1.12.43_amd64.deb
+        sha256: 1454aa6a812da82964e61e8c246acf720bae91283529d736d1ae4d445df20f91
         dest-filename: orizon.deb
       - type: file
         path: orizon-avvio.sh
