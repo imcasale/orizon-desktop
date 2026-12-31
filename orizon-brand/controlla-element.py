@@ -4,7 +4,7 @@
 Orizon (orizon.css, orizon.js, orizon-chiamata.*) sta SOPRA a Element senza toccarne il codice:
 riconosce le parti dell'interfaccia dai loro nomi (mx_..., data-testid) e usa il client Matrix
 che Element mette a disposizione (mxMatrixClientPeg, mxDispatcher).
-Finché si usa la stessa versione di Element (1.12.27, fissata con lo sha256) non cambia niente.
+Finché si usa la stessa versione di Element (1.12.38, fissata con lo sha256) non cambia niente.
 Se un giorno si passa a una versione nuova, questo controllo dice subito cosa non c'è più,
 prima di compilare e rilasciare.
 
@@ -70,15 +70,16 @@ ELEMENT = [
     ("mx_PollCreateDialog", "nuovo sondaggio e «nascondi i risultati»"),
     ("mx_MessageContextMenu", "«Nel Drive» nel menu di un messaggio"),
     ("getVisibleRooms", "Drive: la sua stanza fuori da Inoltra e dalla ricerca"),
-    ("webpackChunkelement_web", "Storie e Folgore: l'aggancio per tenere le loro stanze fuori dalle chat"),
-    ("./src/customisations/RoomList.ts", "Storie e Folgore: le loro stanze non compaiono tra le chat"),
-    ("getRoomListStoreV3", "Storie e Folgore: togliere dall'elenco le stanze riconosciute dopo"),
+    ("webpackChunkelement_web", "scorciatoie da tastiera: l'aggancio per leggerle"),
+    ("roomListStore", "Storie e Folgore: togliere dall'elenco le stanze riconosciute dopo"),
+    ("addRoomAndEmit", "Storie e Folgore: le loro stanze non compaiono tra le chat"),
+    ("roomSkipList", "Storie e Folgore: togliere dall'elenco le stanze riconosciute dopo"),
     ("evaluateEvent", "Storie e Folgore: niente notifiche dalle loro stanze"),
     ("rebuildSpaceHierarchy", "i canali dei vecchi server fuori dalla colonna degli spazi"),
     ("get notifier()", "Storie e Folgore: niente notifiche dalle loro stanze"),
-    ("./src/ContentMessages.ts", "Impostazioni avanzate: foto ottimizzate (l'aggancio all'invio dei file)"),
+    ("mxContentMessages", "Impostazioni avanzate: foto ottimizzate (l'aggancio all'invio dei file)"),
     ("sendContentListToRoom", "Impostazioni avanzate: foto ottimizzate"),
-    ("./src/accessibility/KeyboardShortcuts.ts", "Sul computer: le scorciatoie da tastiera"),
+    ("settingNames", "Sul computer: le scorciatoie da tastiera"),
     ("categoryLabel", "Sul computer: i gruppi delle scorciatoie"),
     ("mediaPreviewConfig", "Impostazioni avanzate: media nella conversazione e avatar negli inviti"),
     ("disableKeyStorage", "Crittografia: spegnere l'archivio delle chiavi"),
@@ -94,6 +95,15 @@ ELEMENT = [
     ("mx_IconizedContextMenu_item", "Vedi codice sorgente: le voci del menu"),
     ("deactivateAccount", "Elimina account"),
     ("setIgnoredUsers", "Utenti bloccati"),
+    ("_layoutBubble_", "le bolle della chat"),
+    ("_stateOwnEvent_", "le bolle: i messaggi miei"),
+    ("_stateInfo_", "le righe di servizio (è entrato, ha cambiato nome)"),
+    ("_slotAvatar_", "la foto accanto alla bolla"),
+    ("_slotTimestamp_", "l'ora accanto alla bolla"),
+    ("_lineMedia_", "foto e video senza bolla"),
+    ("mx_MemberListHeaderView_inviteButton", "Persone: il tasto Invita"),
+    ("RoomList.showSections", "le chat in un elenco solo"),
+    ("feature_strip_upload_metadata", "le foto partono senza il posto in cui sono state fatte"),
     ("notificationBodyEnabled", "Notifiche: mostra il testo del messaggio"),
 ]
 CHIAMATA = [
@@ -148,7 +158,7 @@ def controlla(webapp):
     print(f"ATTENZIONE: in Element {versione} sono cambiate cose su cui si appoggia Orizon:")
     for parola, cosa in mancano:
         print(f"  - non trovo «{parola}»  ->  {cosa}")
-    print("Con Element 1.12.27 va tutto; con questa versione quelle parti vanno sistemate prima di rilasciare.")
+    print("Con la versione di prima andava tutto; con questa quelle parti vanno sistemate prima di rilasciare.")
     return False
 
 

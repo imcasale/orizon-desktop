@@ -21,12 +21,15 @@
         "UIFeature.identityServer": false,
         "layout": "bubble",
         "RoomList.showMessagePreview": true,
+        "RoomList.showSections": false,
+        "RoomList.showPeopleSection": false,
         "releaseAnnouncementData": {
             "room_list_section": true
         }
     },
     "features": {
-        "feature_group_calls": true
+        "feature_group_calls": true,
+        "feature_strip_upload_metadata": true
     },
     "custom_themes": [
         {

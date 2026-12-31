@@ -18,6 +18,7 @@ import ElectronStore from "electron-store";
 import { app, safeStorage, dialog, type SafeStorage, type Session } from "electron";
 
 import { _t } from "./language-helper.js";
+import type { WidgetMediaDecisions } from "./media-permissions.js";
 
 /**
  * String union type representing all the safeStorage backends.
@@ -45,6 +46,14 @@ const safeStorageBackendMap: Omit<Record<SaneSafeStorageBackend, string>, "syste
     kwallet5: "kwallet5",
     kwallet6: "kwallet6",
 };
+
+/**
+ * Thrown when a secret is stored but the keyring cannot open it now (locked, or not ready yet).
+ * It is not the same as a missing secret: whoever asks must not write a new one over it.
+ */
+export class SafeStorageDecryptionError extends Error {
+    public override name = "SafeStorageDecryptionError";
+}
 
 function relaunchApp(): void {
     console.info("Relaunching app...");
@@ -79,6 +88,8 @@ interface StoreData {
     safeStorageBackendMigrate?: boolean;
     /** whether to open the app at login minimised, only valid when app.openAtLogin is true */
     openAtLoginMinimised: boolean;
+    /** the camera/microphone answers for widgets, by origin, see media-permissions.ts */
+    widgetMediaPermissions?: Record<string, WidgetMediaDecisions>;
 }
 
 /**
@@ -97,6 +108,10 @@ class StorageWriter {
 
     public get(key: string): string | undefined {
         return this.store.get(this.getKey(key));
+    }
+
+    public has(key: string): boolean {
+        return this.store.has(this.getKey(key));
     }
 
     public delete(key: string): void {
@@ -119,7 +134,7 @@ class SafeStorageWriter extends StorageWriter {
                 return safeStorage.decryptString(Buffer.from(ciphertext, "base64"));
             } catch (e) {
                 console.error("Failed to decrypt secret", e);
-                console.error("...ciphertext:", JSON.stringify(ciphertext));
+                throw new SafeStorageDecryptionError("Failed to decrypt safeStorage secret", { cause: e });
             }
         }
         return undefined;
@@ -425,8 +440,19 @@ class Store extends ElectronStore<StoreData> {
         console.info("Performing safeStorage migration");
         const data = this.get("safeStorage");
         if (data) {
-            for (const key in data) {
-                this.set(secrets.getKey(key), secrets.get(key));
+            // read everything first: if one secret cannot be opened nothing must change
+            const decrypted = new Map<string, string | undefined>();
+            try {
+                for (const key in data) decrypted.set(secrets.getKey(key), secrets.get(key));
+            } catch (e) {
+                console.error("Aborting safeStorage migration: a secret cannot be decrypted", e);
+                this.set("safeStorageBackendOverride", true);
+                this.delete("safeStorageBackendMigrate");
+                relaunchApp();
+                return;
+            }
+            for (const [key, value] of decrypted) {
+                if (value !== undefined) this.set(key, value);
             }
             this.recordSafeStorageBackend("plaintext");
         }
@@ -456,6 +482,18 @@ class Store extends ElectronStore<StoreData> {
     public async getSecret(key: string): Promise<string | undefined> {
         await this.safeStorageReady();
         return this.secrets!.get(key);
+    }
+
+    /** True if a secret is stored for the key but cannot be read now. Any error counts as unreadable. */
+    public async isSecretUndecryptable(key: string): Promise<boolean> {
+        await this.safeStorageReady();
+        if (!this.secrets!.has(key)) return false;
+        try {
+            this.secrets!.get(key);
+            return false;
+        } catch {
+            return true;
+        }
     }
 
     /**

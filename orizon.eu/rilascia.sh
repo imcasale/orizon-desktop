@@ -184,8 +184,8 @@ agente() {
 online() { curl -fsSI --max-time 30 -o /dev/null "$1"; }
 
 # Element Web su cui poggia l'interfaccia (lo stesso del sito app.4orizon.eu); l'impronta è quella del pacchetto ufficiale
-ELEMENT_VER="${ELEMENT_VER:-v1.12.27}"
-ELEMENT_SHA="${ELEMENT_SHA:-0b3a3e3211155dbed31fad1413d09972edd3ce715e778189b1ad460a56e28bb8}"
+ELEMENT_VER="${ELEMENT_VER:-v1.12.38}"
+ELEMENT_SHA="${ELEMENT_SHA:-ecd24924da6c39a4d2bd73ec8855f710306435bb578705976fb8e8c8071e133c}"
 ELEMENT_TGZ="$HOME/.cache/orizon-element/element-$ELEMENT_VER.tar.gz"
 asar_impronta() {  # l'impronta di un file dentro webapp.asar
   nella_scatola "node -e \"const a=require('@electron/asar');process.stdout.write(require('crypto').createHash('sha256').update(a.extractFile('webapp.asar','$1')).digest('hex'))\"" | tail -1 | tr -d '\r'
@@ -233,8 +233,21 @@ print(f"   package.json {json.loads(s2)['version']} | revisione {rev} ({k} pacch
 PY
 }
 
+librerie() {
+  # node_modules deve essere quello di pnpm-lock.yaml: se cambia Electron e non si reinstalla, si impacchetta la versione vecchia
+  local voluta c_e
+  voluta=$(python3 -c 'import json; print(json.load(open("package.json"))["devDependencies"]["electron"])')
+  nella_scatola "node -e 'const [a,b]=process.versions.node.split(\".\").map(Number); process.exit(a>22||(a===22&&b>=12)?0:1)'" \
+    || { echo "   nella scatola serve Node 22.12 o più nuovo: mandami questo messaggio"; return 1; }
+  echo "   librerie di pnpm-lock.yaml (Electron $voluta)"
+  nella_scatola "export COREPACK_ENABLE_DOWNLOAD_PROMPT=0; pnpm install --frozen-lockfile --config.confirmModulesPurge=false > '$HOME/orizon-librerie.log' 2>&1" \
+    || { tail -20 "$HOME/orizon-librerie.log"; echo "   LE LIBRERIE NON SI INSTALLANO"; return 1; }
+  c_e=$(python3 -c 'import json; print(json.load(open("node_modules/electron/package.json"))["version"])')
+  [ "$c_e" = "$voluta" ] || { echo "   in node_modules c'è Electron $c_e invece di $voluta"; return 1; }
+}
 p_compila() {
   LOG="$HOME/orizon-compilazione.log"
+  librerie || return 1
   echo "   qualche minuto (registro: $LOG)"
   nella_scatola "export SQLCIPHER_BUNDLED=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0; rm -rf dist; VARIANT_PATH=orizon.eu/release/build.json ${BUILD_CMD:-pnpm run build:64} > '$LOG' 2>&1" \
     || { tail -30 "$LOG"; echo "   COMPILAZIONE NON RIUSCITA"; return 1; }
@@ -327,7 +340,9 @@ p_sito() {
     else
       for f in "${PACCHETTI[2]}" "${PACCHETTI[3]}" "${PACCHETTI[4]}"; do $SSH "$SERVER" "cat > '$W/dl/$f.part' && chmod 644 '$W/dl/$f.part' && mv '$W/dl/$f.part' '$W/dl/$f'" < "dist/$f"; done
     fi
-    # le AppImage già installate leggono questo file e si aggiornano da sole: va su per ultimo
+    # le AppImage già installate leggono questo file e si aggiornano da sole: va su per ultimo, dopo la sua firma
+    [ -s dist/latest-linux.yml.sig ] && [ ! dist/latest-linux.yml -nt dist/latest-linux.yml.sig ] || { echo "   manca la firma di dist/latest-linux.yml: rifai il passo repo"; return 1; }
+    $SSH "$SERVER" "cat > '$W/dl/latest-linux.yml.sig.part' && chmod 644 '$W/dl/latest-linux.yml.sig.part' && mv '$W/dl/latest-linux.yml.sig.part' '$W/dl/latest-linux.yml.sig'" < dist/latest-linux.yml.sig
     $SSH "$SERVER" "cat > '$W/dl/latest-linux.yml.part' && chmod 644 '$W/dl/latest-linux.yml.part' && mv '$W/dl/latest-linux.yml.part' '$W/dl/latest-linux.yml'" < dist/latest-linux.yml
     echo "   AppImage: le copie già installate si aggiorneranno alla $VER"
   else

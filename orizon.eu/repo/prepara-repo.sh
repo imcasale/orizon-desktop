@@ -42,6 +42,11 @@ mv "$T/Release" "$D/Release"
 gpg --batch --yes --local-user "$FPR" --clearsign -o "$D/InRelease" "$D/Release"
 gpg --batch --yes --local-user "$FPR" --armor --detach-sign -o "$D/Release.gpg" "$D/Release"
 
+# AppImage: firmo il file che annuncia la versione nuova. Dalla 1.12.44 l'app scarica l'aggiornamento solo con questa firma
+if [ -f dist/latest-linux.yml ]; then
+  gpg --batch --yes --local-user "$FPR" --detach-sign -o dist/latest-linux.yml.sig dist/latest-linux.yml
+fi
+
 # file per chi vuole aggiungere il repository a mano
 cp -f orizon.eu/repo/orizon.asc "$OUT/orizon.asc"
 printf '[orizon]\nname=Orizon\nbaseurl=%s/rpm\nenabled=1\ngpgcheck=1\nrepo_gpgcheck=1\ngpgkey=%s/orizon.asc\nmetadata_expire=6h\n' "$URL" "$URL" > "$OUT/orizon.repo"
@@ -54,4 +59,8 @@ rpm --dbpath "$T/rpmdb" -K "$OUT/rpm/$(basename "$RPM")" | grep -q "signatures O
 gpg --batch --no-default-keyring --keyring "$T/k.gpg" --import "$OUT/orizon.asc" 2>/dev/null
 gpgv --keyring "$T/k.gpg" "$OUT/rpm/repodata/repomd.xml.asc" "$OUT/rpm/repodata/repomd.xml" 2>/dev/null && echo "   indice rpm firmato: ok"
 gpgv --keyring "$T/k.gpg" "$D/InRelease" 2>/dev/null && echo "   indice deb firmato: ok"
+if [ -f dist/latest-linux.yml ]; then
+  gpgv --keyring "$T/k.gpg" dist/latest-linux.yml.sig dist/latest-linux.yml 2>/dev/null && echo "   aggiornamento AppImage firmato: ok" \
+    || { echo "   ATTENZIONE: firma dell'aggiornamento AppImage non valida"; exit 1; }
+fi
 echo "   repository pronto in $OUT: versione $VER ($(du -sh "$OUT" | cut -f1))"

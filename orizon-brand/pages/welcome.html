@@ -445,7 +445,7 @@
       });
     });
   }
-  /* ---------- la sessione salvata come la salva Orizon web quando si accede (setLoggedIn di Element 1.12.27):
+  /* ---------- la sessione salvata come la salva Orizon web quando si accede (setLoggedIn di Element 1.12.38):
      la chiave che cifra i dati nel browser (nel portachiavi del computer per l'app desktop), il token cifrato,
      poi Orizon riparte e apre la sessione da solo, chiedendo di verificare il dispositivo come dopo ogni accesso ---------- */
   function idb() {
@@ -519,6 +519,8 @@
       if (pk) ls.setItem('mx_has_pickle_key', 'true'); else ls.removeItem('mx_has_pickle_key');
       ls.setItem('mx_device_id', did);
       cima.sessionStorage.setItem('mx_fresh_login', 'true');
+      /* un account nuovo non ha ancora le sue chiavi: le crea Orizon appena riparte (orizon.js) */
+      ls.setItem('orizon.chiavi', uid);
       /* Orizon riparte già dentro */
       cima.location.hash = '#/home';
       cima.location.reload();

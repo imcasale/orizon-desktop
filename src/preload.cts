@@ -33,6 +33,8 @@ const CHANNELS = [
     "homeserverUrl",
     "serverSupportedVersions",
     "showToast",
+    "widgetPermissionRequest",
+    "widgetPermissionResponse",
 ];
 
 contextBridge.exposeInMainWorld("electron", {
@@ -75,5 +77,10 @@ contextBridge.exposeInMainWorld("electron", {
     },
     async getSettingValue(settingName: string): Promise<any> {
         return ipcRenderer.invoke("getSettingValue", settingName);
+    },
+
+    // Orizon: this app does not write a log file, the web app only asks for it when it sends a bug report
+    async getMainProcessLogs(): Promise<string> {
+        return "";
     },
 });

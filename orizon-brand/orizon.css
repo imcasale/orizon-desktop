@@ -1039,10 +1039,10 @@ body.orizon-spazi .mx_RoomListPanel [class*="_emptyRoomList_"] {
   margin-inline: auto !important;
   padding-inline: 16px !important;
 }
-.mx_EventTile[data-layout="bubble"] {
+.mx_EventTile[class*="_layoutBubble_"] {
   --EventTile_bubble_line-color: var(--o-bubble-in);
 }
-.mx_EventTile[data-layout="bubble"] .mx_EventTile_line {
+.mx_EventTile[class*="_layoutBubble_"] .mx_EventTile_line {
   background: var(--o-bubble-in) !important;
   background-image: none !important;
   color: var(--o-text) !important;
@@ -1050,35 +1050,35 @@ body.orizon-spazi .mx_RoomListPanel [class*="_emptyRoomList_"] {
   box-shadow: inset 0 0 0 1px var(--o-line) !important;
   border: 0 !important;
 }
-.mx_EventTile[data-layout="bubble"][data-self="true"] .mx_EventTile_line {
+.mx_EventTile[class*="_layoutBubble_"][class*="_stateOwnEvent_"] .mx_EventTile_line {
   background: var(--o-bubble-out) !important;
 }
-.mx_EventTile[data-layout="bubble"] .mx_EventTile_line *:not(a):not(code):not(.mx_Pill *):not([class*="_avatar_"]):not([class*="_avatar_"] *) {
+.mx_EventTile[class*="_layoutBubble_"] .mx_EventTile_line *:not(a):not(code):not(.mx_Pill *):not([class*="_avatar_"]):not([class*="_avatar_"] *) {
   color: inherit;
 }
-.mx_EventTile[data-layout="bubble"] .mx_EventTile_body:not(.mx_EventTile_bigEmoji) {
+.mx_EventTile[class*="_layoutBubble_"] .mx_EventTile_body:not(.mx_EventTile_bigEmoji) {
   color: var(--o-text) !important;
   font-size: 14.5px !important;
 }
-.mx_EventTile[data-layout="bubble"]:not(.mx_EventTile_info) > .mx_EventTile_line:not(:has(.mx_EventTile_bigEmoji)):not(:has(.mx_LegacyCallEvent_wrapper)):not(:has([class*="_container_1opqj_"])):not(:has([class*="_container_122d2_"])) {
+.mx_EventTile[class*="_layoutBubble_"]:not([class*="_stateInfo_"]) > .mx_EventTile_line:not(:has(.mx_EventTile_bigEmoji)):not(:has(.mx_LegacyCallEvent_wrapper)):not(:has([class*="_container_1opqj_"])):not(:has([class*="_container_122d2_"])) {
   padding: 8px 14px !important;
 }
-.mx_EventTile[data-layout="bubble"] .mx_MessageTimestamp {
+.mx_EventTile[class*="_layoutBubble_"] .mx_MessageTimestamp {
   color: var(--o-text-3) !important;
 }
 /* la tua foto accanto alle tue bolle non serve */
-.mx_EventTile[data-layout="bubble"][data-self="true"] > .mx_EventTile_avatar {
+.mx_EventTile[class*="_layoutBubble_"][class*="_stateOwnEvent_"] > [class*="_slotAvatar_"] {
   display: none !important;
 }
 /* emoji grandi: senza bolla */
-.mx_EventTile[data-layout="bubble"] .mx_EventTile_line:has(.mx_EventTile_bigEmoji),
-.mx_EventTile[data-layout="bubble"] .mx_EventTile_line:has(.mx_LegacyCallEvent_wrapper) {
+.mx_EventTile[class*="_layoutBubble_"] .mx_EventTile_line:has(.mx_EventTile_bigEmoji),
+.mx_EventTile[class*="_layoutBubble_"] .mx_EventTile_line:has(.mx_LegacyCallEvent_wrapper) {
   background: transparent !important;
   box-shadow: none !important;
 }
 
 /* entrate, inviti, modifiche: una riga piccola al centro, niente bolla */
-.mx_EventTile[data-layout="bubble"].mx_EventTile_info .mx_EventTile_line,
+.mx_EventTile[class*="_layoutBubble_"][class*="_stateInfo_"] .mx_EventTile_line,
 .mx_GenericEventListSummary .mx_EventTile_line {
   background: transparent !important;
   box-shadow: none !important;
@@ -1088,14 +1088,14 @@ body.orizon-spazi .mx_RoomListPanel [class*="_emptyRoomList_"] {
   width: auto !important;
   max-width: 100% !important;
 }
-.mx_EventTile[data-layout="bubble"].mx_EventTile_info,
+.mx_EventTile[class*="_layoutBubble_"][class*="_stateInfo_"],
 .mx_GenericEventListSummary[data-layout="bubble"] {
   --EventTile_bubble_line-color: transparent;
 }
-.mx_EventTile.mx_EventTile_info > .mx_EventTile_avatar {
+.mx_EventTile[class*="_stateInfo_"] > [class*="_slotAvatar_"] {
   display: none !important;
 }
-.mx_EventTile_info .mx_TextualEvent,
+[class*="_stateInfo_"] .mx_TextualEvent,
 .mx_GenericEventListSummary_summary {
   font-size: 12.5px !important;
   color: var(--o-text-3) !important;
@@ -1123,8 +1123,8 @@ body.orizon-spazi .mx_RoomListPanel [class*="_emptyRoomList_"] {
 }
 
 /* chiamate nuove (finite o in corso): niente bolla intorno */
-.mx_EventTile[data-layout="bubble"] .mx_EventTile_line:has([class*="_container_1opqj_"]),
-.mx_EventTile[data-layout="bubble"] .mx_EventTile_line:has([class*="_container_122d2_"]) {
+.mx_EventTile[class*="_layoutBubble_"] .mx_EventTile_line:has([class*="_container_1opqj_"]),
+.mx_EventTile[class*="_layoutBubble_"] .mx_EventTile_line:has([class*="_container_122d2_"]) {
   display: flex !important;
   justify-content: center !important;
   width: 100% !important;
@@ -1134,9 +1134,9 @@ body.orizon-spazi .mx_RoomListPanel [class*="_emptyRoomList_"] {
   background: transparent !important;
   box-shadow: none !important;
 }
-.mx_EventTile[data-layout="bubble"]:has([class*="_container_1opqj_"]) > .mx_EventTile_avatar,
-.mx_EventTile[data-layout="bubble"]:has([class*="_container_122d2_"]) > .mx_EventTile_avatar,
-.mx_EventTile[data-layout="bubble"]:has([class*="_container_1opqj_"]) .mx_DisambiguatedProfile {
+.mx_EventTile[class*="_layoutBubble_"]:has([class*="_container_1opqj_"]) > [class*="_slotAvatar_"],
+.mx_EventTile[class*="_layoutBubble_"]:has([class*="_container_122d2_"]) > [class*="_slotAvatar_"],
+.mx_EventTile[class*="_layoutBubble_"]:has([class*="_container_1opqj_"]) .mx_DisambiguatedProfile {
   display: none !important;
 }
 /* chiamata finita: una pillola al centro, come le date */
@@ -1794,17 +1794,17 @@ body.orizon-spazi .mx_RoomListPanel [class*="_emptyRoomList_"] {
 
 /* ---------- 6. Rifiniture ---------- */
 /* niente fascia grigia dietro al messaggio quando ci passi sopra */
-.mx_EventTile[data-layout="bubble"]:hover::before,
-.mx_EventTile[data-layout="bubble"].mx_EventTile_selected::before,
-.mx_EventTile[data-layout="bubble"].mx_EventTile_actionBarFocused::before {
+.mx_EventTile[class*="_layoutBubble_"]:hover::before,
+.mx_EventTile[class*="_layoutBubble_"][class*="_stateSelected_"]::before,
+.mx_EventTile[class*="_layoutBubble_"][class*="_stateActionBarFocused_"]::before {
   background: transparent !important;
 }
-.mx_EventTile[data-layout="bubble"]:hover .mx_EventTile_avatar img {
+.mx_EventTile[class*="_layoutBubble_"]:hover [class*="_slotAvatar_"] img {
   box-shadow: none !important;
 }
 /* l'ora compare accanto alla bolla, non sopra al testo */
-.mx_EventTile[data-layout="bubble"] .mx_EventTile_line:not(.mx_EventTile_mediaLine) .mx_MessageActionBar + .mx_MessageTimestamp,
-.mx_EventTile[data-layout="bubble"] .mx_EventTile_line:not(.mx_EventTile_mediaLine) > a {
+.mx_EventTile[class*="_layoutBubble_"] .mx_EventTile_line:not([class*="_lineMedia_"]) .mx_MessageActionBar + .mx_MessageTimestamp,
+.mx_EventTile[class*="_layoutBubble_"] .mx_EventTile_line:not([class*="_lineMedia_"]) > a {
   left: 100% !important;
   right: auto !important;
   top: 50% !important;
@@ -1814,8 +1814,8 @@ body.orizon-spazi .mx_RoomListPanel [class*="_emptyRoomList_"] {
   font-size: 11.5px !important;
   white-space: nowrap;
 }
-.mx_EventTile[data-layout="bubble"][data-self="true"] .mx_EventTile_line:not(.mx_EventTile_mediaLine) .mx_MessageActionBar + .mx_MessageTimestamp,
-.mx_EventTile[data-layout="bubble"][data-self="true"] .mx_EventTile_line:not(.mx_EventTile_mediaLine) > a {
+.mx_EventTile[class*="_layoutBubble_"][class*="_stateOwnEvent_"] .mx_EventTile_line:not([class*="_lineMedia_"]) .mx_MessageActionBar + .mx_MessageTimestamp,
+.mx_EventTile[class*="_layoutBubble_"][class*="_stateOwnEvent_"] .mx_EventTile_line:not([class*="_lineMedia_"]) > a {
   left: auto !important;
   right: 100% !important;
 }
@@ -1867,7 +1867,7 @@ body.orizon-spazi .mx_RoomListPanel [class*="_emptyRoomList_"] {
 }
 .mx_ReplyPreview_title { color: var(--o-text-2) !important; font-size: 12.5px !important; }
 /* citazione nella bolla */
-.mx_EventTile[data-layout="bubble"] .mx_ReplyChain {
+.mx_EventTile[class*="_layoutBubble_"] .mx_ReplyChain {
   border-left: 3px solid var(--o-accent) !important;
   border-radius: 6px;
   background: var(--o-hl) !important;
@@ -2088,13 +2088,13 @@ body.orizon-spazi .mx_RoomListPanel [class*="_emptyRoomList_"] {
 }
 
 /* elenco delle persone: una scheda unica con tutti i membri */
-.mx_MemberListView .mx_MemberListHeaderView_invite_large {
+.mx_MemberListView .mx_MemberListHeaderView_inviteButton {
   border: 0 !important;
   background: var(--o-info-card) !important;
   color: var(--o-text) !important;
   height: 44px !important;
 }
-.mx_MemberListView .mx_MemberListHeaderView_invite_large:hover {
+.mx_MemberListView .mx_MemberListHeaderView_inviteButton:hover {
   background: color-mix(in srgb, var(--o-info-card) 100%, var(--o-text) 6%) !important;
 }
 .mx_MemberListView .mx_MemberListHeaderView > div[class*="_typography_"] {
@@ -5053,7 +5053,7 @@ html body .mx_RoomView_body > .mx_MessageComposer { max-width: none !important; 
 /* nella chat: il video di Element resta nascosto, al suo posto il cerchio, senza la bolla intorno */
 .mx_MVideoBody[data-ozv="1"] { display: none !important; }
 .mx_EventTile_line.ozv-riga,
-.mx_EventTile[data-layout="bubble"] .mx_EventTile_line.ozv-riga {
+.mx_EventTile[class*="_layoutBubble_"] .mx_EventTile_line.ozv-riga {
   background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;
 }
 .ozv-cerchio {
@@ -6317,11 +6317,11 @@ body.cpd-theme-light .ozdr-lato, body.cpd-theme-light .ozdr-fin { background: #F
   --cpd-color-green-900: #007A61; --cpd-color-green-1000: #006B52; --cpd-color-green-1100: #005C45; --cpd-color-green-1200: #004933;
 }
 /* una foto riempie la bolla, con lo stesso bordo sottile da ogni lato e gli angoli tondi tutti uguali */
-.mx_EventTile[data-layout="bubble"]:not(.mx_EventTile_info) > .mx_EventTile_line.mx_EventTile_image:not(:has(.mx_EventTile_bigEmoji)):not(:has(.mx_LegacyCallEvent_wrapper)):not(:has([class*="_container_1opqj_"])):not(:has([class*="_container_122d2_"])) { padding: 4px !important; }
-.mx_EventTile[data-layout="bubble"] .mx_EventTile_image .mx_ImageBody_container, .mx_EventTile[data-layout="bubble"] .mx_EventTile_image .mx_MImageBody_thumbnail_container { border-radius: 16px !important; }
+.mx_EventTile[class*="_layoutBubble_"]:not([class*="_stateInfo_"]) > .mx_EventTile_line[class*="_lineImage_"]:not(:has(.mx_EventTile_bigEmoji)):not(:has(.mx_LegacyCallEvent_wrapper)):not(:has([class*="_container_1opqj_"])):not(:has([class*="_container_122d2_"])) { padding: 4px !important; }
+.mx_EventTile[class*="_layoutBubble_"] [class*="_lineImage_"] .mx_ImageBody_container, .mx_EventTile[class*="_layoutBubble_"] [class*="_lineImage_"] .mx_MImageBody_thumbnail_container { border-radius: 16px !important; }
 /* il file, la nota vocale: vetro, non un riquadro colorato dentro la bolla */
-.mx_EventTile[data-layout="bubble"] .mx_MediaBody { background: transparent !important; border-radius: 14px !important; padding: 2px 0 !important; }
-.mx_EventTile[data-layout="bubble"] .mx_MFileBody .mx_MediaBody { padding: 0 !important; }
+.mx_EventTile[class*="_layoutBubble_"] .mx_MediaBody { background: transparent !important; border-radius: 14px !important; padding: 2px 0 !important; }
+.mx_EventTile[class*="_layoutBubble_"] .mx_MFileBody .mx_MediaBody { padding: 0 !important; }
 
 /* ---------- parte 22: le finestre di Element con le pagine di Orizon ----------
    @IMP = impostazioni di un gruppo o di uno spazio; @FIN = nuovo gruppo, inoltra, segnala, sondaggio */
@@ -6594,3 +6594,52 @@ html body .mx_PollCreateDialog .mx_PollCreateDialog_addOption.mx_PollCreateDialo
 /* il sondaggio in chat: le risposte come righe di vetro */
 .mx_MPollBody .mx_PollOption { border: 0 !important; border-radius: 20px !important; padding: 11px 16px !important; background: color-mix(in srgb, var(--o-text) 6%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--o-text) 9%, transparent); } .mx_MPollBody_allOptions { gap: 8px !important; }
 .mx_MPollBody .mx_PollOption_checked { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--o-text) 45%, transparent); } .mx_MPollBody .mx_PollOption_popularityBackground { height: 6px !important; border-radius: 3px !important; background: color-mix(in srgb, var(--o-text) 12%, transparent) !important; } .mx_MPollBody .mx_PollOption_popularityAmount { height: 6px !important; border-radius: 3px !important; }
+
+/* ---------- parte 23: le bolle rifatte di Element 1.12.38, come prima ---------- */
+.mx_EventTile[class*="_layoutBubble_"] {
+  --event-tile-bubble-self-background: var(--o-bubble-out);
+  --event-tile-bubble-other-background: var(--o-bubble-in);
+  --event-tile-bubble-corner-radius: 20px;
+  --event-tile-bubble-hover-background: transparent;
+}
+/* l'ora accanto alla bolla: a destra di quelle degli altri, a sinistra delle tue */
+.mx_EventTile[class*="_layoutBubble_"] .mx_EventTile_line:not([class*="_lineMedia_"]) > [class*="_slotTimestamp_"] > * {
+  inset: 50% auto auto 100% !important;
+  transform: translateY(-50%);
+  padding: 0 10px !important;
+  max-width: none !important;
+  font-size: 11.5px !important;
+  white-space: nowrap;
+}
+.mx_EventTile[class*="_layoutBubble_"][class*="_stateOwnEvent_"] .mx_EventTile_line:not([class*="_lineMedia_"]) > [class*="_slotTimestamp_"] > * { inset: 50% 100% auto auto !important; }
+/* i file: la scheda di Element dentro la bolla, senza un secondo riquadro intorno e senza viola */
+.mx_EventTile[class*="_layoutBubble_"] [class*="_lineMedia_"] { --MediaPreview-width: 310px; }
+.mx_EventTile[class*="_layoutBubble_"] [class*="_lineMedia_"] .mx_EventTile_content > [class*="_container_"] { margin-bottom: 0 !important; }
+.mx_EventTile[class*="_layoutBubble_"] [class*="_lineMedia_"] .mx_EventTile_content > [class*="_container_"] > [class*="_tile_"] { background: transparent !important; border: 0 !important; border-radius: 0 !important; overflow: visible !important; }
+.mx_EventTile[class*="_layoutBubble_"] [class*="_lineMedia_"] .mx_EventTile_content > [class*="_container_"] > [class*="_tile_"] > [class*="_below_"] { margin: 2px 0 !important; align-items: center; }
+.mx_EventTile[class*="_layoutBubble_"] [class*="_lineMedia_"] [class*="_leftGroup_"] { align-items: center; }
+.mx_EventTile[class*="_layoutBubble_"] [class*="_lineMedia_"] [class*="_leftGroup_"] > [class*="_icon_"] { width: 36px; height: 36px !important; border: 0 !important; border-radius: 50% !important; background: var(--o-line) !important; color: var(--o-text) !important; }
+.mx_EventTile[class*="_layoutBubble_"] [class*="_lineMedia_"] [class*="_leftGroup_"] > [class*="_icon_"] svg { width: 18px; height: 18px; color: var(--o-text) !important; }
+.mx_EventTile[class*="_layoutBubble_"] [class*="_lineMedia_"] [class*="_textContent_"] > [class*="_header_"] { font-size: 14.5px; font-weight: 500 !important; }
+/* la musica: anche qui un bordo solo, quello della bolla */
+.mx_EventTile[class*="_layoutBubble_"] .mx_MediaBody { border: 0 !important; box-shadow: none !important; padding-inline: 0 !important; }
+/* gli adesivi: stesso spazio sopra e sotto */
+.mx_EventTile[class*="_layoutBubble_"] [class*="_lineSticker_"] .mx_MStickerBody_wrapper { padding: 0 !important; }
+/* la foto senza didascalia: stesso bordo sottile anche sotto */
+.mx_EventTile[class*="_layoutBubble_"] [class*="_lineImage_"] .mx_ImageBody:not(:has(> .mx_EventTile_caption, > [class*="_caption_"])) { margin-bottom: 0 !important; }
+/* il nome di chi citi: grigio come prima, non un link blu */
+.mx_ReplyChain .mx_DisambiguatedProfile, .mx_ReplyChain .mx_DisambiguatedProfile * { color: var(--o-text-2) !important; }
+/* Persone: «Invita» bianco come le altre schede (Element adesso lo fa nero pieno) */
+.mx_MemberListView .mx_MemberListHeaderView .mx_MemberListHeaderView_inviteButton[data-kind][data-kind][data-kind] { background: var(--o-info-card) !important; color: var(--o-text) !important; border: 0 !important; box-shadow: none !important; }
+.mx_MemberListView .mx_MemberListHeaderView .mx_MemberListHeaderView_inviteButton[data-kind][data-kind][data-kind]:hover { background: color-mix(in srgb, var(--o-info-card) 100%, var(--o-text) 6%) !important; }
+.mx_MemberListView .mx_MemberListHeaderView .mx_MemberListHeaderView_inviteButton[data-kind][data-kind][data-kind] svg { color: var(--o-text) !important; fill: currentColor; }
+/* Conferma che sei tu: quello che non puoi usare (nessun altro dispositivo, nessuna chiave) resta spento, non grigio pieno */
+.mx_CompleteSecurityBody button[aria-disabled="true"][data-kind][data-kind] { background: rgba(255, 255, 255, .08) !important; border: 1px solid rgba(255, 255, 255, .16) !important; color: #fff !important; opacity: .5; box-shadow: none !important; cursor: default !important; }
+.mx_CompleteSecurityBody button[aria-disabled="true"][data-kind][data-kind] svg { color: #fff !important; }
+/* «Invia i file»: l'icona accanto al nome grigia e tonda, non viola */
+.mx_UploadConfirmDialog [class*="_leftGroup_"] > [class*="_icon_"] { border: 0 !important; border-radius: 50% !important; background: var(--o-line) !important; color: var(--o-text) !important; }
+.mx_UploadConfirmDialog [class*="_leftGroup_"] > [class*="_icon_"] svg { color: var(--o-text) !important; }
+
+/* "Condividi contenuto" (schermo intero o finestra): la scelta attiva nel colore del testo, senza riga sotto */
+html body .mx_TabbedView_tabsOnTop .mx_TabbedView_tabLabel.mx_TabbedView_tabLabel_active,
+html body .mx_TabbedView_tabsOnTop .mx_TabbedView_tabLabel.mx_TabbedView_tabLabel_active .mx_TabbedView_tabLabel_text { color: var(--o-text) !important; font-weight: 600; box-shadow: none !important; border-bottom-color: transparent !important; }

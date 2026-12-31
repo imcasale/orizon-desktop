@@ -2969,34 +2969,53 @@
     K().silenzia(c, rid, true).catch(function () { delete giaSilenziate[rid]; });
   }
 
-  /* ---------- fuori dalle chat: l'aggancio di Element per scegliere le stanze da mostrare ---------- */
-  var wreq = null, elencoAgganciato = false, notificheAgganciate = false;
-  function richiedi() {
-    if (wreq) return wreq;
-    var ch = window.webpackChunkelement_web;
-    if (!ch || typeof ch.push !== 'function' || ch.push === Array.prototype.push) return null;
-    try { ch.push([['orizon-storie-folgore'], {}, function (r) { wreq = r; }]); } catch (e) { /* niente */ }
-    return wreq;
-  }
+  /* ---------- fuori dalle chat: Element chiede le stanze al client (getVisibleRooms) e quelle nuove le aggiunge una per volta ---------- */
+  var elencoAgganciato = false, notificheAgganciate = false;
+  function negozio() { try { return cli() && window.mxSdkContext && window.mxSdkContext.roomListStore; } catch (e) { return null; } }
   function agganciaElenco() {
     if (elencoAgganciato) return true;
-    var req = richiedi(); if (!req) return false;
-    /* solo quando Element ha già il pezzo: chiederlo prima lo lascerebbe vuoto anche per Element */
-    var ID = './src/customisations/RoomList.ts';
-    if (!req.m || !Object.prototype.hasOwnProperty.call(req.m, ID)) return false;
-    var mod = null;
-    try { mod = req(ID); } catch (e) { return false; }
-    var cust = mod && mod.B;
-    if (!cust || typeof cust !== 'object') return false;
-    var prima = typeof cust.isRoomVisible === 'function' ? cust.isRoomVisible : null;
-    cust.isRoomVisible = function (room) {
-      try { if (nascosta(room)) return false; } catch (e) { /* niente */ }
-      return prima ? prima.call(this, room) : true;
+    var st = negozio();
+    if (!st || typeof st.addRoomAndEmit !== 'function') return false;
+    var prima = st.addRoomAndEmit;
+    st.addRoomAndEmit = function (room, nuova) {
+      try { if (nuova && nascosta(room)) return; } catch (e) { /* niente */ }
+      return prima.apply(this, arguments);
     };
     elencoAgganciato = true;
     return true;
   }
-  (function prova(n) { if (!agganciaElenco() && n < 4800) setTimeout(function () { prova(n + 1); }, 25); })(0);
+  /* chi ha appena creato l'account dal benvenuto non ha ancora le chiavi che lo identificano. Element adesso, dopo un accesso, vuole
+     che il dispositivo sia confermato: qui si creano le chiavi (come fa Element nel suo accesso), così chi è nuovo entra subito.
+     Chi le chiavi le ha già, invece, conferma con un altro dispositivo o con la chiave di recupero */
+  function chiaviNuove() {
+    var c = cli(), k = c && c.getCrypto && c.getCrypto(), chi = null;
+    try { chi = localStorage.getItem('orizon.chiavi'); } catch (e) { /* niente */ }
+    if (!k || !chi) return Promise.resolve();
+    function fatte() { try { localStorage.removeItem('orizon.chiavi'); } catch (e) { /* niente */ } }
+    if (chi !== c.getUserId()) { fatte(); return Promise.resolve(); }
+    return k.userHasCrossSigningKeys(chi, true).then(function (ci) {
+      if (ci) { fatte(); return; }
+      return k.bootstrapCrossSigning({ authUploadDeviceSigningKeys: function (manda) { return manda(null); } }).then(function () {
+        fatte();
+        /* la copia delle chiavi dei messaggi sul server, accesa come fa Element */
+        return k.checkKeyBackupAndEnable().then(function (copia) { return copia === null ? k.resetKeyBackup() : null; });
+      });
+    }).catch(function (e) { if (window.console) console.warn('orizon chiavi', e); });
+  }
+  /* il client va preso appena nasce, prima che Element riempia l'elenco: così le stanze nascoste non ci entrano mai */
+  (function prova(n) {
+    var peg = window.mxMatrixClientPeg;
+    if (peg && !peg.__ozPreso && typeof peg.assign === 'function') {
+      peg.__ozPreso = true;
+      var assegna = peg.assign;
+      peg.assign = function () {
+        agganciaVisibili();
+        return Promise.resolve(assegna.apply(this, arguments)).then(function (r) { agganciaVisibili(); return chiaviNuove().then(function () { return r; }); });
+      };
+    }
+    agganciaVisibili();
+    if (!(peg && peg.__ozPreso) && n < 4800) setTimeout(function () { prova(n + 1); }, 25);
+  })(0);
   /* le stanze arrivate prima dell'aggancio, o riconosciute dopo (l'argomento arriva più tardi), escono dall'elenco */
   function pulisciSpazi() {
     agganciaVisibili();
@@ -3006,8 +3025,8 @@
   }
   function pulisciElenco() {
     pulisciSpazi();
-    var st = null, c = cli();
-    try { st = window.getRoomListStoreV3 && window.getRoomListStoreV3(); } catch (e) { /* niente */ }
+    agganciaElenco();
+    var st = negozio(), c = cli();
     var sl = st && st.roomSkipList;
     if (!c || !sl || !sl.roomNodeMap) return;
     var tolte = false;
@@ -5985,19 +6004,27 @@
     try { ch.push([['orizon-impostazioni'], {}, function (x) { WREQ = x; }]); } catch (e) { /* niente */ }
     return WREQ;
   }
-  function moduloEsporta(nome, prova) {
-    var r = richiedi(); if (!r || !r.m || !r.m[nome]) return null;
-    var m; try { m = r(nome); } catch (e) { return null; }
+  var TROVATI = {};
+  function moduloEsporta(parole, prova) {
+    var r = richiedi(); if (!r || !r.m) return null;
+    var chi = parole.join('|'), id = TROVATI[chi];
+    if (id == null) {
+      id = Object.keys(r.m).filter(function (k) { var s = Function.prototype.toString.call(r.m[k]); return parole.every(function (p) { return s.indexOf(p) >= 0; }); })[0];
+      if (id == null) return null;
+      TROVATI[chi] = id;
+    }
+    var m; try { m = r(id); } catch (e) { return null; }
     var ks = Object.keys(m || {});
     for (var i = 0; i < ks.length; i++) { var v; try { v = m[ks[i]]; } catch (e) { continue; } if (v && prova(v)) return v; }
     return null;
   }
+  var TASTIERA = ['settingNames', 'categoryLabel', 'keyboard|category_room_list'];
   function vociTastiera() {
-    var tutte = moduloEsporta('./src/accessibility/KeyboardShortcuts.ts', function (v) {
+    var tutte = moduloEsporta(TASTIERA, function (v) {
       if (typeof v !== 'object') return false;
       var ks = Object.keys(v); return ks.length > 10 && v[ks[0]] && typeof v[ks[0]] === 'object' && v[ks[0]].default && 'displayName' in v[ks[0]];
     });
-    var cat = moduloEsporta('./src/accessibility/KeyboardShortcuts.ts', function (v) {
+    var cat = moduloEsporta(TASTIERA, function (v) {
       if (typeof v !== 'object') return false;
       var ks = Object.keys(v); return ks.length > 2 && v[ks[0]] && Array.isArray(v[ks[0]].settingNames) && 'categoryLabel' in v[ks[0]];
     });
@@ -6545,9 +6572,16 @@
   var compressioneFatta = false;
   function agganciaCompressione() {
     if (compressioneFatta) return;
-    var cm = moduloEsporta('./src/ContentMessages.ts', function (v) { return typeof v === 'function' && typeof v.sharedInstance === 'function'; });
-    if (!cm) return;
-    var inst; try { inst = cm.sharedInstance(); } catch (e) { return; }
+    var inst = window.mxContentMessages;
+    if (inst === undefined) {
+      if (!Object.getOwnPropertyDescriptor(window, 'mxContentMessages')) {
+        Object.defineProperty(window, 'mxContentMessages', { configurable: true, enumerable: true, get: function () { return undefined; }, set: function (v) {
+          Object.defineProperty(window, 'mxContentMessages', { configurable: true, enumerable: true, writable: true, value: v });
+          agganciaCompressione();
+        } });
+      }
+      return;
+    }
     compressioneFatta = true;
     if (!inst || inst.__ozi || typeof inst.sendContentListToRoom !== 'function') return;
     var orig = inst.sendContentListToRoom;
@@ -9504,7 +9538,7 @@
     var el = e.target;
     if (!el || !el.closest || e.button !== 0 || e.ctrlKey || e.metaKey) return;
     /* nella chat: la foto di chi ha scritto */
-    var av = el.closest('.mx_EventTile_avatar, .mx_DisambiguatedProfile');
+    var av = el.closest('[class*="_slotAvatar_"], .mx_DisambiguatedProfile');
     if (av) {
       var tile = av.closest('.mx_EventTile'), uid = tile && tile.getAttribute('data-oz-mittente');
       if (!uid) { var img = $('[data-testid="avatar-img"]', av) || av; uid = img && img.getAttribute && (img.getAttribute('title') || '').match(/^@\S+:\S+$/) ? img.getAttribute('title') : null; }

@@ -9,7 +9,8 @@ import { app, autoUpdater, desktopCapturer, ipcMain, powerSaveBlocker, TouchBar,
 
 import IpcMainEvent = Electron.IpcMainEvent;
 import { randomArray } from "./utils.js";
-import { getDisplayMediaCallback, setDisplayMediaCallback } from "./displayMediaCallback.js";
+import { consumeDisplayMediaCallback } from "./displayMediaCallback.js";
+import { getWidgetMediaPermissions, setWidgetMediaPermission } from "./media-permissions.js";
 import Store, { clearDataAndRelaunch } from "./store.js";
 import * as orizonAppImage from "./orizon-appimage.js";
 
@@ -52,6 +53,7 @@ ipcMain.on("ipcCall", async function (_ev: IpcMainEvent, payload) {
 
     const args = payload.args || [];
     let ret: any;
+    let error: string | { message: string; name?: string } | undefined;
 
     switch (payload.name) {
         case "getUpdateFeedUrl":
@@ -110,19 +112,29 @@ ipcMain.on("ipcCall", async function (_ev: IpcMainEvent, payload) {
 
         case "getPickleKey":
             try {
-                ret = await store.getSecret(`${args[0]}|${args[1]}`);
-            } catch {
-                // if an error is thrown (e.g. we can't initialise safeStorage),
-                // then return null, which means the default pickle key will be used
-                ret = null;
+                ret = (await store.getSecret(`${args[0]}|${args[1]}`)) ?? null;
+            } catch (e) {
+                // The key is there but the keyring cannot open it now (e.g. still locked): this is not the same
+                // as a missing key. Say so to the web app, which keeps the session instead of throwing it away.
+                console.error("Failed to get pickle key", e);
+                error = {
+                    name: e instanceof Error ? e.name : "Error",
+                    message: e instanceof Error ? e.message : String(e),
+                };
             }
             break;
 
         case "createPickleKey":
             try {
-                const pickleKey = await randomArray(32);
-                await store.setSecret(`${args[0]}|${args[1]}`, pickleKey);
-                ret = pickleKey;
+                // never write over a key that exists but cannot be read now: it would lose the session for good
+                if (await store.isSecretUndecryptable(`${args[0]}|${args[1]}`)) {
+                    console.warn("Refusing to overwrite an existing undecryptable pickle key; preserving it");
+                    ret = null;
+                } else {
+                    const pickleKey = await randomArray(32);
+                    await store.setSecret(`${args[0]}|${args[1]}`, pickleKey);
+                    ret = pickleKey;
+                }
             } catch (e) {
                 console.error("Failed to create pickle key", e);
                 ret = null;
@@ -137,15 +149,32 @@ ipcMain.on("ipcCall", async function (_ev: IpcMainEvent, payload) {
             }
             break;
         case "getDesktopCapturerSources":
-            ret = (await desktopCapturer.getSources(args[0])).map((source) => ({
-                id: source.id,
-                name: source.name,
-                thumbnailURL: source.thumbnail.toDataURL(),
-            }));
+            try {
+                ret = (await desktopCapturer.getSources(args[0])).map((source) => ({
+                    id: source.id,
+                    name: source.name,
+                    thumbnailURL: source.thumbnail.toDataURL(),
+                }));
+            } catch (e) {
+                console.error("Failed to get desktop capturer sources", e);
+                ret = [];
+            }
             break;
         case "callDisplayMediaCallback":
-            await getDisplayMediaCallback()?.({ video: args[0] });
-            setDisplayMediaCallback(null);
+            consumeDisplayMediaCallback()?.({ video: args[0] });
+            ret = null;
+            break;
+
+        case "getWidgetMediaPermissions":
+            ret = getWidgetMediaPermissions();
+            break;
+        case "setWidgetMediaPermission":
+            // args: origin, permission, and true/false to always/never allow or null to ask again
+            if (typeof args[0] !== "string" || (typeof args[2] !== "boolean" && args[2] != null)) {
+                error = "Invalid arguments";
+                break;
+            }
+            setWidgetMediaPermission(args[0], args[1], args[2] ?? undefined);
             ret = null;
             break;
 
@@ -215,6 +244,7 @@ ipcMain.on("ipcCall", async function (_ev: IpcMainEvent, payload) {
     global.mainWindow?.webContents.send("ipcReply", {
         id: payload.id,
         reply: ret,
+        error,
     });
 });
 

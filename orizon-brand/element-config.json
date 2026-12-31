@@ -20,9 +20,14 @@
     "UIFeature.shareSocial": false,
     "UIFeature.identityServer": false,
     "layout": "bubble",
-    "RoomList.showMessagePreview": true
+    "RoomList.showMessagePreview": true,
+    "RoomList.showSections": false,
+    "RoomList.showPeopleSection": false
   },
-  "features": {},
+  "features": {
+    "feature_strip_upload_metadata": true,
+    "feature_group_calls": true
+  },
   "branding": {
     "welcome_background_url": "/brand/bg.png",
     "auth_header_logo_url": "/themes/element/img/logos/element-logo.svg",

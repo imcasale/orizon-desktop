@@ -46,6 +46,7 @@ import { setDisplayMediaCallback } from "./displayMediaCallback.js";
 import { setupMacosTitleBar } from "./macos-titlebar.js";
 import { type Json, loadJsonFile } from "./utils.js";
 import { setupMediaAuth } from "./media-auth.js";
+import { setupMediaPermissions } from "./media-permissions.js";
 import { readBuildConfig } from "./build-config.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -419,6 +420,8 @@ app.on("ready", async () => {
 
         callback({
             path: absTarget,
+            // nobody else can put our pages in an iframe, where they would run with our permissions
+            headers: { "Content-Security-Policy": "frame-ancestors 'self'" },
         });
     });
 
@@ -472,6 +475,7 @@ app.on("ready", async () => {
     });
 
     global.mainWindow.setContentProtection(store.get("enableContentProtection"));
+    setupMediaPermissions(global.mainWindow);
 
     try {
         console.debug("Ensuring storage is ready");

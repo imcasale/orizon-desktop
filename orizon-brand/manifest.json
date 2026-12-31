@@ -2,7 +2,7 @@
   "name": "Orizon",
   "short_name": "Orizon",
   "display": "standalone",
-  "theme_color": "#B8141C",
+  "theme_color": "#143A27",
   "start_url": "index.html",
   "icons": [
     {
